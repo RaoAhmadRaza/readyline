@@ -1,7 +1,7 @@
 /* Section 2: ticker, text and toggle. The phones are in phones.css. */
 
 @layer components {
-  @property --x {
+  @property --explained-thumb {
     syntax: "<percentage>";
     inherits: false;
     initial-value: 100%;
@@ -212,7 +212,7 @@
     inset: 5px calc(50% ) 5px 5px;
     border-radius: 999px;
     background: var(--color-navy);
-    transform: translateX(var(--x));
+    transform: translateX(var(--explained-thumb));
   }
 
   .explained-rank-option {

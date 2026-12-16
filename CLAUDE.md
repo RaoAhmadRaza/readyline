@@ -97,6 +97,7 @@ Sessions run side by side, each in its own copy: `claude --worktree section-<n>`
 - In `src/app/page.tsx`, add only your import and your one line, in page order. Don't reorder the rest.
 - Don't change other sections, `globals.css`, `layout.tsx`, `src/lib/`, `package.json` or this file. If you need a change there, describe it in your final message. Import shared pieces; don't copy them.
 - Prefix your CSS classes with the section name (`.explained-…`) and put them in `@layer components`.
+- `@property` applies to the whole page. Prefix the names you register with the section name (`--explained-thumb`, never `--x`).
 - Scope ScrollTriggers and selectors to your own root element. Don't pin the screen unless the brief says so: pinning moves everything below it.
 - Commit on your own branch only after the user approves the section. Sections are merged into `main` one at a time, in page order, with the whole page tested after each.
 

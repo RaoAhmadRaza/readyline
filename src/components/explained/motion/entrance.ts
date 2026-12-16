@@ -62,7 +62,7 @@ export function bindEntrances(root: HTMLElement) {
     enterText(pointsRow, 0.3)
       .fromTo($("[data-toggle]"), { opacity: 0 }, { opacity: 1, duration: 0.4, clearProps: "opacity" }, 1.2)
       // A nudge toward the other choice shows that it slides.
-      .to($("[data-thumb]"), { keyframes: { "--x": ["100%", "55%", "100%"] }, duration: 0.7, ease: "sine.inOut", clearProps: "--x" }, 1.5);
+      .to($("[data-thumb]"), { keyframes: { "--explained-thumb": ["100%", "55%", "100%"] }, duration: 0.7, ease: "sine.inOut", clearProps: "--explained-thumb" }, 1.5);
   });
   onceVisible(pointsBox, "top 75%", () => {
     const rows = $("[data-row]");

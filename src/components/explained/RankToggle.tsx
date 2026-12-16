@@ -18,7 +18,7 @@ export function RankToggle({ mode, onChange }: { mode: RankMode; onChange: (mode
       if (shown.current === mode) return;
       shown.current = mode;
       const isReduced = prefersReducedMotion();
-      gsap.to("[data-thumb]", { "--x": `${thumbAt(mode)}%`, duration: isReduced ? 0 : 0.4, ease: "elastic.out(1, 0.6)", overwrite: true });
+      gsap.to("[data-thumb]", { "--explained-thumb": `${thumbAt(mode)}%`, duration: isReduced ? 0 : 0.4, ease: "elastic.out(1, 0.6)", overwrite: true });
     },
     { dependencies: [mode], scope },
   );
