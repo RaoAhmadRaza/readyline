@@ -1,0 +1,473 @@
+/* Smaller screens and reduced motion. Import last: it overrides the files above. */
+
+@layer components {
+  /* Text on top, card below at full width. */
+  @media (max-width: 1023px) {
+    .reading {
+      --u: calc((100vw - 48px) / 948);
+      padding-block: 80px 88px;
+    }
+
+    .reading-grid {
+      width: auto;
+      padding-inline: 24px;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 72px;
+    }
+
+    .reading-intro {
+      min-height: 0;
+    }
+
+    .reading-eyebrow {
+      font-size: 22px;
+    }
+
+    .reading-title {
+      margin-top: 14px;
+      font-size: clamp(56px, 10vw, 92px);
+    }
+
+    .reading-copy-text {
+      margin-top: 18px;
+      font-size: 24px;
+    }
+
+    .reading-tabs {
+      margin-top: 24px;
+      gap: 14px;
+    }
+
+    .reading-tab {
+      height: 52px;
+      padding-inline: 26px;
+      font-size: 20px;
+    }
+
+    .reading-sticker {
+      left: calc(-10 * var(--u));
+    }
+
+    .reading-cloud-left {
+      top: 360px;
+      left: 62%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .reading {
+      --u: 0.62px;
+      padding-block: 64px 72px;
+    }
+
+    .reading-grid {
+      padding-inline: 16px;
+      row-gap: 56px;
+    }
+
+    .reading-eyebrow {
+      font-size: 17px;
+    }
+
+    .reading-title {
+      font-size: clamp(40px, 13.4vw, 72px);
+    }
+
+    .reading-copy-text {
+      font-size: 20px;
+    }
+
+    .reading-tabs {
+      width: calc(100% + 32px);
+      margin: 14px -16px 0;
+      padding: 8px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .reading-tab {
+      height: 46px;
+      flex: none;
+      padding-inline: 22px;
+      font-size: 17px;
+    }
+
+    .reading-cloud {
+      width: 170px;
+    }
+
+    .reading-cloud-left {
+      top: 250px;
+      left: auto;
+      right: -60px;
+    }
+
+    .reading-sticker {
+      top: -36px;
+      left: -6px;
+    }
+
+    .reading-sticker-body {
+      height: 42px;
+      padding-inline: 18px;
+      font-size: 25px;
+    }
+
+    /* Top bar: file on the first row, the two pills on the second. */
+    .reading-editor {
+      --code-size: 15px;
+      --code-line: 1.6;
+      --radius: 20px;
+      border-radius: 20px 20px 16px 16px;
+    }
+
+    .reading-bar {
+      height: auto;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 14px 12px 8px;
+    }
+
+    .reading-dots {
+      gap: 6px;
+      margin: 0;
+      padding: 5px 12px 5px 0;
+    }
+
+    .reading-dots i {
+      width: 12px;
+      height: 12px;
+    }
+
+    .reading-file {
+      flex: 1 1 60%;
+      font-size: 16px;
+    }
+
+    .reading-cartridge-slot {
+      order: 1;
+      margin-right: auto;
+    }
+
+    .reading-walk {
+      order: 2;
+    }
+
+    .reading-cartridge,
+    .reading-walk {
+      position: relative;
+      height: 44px;
+      padding-inline: 11px;
+      isolation: isolate;
+      background: none;
+      font-size: clamp(11px, 3.4vw, 13px);
+    }
+
+    /* The pill looks 32px tall; the area that takes the tap is 44px. */
+    .reading-cartridge::before,
+    .reading-walk::before {
+      content: "";
+      position: absolute;
+      inset: 6px 0;
+      z-index: -1;
+      border-radius: 999px;
+      background: var(--color-cyan);
+    }
+
+    .reading-walk::before {
+      background: var(--color-chartreuse);
+    }
+
+    .reading-tip {
+      right: auto;
+      left: 0;
+    }
+
+    /* Code keeps its lines and scrolls sideways. Both edges fade to show there is more. */
+    .reading-body {
+      padding-block: 12px 14px;
+    }
+
+    .reading-pre {
+      overflow: auto hidden;
+      mask: linear-gradient(to left, transparent, #000 36px);
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .reading-pre code {
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .reading-line {
+      grid-template-columns: 50px max-content;
+      padding-right: 40px;
+    }
+
+    .reading-number {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      padding-right: 12px;
+      background: var(--editor);
+    }
+
+    .reading-number::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 calc(100% + 2px);
+      width: 14px;
+      background: linear-gradient(to right, var(--editor), transparent);
+    }
+
+    .reading-text {
+      margin-left: 14px;
+      padding-left: 0;
+      text-indent: 0;
+      white-space: pre;
+    }
+
+    .reading-copy {
+      top: auto;
+      right: 8px;
+      bottom: 8px;
+    }
+
+    .reading-note-slot {
+      position: static;
+      display: none;
+      min-height: 62px;
+      align-items: center;
+      margin: 10px 62px 0 14px;
+    }
+
+    .reading-note-slot[data-ready] {
+      display: flex;
+    }
+
+    .reading-note {
+      margin: 0;
+      padding: 9px 13px;
+      font-size: 16px;
+    }
+
+    .reading-note::before {
+      display: none;
+    }
+
+    .reading-note-empty {
+      display: block;
+      color: var(--color-pale-blue);
+      font-size: 14px;
+    }
+
+    /* Question */
+    .reading-drawer-clip {
+      margin-top: -20px;
+    }
+
+    .reading-drawer {
+      padding: 40px 12px 14px;
+      border-radius: 0 0 24px 24px;
+    }
+
+    .reading-legend {
+      min-height: 2.4em; /* two lines for every sample */
+      padding-inline: 6px;
+      font-size: clamp(17px, 5.3vw, 24px);
+    }
+
+    .reading-options {
+      margin-top: 14px;
+      gap: 10px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reading-option {
+      min-height: 62px;
+      padding: 10px 14px 10px 16px;
+      border-radius: 20px;
+    }
+
+    .reading-option-label {
+      font-size: 17px;
+    }
+
+    .reading-verdict {
+      width: 84px;
+      font-size: 15px;
+    }
+
+    .reading-reason {
+      font-size: 14px;
+    }
+
+    .reading-option:not([data-state="idle"]) .reading-reason > span {
+      padding-top: 4px;
+    }
+
+    .reading-again {
+      position: static;
+      display: none;
+      margin: 6px 0 0;
+    }
+
+    .reading-question[data-answered] .reading-again {
+      display: block;
+    }
+
+    /* Diagrams turn vertical. */
+    .reading-what-panel {
+      margin-top: 8px;
+      padding: 10px 16px 18px;
+      border-radius: 18px;
+    }
+
+    .reading-what-title {
+      padding-right: 84px;
+      font-size: 14px;
+      line-height: 24px;
+    }
+
+    .reading-replay {
+      right: 6px;
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .reading-stage {
+      margin-top: 14px;
+    }
+
+    .reading-flow-row {
+      flex-direction: column;
+    }
+
+    .reading-station {
+      --dot: 18px;
+      display: flex;
+      min-height: 52px;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .reading-station:nth-last-child(2) {
+      min-height: 0;
+    }
+
+    .reading-station:not(:nth-last-child(2))::before {
+      top: var(--dot);
+      left: calc(var(--dot) / 2 - 1.5px);
+      width: 0;
+      height: calc(100% - var(--dot));
+      border: 0;
+      border-left: 3px solid rgb(227 239 255 / 0.45);
+    }
+
+    .reading-ghost .reading-station::before {
+      border-left-style: dashed;
+    }
+
+    .reading-station [data-label],
+    .reading-flow[data-rows="2"] .reading-station [data-label] {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .reading-flow[data-rows="2"] {
+      grid-template-columns: 1.3fr 1fr;
+    }
+
+    .reading-flow[data-rows="2"] .reading-station {
+      align-items: flex-start;
+    }
+
+    .reading-flow[data-rows="2"] .reading-station [data-label] {
+      padding: 0;
+      background: none;
+      white-space: normal;
+    }
+
+    .reading-nest {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      font-size: 15px;
+    }
+
+    .reading-slot {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+    }
+
+    .reading-block {
+      min-height: 46px;
+    }
+
+    .reading-chain,
+    .reading-cartridge-link,
+    .reading-cartridge-link:not(:first-child) {
+      flex: none;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .reading-chain {
+      padding: 0;
+    }
+
+    .reading-chip {
+      font-size: 15px;
+    }
+
+    .reading-chip .reading-tag {
+      top: 50%;
+      right: auto;
+      left: calc(100% + 10px);
+      translate: 0 -50%;
+    }
+
+    .reading-rail {
+      width: 3px;
+      height: 26px;
+      flex: none;
+      margin: 4px 0 8px 24px;
+    }
+
+    .reading-rail [data-rail-fill] {
+      transform: scaleY(var(--run));
+      transform-origin: top;
+    }
+
+    .reading-rail [data-rail-head] {
+      inset: calc(var(--run) * 100% - 8px) auto auto -7px;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reading *,
+    .reading *::before {
+      animation: none !important;
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+    }
+
+    /* Diagrams are already finished, so there is nothing to replay. */
+    .reading-replay {
+      display: none;
+    }
+
+    /* State changes keep a short fade. */
+    .reading-reason,
+    .reading-verdict,
+    .reading-what,
+    .reading-tip,
+    .reading-real {
+      transition: opacity 0.15s !important;
+    }
+  }
+}
