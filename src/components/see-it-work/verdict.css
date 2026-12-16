@@ -1,0 +1,329 @@
+/* Section 4, step 06: score chart, section bars, the "What if?" handle and the verdict. */
+
+@layer components {
+  .see-col-score {
+    justify-content: space-between;
+    padding-bottom: calc(18 * var(--u));
+  }
+
+  /* ---------- Score chart ---------- */
+
+  .see-chart {
+    width: 100%;
+  }
+
+  .see-chart svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .see-axis,
+  .see-trend {
+    fill: none;
+    stroke: var(--color-navy);
+    stroke-width: 2;
+  }
+
+  .see-trend {
+    stroke-width: 2.5;
+  }
+
+  .see-line-ready {
+    stroke: var(--color-chartreuse);
+    stroke-width: 4;
+  }
+
+  .see-line-pass {
+    stroke: var(--color-slate);
+    stroke-dasharray: 8 6;
+    stroke-width: 2;
+  }
+
+  .see-tag-ready {
+    fill: var(--color-chartreuse);
+  }
+
+  .see-tag-pass {
+    fill: color-mix(in srgb, var(--color-cyan) 65%, var(--color-white));
+  }
+
+  .see-chart-mono {
+    fill: var(--color-navy);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+
+  .see-chart-tag {
+    fill: var(--color-navy);
+    font-size: 18.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .see-point [data-point] {
+    fill: var(--color-navy);
+    stroke: var(--color-white);
+    stroke-width: 2;
+    transition: r 0.2s;
+  }
+
+  .see-point:hover [data-point] {
+    r: 10px;
+  }
+
+  /* ---------- Section bars ---------- */
+
+  .see-bars {
+    --name: calc(150 * var(--u));
+    --percent: calc(70 * var(--u));
+    --gap: calc(14 * var(--u));
+    position: relative;
+    display: flex;
+    width: 100%;
+    flex: 1;
+    flex-direction: column;
+    padding-top: calc(16 * var(--u));
+  }
+
+  .see-bars > ul {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .see-bar {
+    display: grid;
+    flex: 1;
+    grid-template-columns: var(--name) 1fr var(--percent);
+    align-items: center;
+    column-gap: var(--gap);
+  }
+
+  .see-bar-name {
+    font-size: calc(24 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .see-percent {
+    font-size: calc(29 * var(--u));
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    text-align: right;
+  }
+
+  .see-bar[data-low] .see-percent {
+    color: var(--tangerine-ink);
+  }
+
+  .see-track {
+    position: relative;
+    height: calc(28 * var(--u));
+  }
+
+  .see-track-base,
+  .see-bar-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+  }
+
+  .see-track-base {
+    background: var(--track);
+  }
+
+  /* Clipped, not scaled, so the end stays round at every length. */
+  .see-bar-fill {
+    background: var(--color-chartreuse);
+    clip-path: inset(0 calc(100% - var(--p) * var(--grow) * 1%) 0 0 round 999px);
+    transition: background-color 0.2s;
+  }
+
+  .see-bar[data-low] .see-bar-fill {
+    background: var(--color-tangerine);
+  }
+
+  /* One line through all four bars, at 60% of the track. */
+  .see-marker {
+    position: absolute;
+    inset-block: calc(16 * var(--u)) 0;
+    left: calc(var(--name) + var(--gap) + (100% - var(--name) - var(--percent) - 2 * var(--gap)) * 0.6 - 1px);
+    z-index: 1;
+    border-left: 2px dashed var(--color-navy);
+    pointer-events: none;
+  }
+
+  .see-marker span {
+    position: absolute;
+    bottom: 100%;
+    left: -1px;
+    font-size: calc(22 * var(--u));
+    font-weight: 600;
+    line-height: 1.2;
+    transform: translateX(-50%);
+  }
+
+  /* ---------- "What if?" ---------- */
+
+  .see-handle-slot {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--p) * var(--grow) * 1%);
+    z-index: 2;
+  }
+
+  .see-handle {
+    --size: calc(34 * var(--u));
+    position: absolute;
+    top: calc(var(--size) / -2);
+    left: calc(var(--size) / -2);
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    border: calc(5 * var(--u)) solid var(--color-navy);
+    border-radius: 50%;
+    background: var(--color-white);
+    box-shadow: 0 4px 10px -2px rgb(3 45 96 / 0.5);
+    transition: scale 0.2s cubic-bezier(0.34, 1.7, 0.64, 1);
+  }
+
+  /* A 44px target around the smaller circle. */
+  .see-handle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+
+  .see-handle:is(:hover, :active) {
+    scale: 1.15;
+  }
+
+  .see-hint,
+  .see-reset {
+    position: absolute;
+    top: calc(100% + 5 * var(--u));
+    left: 0;
+    z-index: 2;
+    font-size: max(11px, 15 * var(--u));
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .see-hint {
+    padding: calc(3 * var(--u)) calc(9 * var(--u));
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    pointer-events: none;
+  }
+
+  .see-reset {
+    padding: calc(3 * var(--u)) 4px;
+    border-radius: 6px;
+    background: var(--color-white);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .see-reset::after {
+    content: "";
+    position: absolute;
+    inset: -2px -10px -14px;
+  }
+
+  /* ---------- Verdict ---------- */
+
+  .see-badge-slot {
+    position: relative;
+    z-index: 3;
+    margin-bottom: calc(6 * var(--u));
+  }
+
+  .see-badge {
+    position: relative;
+    width: calc(300 * var(--u));
+    height: calc(94 * var(--u));
+    border-radius: 999px;
+    background: var(--color-tangerine);
+    font-family: var(--font-display);
+    font-size: calc(56 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .see-badge[data-ready] {
+    background: var(--color-chartreuse);
+  }
+
+  .see-rule {
+    font-size: calc(31 * var(--u));
+  }
+
+  .see-rules {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 50%;
+    width: max(310px, 420 * var(--u));
+    padding: calc(20 * var(--u)) calc(24 * var(--u));
+    border-radius: 20px;
+    background: var(--color-navy);
+    box-shadow: var(--shadow-card);
+    color: var(--color-white);
+    font-size: max(14px, 19 * var(--u));
+    font-weight: 600;
+    text-align: left;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(-50%, -6px);
+    transition:
+      opacity 0.15s,
+      transform 0.15s,
+      visibility 0s 0.15s;
+  }
+
+  /* Bridges the gap, so the pointer can move into the list. */
+  .see-rules::before {
+    content: "";
+    position: absolute;
+    inset: -14px 0 100%;
+  }
+
+  .see-panel[data-active] .see-rules[data-open] {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0s;
+  }
+
+  .see-rules p {
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+  }
+
+  .see-rules li {
+    display: grid;
+    grid-template-columns: 1.3em 1fr;
+    margin-top: 8px;
+    line-height: 1.3;
+  }
+
+  .see-rules li > span:first-child {
+    color: var(--color-chartreuse);
+  }
+
+  .see-rules [data-failed],
+  .see-rules [data-failed] > span:first-child {
+    color: var(--color-tangerine);
+  }
+}

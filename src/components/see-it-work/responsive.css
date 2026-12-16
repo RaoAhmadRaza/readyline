@@ -1,0 +1,226 @@
+/* Section 4 below 1024px, and reduced motion. */
+
+@layer components {
+  @media (max-width: 1023px) {
+    .see {
+      --u: 0.8px;
+    }
+
+    .see-stage {
+      min-height: 0;
+      padding: 88px 24px 72px;
+    }
+
+    .see-clouds {
+      position: absolute;
+      inset: 0;
+      height: auto;
+      margin: 0;
+    }
+
+    .see-title {
+      font-size: clamp(44px, 9.4vw, 92px);
+      text-wrap: balance;
+    }
+
+    /* The row of tabs scrolls sideways; the padding leaves room for shadows and focus rings. */
+    .see-tabs {
+      width: calc(100% + 48px);
+      overflow-x: auto;
+      margin-top: 18px;
+      padding: 10px 24px 34px;
+      scroll-padding-inline: 24px;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+
+    .see-tablist {
+      width: max-content;
+      margin-inline: auto;
+    }
+
+    .see-tablist > * {
+      scroll-snap-align: center;
+    }
+
+    .see-tab-pill {
+      top: 10px;
+    }
+
+    .see-tab-dot {
+      top: calc(max(44px, 64 * var(--u)) + 18px);
+    }
+
+    /* Panels share one grid cell, so the card is always as tall as its tallest step. */
+    .see-card {
+      height: auto;
+    }
+
+    .see-header {
+      height: auto;
+      min-height: 68px;
+      padding: 14px 150px 14px 24px;
+    }
+
+    .see-label {
+      font-size: 20px;
+      line-height: 1.25;
+      align-self: center;
+    }
+
+    .see-labels {
+      width: 100%;
+    }
+
+    .see-panel {
+      grid-template: auto 1fr / 45fr 55fr;
+    }
+
+    .see-col {
+      padding: 28px 22px;
+    }
+
+    .see-col:nth-child(3) {
+      grid-column: 1 / -1;
+    }
+
+    .see-col:nth-child(3)::before {
+      inset: calc(var(--line) / -2) 22px auto;
+      width: auto;
+      height: var(--line);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .see-stage {
+      padding: 72px 16px 56px;
+    }
+
+    .see-title {
+      font-size: clamp(44px, 13vw, 72px);
+    }
+
+    .see-tabs {
+      width: calc(100% + 32px);
+      padding-inline: 16px;
+      scroll-padding-inline: 16px;
+    }
+
+    .see-tab {
+      padding-inline: 16px;
+      font-size: 18px;
+    }
+
+    .see-header {
+      min-height: 76px;
+      padding: 16px 108px 16px 20px;
+    }
+
+    .see-label {
+      font-size: 15px;
+      letter-spacing: -0.03em;
+    }
+
+    .see-sticker {
+      top: -8px;
+      right: 6px;
+    }
+
+    .see-sticker-body {
+      padding: 10px 14px 11px;
+      font-size: 19px;
+    }
+
+    .see-cta {
+      padding-inline: 24px;
+      font-size: 22px;
+    }
+
+    .see-panel {
+      grid-template: none / 100%;
+      align-content: space-evenly;
+    }
+
+    .see-col {
+      padding: 26px 20px;
+    }
+
+    .see-col + .see-col::before {
+      inset: calc(var(--line) / -2) 20px auto;
+      width: auto;
+      height: var(--line);
+    }
+
+    .see-risk-name,
+    .see-question {
+      font-size: 20px;
+    }
+
+    .see-miss-name {
+      font-size: 18px;
+    }
+
+    .see-grid > span {
+      aspect-ratio: 1;
+    }
+
+    .see-bars {
+      --name: 108px;
+      --percent: 52px;
+      --gap: 10px;
+      padding-top: 24px;
+    }
+
+    .see-bar {
+      min-height: 82px;
+    }
+
+    .see-bar-name {
+      font-size: 17px;
+    }
+
+    .see-handle {
+      --size: 44px;
+    }
+
+    .see-hint,
+    .see-reset {
+      top: calc(100% + 13px);
+    }
+
+    .see-tip {
+      max-width: 240px;
+      white-space: normal;
+      width: max-content;
+    }
+  }
+
+  @media (max-width: 374px) {
+    .see-miss-name {
+      font-size: 16px;
+      line-height: 1.2;
+      white-space: normal;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .see :is(*, *::before, *::after) {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+
+    .see-cloud {
+      animation: none;
+    }
+
+    :is(.see-panel, .see-label)[data-active] {
+      animation: see-fade 0.2s;
+    }
+  }
+
+  @keyframes see-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

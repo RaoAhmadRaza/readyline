@@ -1,0 +1,389 @@
+/* Section 4: frame, tabs and card. Colours and fonts come from the theme in globals.css. */
+
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* The entrance grows a bar from 0 to 1 of its value. */
+@property --grow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer components {
+  .see {
+    /* One design pixel. The whole section shrinks together, so the pinned card always fits and big screens are filled. */
+    --u: clamp(0.62px, min(100vw / 1440, 100svh / 925), 1.25px);
+    --track: #d9e1ec;
+    --tangerine-ink: #e5532a; /* tangerine is under 3:1 on white, so text uses this darker step */
+    --line: calc(2 * var(--u));
+    position: relative;
+    overflow: clip;
+    background: var(--color-cyan);
+    color: var(--color-navy);
+  }
+
+  .see-stage {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: calc(92svh + 96 * var(--u));
+    flex-direction: column;
+    align-items: center;
+    padding: calc(96 * var(--u)) calc(40 * var(--u)) calc(40 * var(--u));
+  }
+
+  .see-stage .hero-grain {
+    opacity: 0.03;
+  }
+
+  .see-title {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-display);
+    font-size: clamp(44px, min(6.4vw, 10.2svh), 100px);
+    font-weight: 800;
+    font-kerning: none; /* so splitting into characters never shifts the text */
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-align: center;
+  }
+
+  /* ---------- Clouds ---------- */
+
+  /* Sticky instead of pinned: moving them into the pinned box would restart their drift. */
+  .see-clouds {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    margin-bottom: -100svh;
+    pointer-events: none;
+  }
+
+  .see-cloud {
+    position: absolute;
+    opacity: 0.45;
+    animation: see-drift 60s ease-in-out infinite;
+  }
+
+  .see-cloud svg {
+    display: block;
+    width: 100%;
+  }
+
+  @keyframes see-drift {
+    25% {
+      transform: translateX(30px);
+    }
+    75% {
+      transform: translateX(-30px);
+    }
+  }
+
+  /* Loops run only while the section is on screen. */
+  .see:not([data-live]) :is(.see-cloud, .see-breathe, .see-risk-dot::after, .see-colon, .see-grid [data-current]) {
+    animation-play-state: paused;
+  }
+
+  /* ---------- Tabs ---------- */
+
+  .see-tabs {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    margin-top: calc(34 * var(--u));
+    padding-bottom: calc(46 * var(--u));
+  }
+
+  .see-tablist {
+    display: flex;
+    gap: calc(12 * var(--u));
+  }
+
+  .see-tab {
+    position: relative;
+    height: calc(64 * var(--u));
+    min-height: 44px;
+    padding: 0 calc(36 * var(--u));
+    border-radius: 999px;
+    font-size: calc(28 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .see-tab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: var(--color-white);
+    box-shadow: 0 6px 14px -6px rgb(3 45 96 / 0.28);
+    transition: box-shadow 0.25s;
+  }
+
+  /* The text sits above the sliding pill; the white background sits below it. */
+  .see-tab > span {
+    position: relative;
+    z-index: 2;
+    transition: color 0.2s 0.15s;
+  }
+
+  .see-tab[aria-selected="true"] > span {
+    color: var(--color-white);
+  }
+
+  .see-tabs:not([data-placed]) .see-tab[aria-selected="true"]::before {
+    background: var(--color-navy);
+  }
+
+  .see-tabs:not([data-placed]) :is(.see-tab-pill, .see-tab-dot) {
+    visibility: hidden;
+  }
+
+  .see-tab-pill {
+    position: absolute;
+    top: 0;
+    left: var(--tab-x);
+    z-index: 1;
+    width: var(--tab-w);
+    height: max(44px, 64 * var(--u));
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-navy);
+    box-shadow: 0 8px 18px -6px rgb(3 45 96 / 0.5);
+    pointer-events: none;
+  }
+
+  .see-tab-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-sky);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .see-tab-dot {
+    position: absolute;
+    top: calc(max(44px, 64 * var(--u)) + 12 * var(--u));
+    left: calc(var(--tab-x) + var(--tab-w) / 2 - 7px);
+    z-index: 2;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+  }
+
+  .see-tab-dot > span {
+    display: block;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--color-chartreuse);
+  }
+
+  /* Pin mode only: scroll progress, ending at the dot. */
+  .see-progress {
+    display: none;
+    position: absolute;
+    top: calc(max(44px, 64 * var(--u)) + 12 * var(--u) + 5px);
+    inset-inline: calc(24 * var(--u));
+    height: 4px;
+    border-radius: 4px;
+    background: rgb(3 45 96 / 0.1);
+  }
+
+  .see-progress::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-chartreuse);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+  }
+
+  .see-progress[style*="--progress"] {
+    display: block;
+  }
+
+  @media (hover: hover) {
+    .see-tab:not([aria-selected="true"]):hover {
+      transform: translateY(-2px);
+    }
+
+    .see-tab:not([aria-selected="true"]):hover::before {
+      box-shadow: 0 12px 22px -8px rgb(3 45 96 / 0.45);
+    }
+  }
+
+  /* ---------- Card ---------- */
+
+  .see-card-slot {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: calc(1360 * var(--u));
+  }
+
+  /* The entrance and the pointer tilt each get their own perspective. Sharing one through preserve-3d
+     would let a wrapper's plane cut through the card and swallow clicks. */
+  .see-card-slot,
+  .see-card-slot > * {
+    perspective: 1800px;
+  }
+
+  .see-card {
+    position: relative;
+    display: flex;
+    height: calc(560 * var(--u));
+    flex-direction: column;
+    border-radius: 28px;
+    background: var(--color-pale-blue);
+    touch-action: pan-y pinch-zoom; /* sideways swipes turn the steps */
+    box-shadow:
+      0 40px 70px -30px rgb(3 45 96 / 0.55),
+      0 12px 24px -12px rgb(3 45 96 / 0.25);
+  }
+
+  .see-header {
+    display: flex;
+    height: calc(80 * var(--u));
+    flex: none;
+    align-items: center;
+    padding: 0 calc(190 * var(--u)) 0 calc(36 * var(--u));
+    border-radius: 28px 28px 0 0;
+    background: linear-gradient(var(--color-cloud), var(--color-pale-blue));
+  }
+
+  .see-labels {
+    display: grid;
+    overflow: clip;
+  }
+
+  .see-label {
+    grid-area: 1 / 1;
+    font-family: var(--font-mono);
+    font-size: calc(30 * var(--u));
+    letter-spacing: -0.04em;
+    line-height: 1.4;
+    visibility: hidden;
+  }
+
+  .see-body {
+    flex: 1;
+    min-height: 0;
+    border-radius: 28px;
+    background: var(--color-white);
+    touch-action: inherit;
+  }
+
+  .see-body > *,
+  .see-panels {
+    height: 100%;
+  }
+
+  .see-panels {
+    display: grid;
+  }
+
+  .see-panel {
+    display: grid;
+    min-width: 0;
+    grid-area: 1 / 1;
+    grid-template-columns: 30fr 36fr 34fr;
+    visibility: hidden;
+  }
+
+  :is(.see-panel, .see-label)[data-active] {
+    visibility: visible;
+  }
+
+  .see-col {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(22 * var(--u));
+    padding: calc(28 * var(--u)) calc(28 * var(--u));
+  }
+
+  .see-col-centre {
+    justify-content: center;
+  }
+
+  .see-col-text {
+    text-align: center;
+  }
+
+  .see-col + .see-col::before {
+    content: "";
+    position: absolute;
+    inset: calc(26 * var(--u)) auto calc(26 * var(--u)) calc(var(--line) / -2);
+    width: var(--line);
+    background: var(--color-cyan);
+  }
+
+  /* ---------- Sticker and tooltip ---------- */
+
+  .see-sticker {
+    position: absolute;
+    top: calc(-26 * var(--u));
+    right: calc(18 * var(--u));
+    z-index: 4;
+  }
+
+  .see-sticker-body {
+    padding: calc(15 * var(--u)) calc(22 * var(--u)) calc(17 * var(--u));
+    border: calc(4 * var(--u)) solid var(--color-white);
+    border-radius: calc(18 * var(--u));
+    background: var(--color-sky);
+    box-shadow: 0 8px 14px -4px rgb(3 45 96 / 0.4);
+    color: var(--color-white);
+    font-family: var(--font-display);
+    font-size: calc(30 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    transform: rotate(-8deg);
+    transition: box-shadow 0.3s;
+    user-select: none;
+  }
+
+  @media (hover: hover) {
+    .see-sticker-body:hover {
+      box-shadow: 0 20px 24px -6px rgb(3 45 96 / 0.45);
+    }
+  }
+
+  .see-tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 6;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--color-navy);
+    color: var(--color-white);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 4px)) scale(0.95);
+    transition:
+      opacity 0.15s,
+      transform 0.15s;
+  }
+
+  .see-tip[data-shown] {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 8px));
+  }
+}

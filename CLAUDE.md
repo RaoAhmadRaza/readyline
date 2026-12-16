@@ -79,6 +79,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 | 1. Hero | `docs/sections/01-hero.md` | `references/readyline/01-hero.png` | `src/components/hero/` |
 | 2. Every option explained | `docs/sections/02-explained.md` | `references/readyline/02-explained.png` | `src/components/explained/` |
 | 3. Code reading | `docs/sections/03-code-reading.md` | `references/readyline/03-code-reading.png` | `src/components/reading/` |
+| 4. See it work | `docs/sections/04-see-it-work.md` | `references/readyline/04-see-it-work.png` | `src/components/see-it-work/` |
 
 **Landing page motion rules**
 
