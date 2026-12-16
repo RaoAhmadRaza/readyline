@@ -1,0 +1,322 @@
+/* Smaller screens and reduced motion. Import last: it overrides hero.css and fan.css. */
+
+@layer components {
+  /* ---------- Smaller screens ---------- */
+
+  @media (max-width: 1439px) {
+    .hero {
+      --gutter: 48px;
+    }
+
+    .nav-inner {
+      padding-inline: 48px;
+    }
+
+    .fan {
+      --k: calc(0.88 * var(--fit));
+    }
+  }
+
+  @media (max-width: 1279px) {
+    .hero {
+      --gutter: 32px;
+    }
+
+    .nav-inner {
+      padding-inline: 32px;
+    }
+
+    .picker {
+      --tile: minmax(0, calc(320 * var(--u)));
+      gap: calc(18 * var(--u));
+    }
+
+    .tile {
+      padding-inline: 22px;
+    }
+
+    .tile-name {
+      font-size: calc(34 * var(--u));
+    }
+
+    .tile-meta {
+      font-size: calc(17.5 * var(--u));
+    }
+
+    .tile-badge {
+      top: 10px;
+      right: 10px;
+    }
+
+    .fan {
+      --k: calc(0.85 * var(--fit));
+    }
+
+    /* Pull the outer cards in so all five stay on screen down to 1024px. */
+    .fan-question {
+      --x: -505px;
+    }
+
+    .fan-code {
+      --x: -290px;
+    }
+
+    .fan-reviews {
+      --x: 282px;
+    }
+
+    .fan-timer {
+      --x: 505px;
+    }
+
+    .stat-value {
+      font-size: calc(80 * var(--u));
+    }
+
+    .stat-label {
+      font-size: calc(21 * var(--u));
+    }
+  }
+
+  @media (max-width: 1151px) {
+    .fan {
+      --k: calc(0.78 * var(--fit));
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .hero {
+      --gutter: 24px;
+    }
+
+    .nav-inner {
+      padding-inline: 24px;
+    }
+
+    .hero-content {
+      padding-top: 104px;
+    }
+
+    .picker {
+      --tile: minmax(0, 240px);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .tile,
+    .tile-soon {
+      height: 132px;
+    }
+
+    .tile {
+      padding-inline: 16px;
+    }
+
+    .tile-name {
+      font-size: 25px;
+    }
+
+    .tile-meta {
+      font-size: 13.5px;
+    }
+
+    .tile-badge {
+      width: 32px;
+      height: 32px;
+      top: 8px;
+      right: 8px;
+    }
+
+    .tile-badge svg {
+      width: 22px;
+    }
+
+    .tile-soon {
+      font-size: 17px;
+    }
+
+    .cta-row {
+      margin-top: 30px;
+    }
+
+    .fan {
+      --k: 1;
+      margin-top: 28px;
+    }
+
+    .fan-code,
+    .fan-reviews {
+      display: none;
+    }
+
+    .fan-question {
+      --x: -262px;
+      --s: 0.9;
+    }
+
+    .fan-timer {
+      --x: 262px;
+      --s: 0.9;
+    }
+
+    .stats {
+      padding: 28px 12px 36px;
+    }
+
+    .stat-value {
+      font-size: 64px;
+    }
+
+    .stat-label {
+      font-size: 17px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero-content {
+      padding-inline: 20px;
+    }
+
+    .nav-inner {
+      padding-inline: 20px 12px;
+    }
+
+    .hero-headline {
+      font-size: min(13vw, 72px);
+    }
+
+    .hero-label {
+      margin-top: 22px;
+      font-size: 22px;
+    }
+
+    .picker {
+      display: flex;
+      width: 100vw;
+      justify-content: flex-start;
+      margin: 4px 0 0 calc(50% - 50vw);
+      padding: 12px 20px;
+      overflow-x: auto;
+      scroll-padding-inline: 20px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .picker-slot {
+      width: 78vw;
+      flex: none;
+      scroll-snap-align: start;
+    }
+
+    .tile,
+    .tile-soon {
+      height: 144px;
+    }
+
+    .tile-name {
+      font-size: 33px;
+    }
+
+    .tile-meta {
+      font-size: 16px;
+    }
+
+    .tile-badge {
+      width: 40px;
+      height: 40px;
+    }
+
+    .tile-tip {
+      bottom: auto;
+      top: 14px;
+    }
+
+    .cta-row {
+      margin-top: 34px;
+    }
+
+    .pill-lg {
+      width: 100%;
+      font-size: 30px;
+    }
+
+    .sticker {
+      top: -50px;
+      right: -8px;
+      left: auto;
+      width: 124px;
+    }
+
+    .sticker-body span {
+      font-size: 13px;
+    }
+
+    .hero-trust {
+      margin-top: 14px;
+      font-size: clamp(11px, 3.4vw, 15px);
+      letter-spacing: -0.03em;
+    }
+
+    .fan {
+      height: 232px;
+      margin-top: 40px;
+    }
+
+    .fan-switch {
+      --w: 270px;
+      --y: 66px;
+    }
+
+    .fan-question {
+      --x: -92px;
+      --y: -2px;
+      --s: 0.72;
+      --r: -12deg;
+    }
+
+    .fan-timer {
+      --x: 92px;
+      --y: 2px;
+      --s: 0.72;
+      --r: 12deg;
+    }
+
+    .switch-tip {
+      bottom: calc(100% + 30px);
+      font-size: 17px;
+    }
+
+    .stats {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 26px;
+    }
+
+    .stat-label {
+      font-size: 16px;
+    }
+
+    .stat:nth-child(3) .stat-divider {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero *,
+    .nav,
+    .nav * {
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+    }
+
+    /* Selection and tooltip still change with a short fade. */
+    .tile,
+    .tile-tip,
+    .switch-tip {
+      transition: opacity 0.15s !important;
+    }
+
+    .pill:hover .pill-arrow {
+      animation: none;
+    }
+  }
+}

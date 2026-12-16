@@ -1,0 +1,466 @@
+/* Product fan, cards and the readiness switch. */
+
+@layer components {
+  /* ---------- Product fan ---------- */
+
+  .fan {
+    position: relative;
+    z-index: 2;
+    height: calc(226px * var(--k));
+    --k: var(--fit);
+  }
+
+  /* A zero-width stage at the centre line; cards are placed in px around it and scaled together. */
+  .fan-stage {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    scale: var(--k);
+  }
+
+  .fan-slot {
+    --s: 1;
+    position: absolute;
+    top: var(--y);
+    left: calc(var(--x) - var(--w) / 2);
+    width: var(--w);
+    scale: var(--s);
+  }
+
+  .fan-card {
+    transform: rotate(var(--r, 0deg));
+  }
+
+  .fan-question {
+    --x: -546px;
+    --y: 38px;
+    --w: 268px;
+    --r: -6deg;
+  }
+
+  .fan-code {
+    --x: -310px;
+    --y: 27px;
+    --w: 282px;
+    --r: -5deg;
+  }
+
+  .fan-switch {
+    --x: 0px;
+    --y: 26px;
+    --w: 372px;
+    z-index: 2;
+  }
+
+  .fan-reviews {
+    --x: 302px;
+    --y: 29px;
+    --w: 268px;
+    --r: 5deg;
+    z-index: 1;
+  }
+
+  .fan-timer {
+    --x: 548px;
+    --y: 47px;
+    --w: 268px;
+    --r: 7deg;
+  }
+
+  .card {
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    color: var(--color-navy);
+  }
+
+  .card-question {
+    position: relative;
+    height: 180px;
+    padding: 16px 20px;
+  }
+
+  .question-row {
+    display: flex;
+    height: 37px;
+    align-items: center;
+    gap: 16px;
+    padding-left: 10px;
+  }
+
+  .question-radio {
+    width: 23px;
+    height: 23px;
+    flex: none;
+    border: 3px solid var(--color-navy);
+    border-radius: 50%;
+  }
+
+  .question-radio-on {
+    background: radial-gradient(circle, var(--color-navy) 50%, transparent 54%);
+  }
+
+  .question-highlight {
+    position: absolute;
+    top: calc(16px + 2 * 37px);
+    right: 34px;
+    left: 14px;
+    display: flex;
+    height: 37px;
+    align-items: center;
+    padding-left: 16px;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .card-code {
+    display: flex;
+    height: 184px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 16px 0 22px;
+    color: var(--color-white);
+    box-shadow:
+      var(--shadow-card),
+      inset 0 0 0 2px var(--color-pale-blue);
+  }
+
+  .card-code .code-line {
+    height: 25px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    line-height: 25px;
+    white-space: pre;
+  }
+
+  .code-caret {
+    display: inline-block;
+    width: 8px;
+    height: 17px;
+    margin-left: 4px;
+    vertical-align: -3px;
+    background: var(--color-chartreuse);
+  }
+
+  .card-reviews {
+    height: 180px;
+    padding: 26px 20px 0 38px;
+  }
+
+  .reviews-chip {
+    display: flex;
+    height: 50px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28em;
+    margin: 18px 0 0 -18px;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .roll {
+    height: 1.2em;
+    overflow: clip;
+    line-height: 1.2;
+  }
+
+  .roll-strip {
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .roll-strip > span {
+    display: block;
+  }
+
+  [data-tick] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0.25s,
+      opacity 0.05s 0.2s;
+  }
+
+  @media (hover: hover) {
+    .fan-reviews:hover [data-tick] {
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transition:
+        stroke-dashoffset 0.25s,
+        opacity 0.05s;
+    }
+
+    .fan-reviews:hover div:nth-child(2) > svg [data-tick] {
+      transition-delay: 0.22s;
+    }
+  }
+
+  .card-timer {
+    display: grid;
+    height: 168px;
+    place-items: center;
+    box-shadow:
+      var(--shadow-card),
+      inset 0 0 0 2px var(--color-pale-blue);
+  }
+
+  .timer-panel {
+    position: relative;
+    display: grid;
+    width: 212px;
+    height: 76px;
+    place-items: center;
+    border-radius: 16px;
+    background: var(--color-chartreuse);
+    font-family: var(--font-lcd);
+    font-size: 31px;
+    line-height: 1;
+  }
+
+  .timer-panel > * {
+    transform: skewX(-6deg);
+  }
+
+  .timer-ghost {
+    position: absolute;
+    opacity: 0.08;
+  }
+
+  /* Blinkers run only while the hero is on screen. */
+  .hero:not([data-live]) :is(.code-caret, .timer-colon) {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .code-caret {
+      animation: blink 0.91s steps(1) infinite;
+    }
+
+    .timer-colon {
+      animation: blink 1s steps(1) infinite;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Readiness switch ---------- */
+
+  .switch-stage {
+    position: relative;
+    perspective: 1200px;
+  }
+
+  .switch {
+    position: relative;
+    display: block;
+    width: 100%;
+    border-radius: 40px;
+    cursor: pointer;
+    container-type: inline-size;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .switch-shadow {
+    position: absolute;
+    inset: 72% 2% -8%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(3 45 96 / 0.45) 60%, transparent);
+    filter: blur(18px);
+  }
+
+  .switch-lever,
+  .switch-lamp {
+    position: absolute;
+  }
+
+  .switch-lever {
+    touch-action: none;
+  }
+
+  .switch-lamp {
+    aspect-ratio: 1.4;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  .lamp {
+    position: absolute;
+    inset: 0;
+  }
+
+  .lamp-notyet {
+    --light: 255 74 20;
+  }
+
+  /* Dark until the lever is thrown, and then only while the other lamp is off. */
+  .lamp-ready {
+    --light: 70 205 20;
+    opacity: 0;
+  }
+
+  .lamp-spill,
+  .lamp-lens,
+  .lamp-glare {
+    position: absolute;
+  }
+
+  /* Coloured light on the casing: strong against the ring, then a long soft fade. */
+  .lamp-spill {
+    inset: -150% -125% -140%;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--light) / 0.85) 24%,
+      rgb(var(--light) / 0.5) 36%,
+      rgb(var(--light) / 0.24) 52%,
+      rgb(var(--light) / 0.08) 74%,
+      transparent
+    );
+  }
+
+  .lamp-lens {
+    inset: -30.8% -27%; /* the lens image is 160 x 120 around a 104 x 74 lamp */
+  }
+
+  .lamp-glare {
+    inset: -55% -45%;
+    background: radial-gradient(
+      closest-side,
+      rgb(255 250 235 / 0.75),
+      rgb(255 235 200 / 0.28) 28%,
+      rgb(var(--light) / 0.16) 58%,
+      transparent
+    );
+  }
+
+  .lcd {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    color: var(--color-lcd-ink);
+    font-family: var(--font-lcd);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .lcd > span {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .lcd-ghost {
+    opacity: 0.08;
+  }
+
+  /* DSEG7 has no slash, so it is drawn. */
+  .lcd-slash {
+    width: 0.12em;
+    height: 1em;
+    margin-inline: 0.22em;
+    background: currentColor;
+    transform: skewX(-14deg);
+  }
+
+  .switch-tip {
+    position: absolute;
+    bottom: calc(100% + 44px);
+    left: 50%;
+    z-index: 4;
+    width: max-content;
+    padding: 14px 22px 6px;
+    border-radius: 20px;
+    background: var(--color-navy);
+    color: var(--color-white);
+    box-shadow: 0 18px 40px -12px rgb(3 45 96 / 0.6);
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 10px) scale(0.96);
+    transform-origin: bottom;
+    transition:
+      opacity 0.18s,
+      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      visibility 0s 0.18s;
+  }
+
+  .switch-tip::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: calc(50% - 10px);
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: inherit;
+    rotate: 45deg;
+    z-index: -1;
+  }
+
+  .switch-tip[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition-delay: 0s;
+  }
+
+  .debug-anchor {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    translate: -50% -50%;
+    cursor: move;
+    touch-action: none;
+    border: 1px solid #f0f;
+    border-radius: 50%;
+    background:
+      linear-gradient(#f0f, #f0f) center / 100% 1px no-repeat,
+      linear-gradient(#f0f, #f0f) center / 1px 100% no-repeat;
+  }
+
+  .debug-anchor[data-active] {
+    border-width: 3px;
+  }
+
+  .debug-panel {
+    position: fixed;
+    top: 100px;
+    left: 16px;
+    z-index: 60;
+    width: 330px;
+    max-height: calc(100svh - 120px);
+    overflow: auto;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--color-white);
+    color: var(--color-navy);
+    font-size: 14px;
+  }
+
+  .debug-panel pre {
+    margin-block: 10px;
+    font-size: 11px;
+    white-space: pre-wrap;
+  }
+
+  .debug-panel > button {
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    font-weight: 700;
+  }
+}
