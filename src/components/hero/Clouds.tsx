@@ -1,4 +1,4 @@
-type Cloud = { left: string; top: string; width: string; flip?: boolean };
+export type Cloud = { left: string; top: string; width: string; flip?: boolean };
 
 const FAR: Cloud[] = [
   { left: "83.5%", top: "9.3%", width: "18.5%", flip: true },
@@ -14,9 +14,9 @@ const NEAR: Cloud[] = [
 ];
 
 /** One path per cloud: overlapping circles fade as a whole, so no seams show. */
-const CloudShape = ({ left, top, width, flip }: Cloud) => (
+export const CloudShape = ({ left, top, width, flip }: Cloud) => (
   <div data-cloud data-intro className="absolute" style={{ left, top, width }}>
-    <svg viewBox="0 0 267 108" className="block w-full" fill="#fff">
+    <svg viewBox="0 0 267 108" className="block w-full" fill="currentColor">
       <g transform={flip ? "translate(267 0) scale(-1 1)" : undefined}>
         <rect y="60" width="267" height="48" rx="24" />
         <circle cx="62" cy="70" r="35" />

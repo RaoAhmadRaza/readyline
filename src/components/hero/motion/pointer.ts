@@ -1,3 +1,4 @@
+import { bindMagnetic } from "@/lib/magnetic";
 import { EASE, gsap } from "@/lib/motion";
 import { typeLines } from "./cards";
 
@@ -47,25 +48,7 @@ export function bindPointer(root: HTMLElement, hero: HTMLElement, signal: AbortS
   );
 
   // Magnetic buttons
-  $("[data-magnetic]").forEach((button: HTMLElement) => {
-    const reach = Number(button.dataset.magnetic);
-    button.addEventListener(
-      "pointermove",
-      ({ clientX, clientY }) => {
-        if (!isSettled()) return;
-        const box = button.getBoundingClientRect();
-        gsap.to(button, {
-          x: clamp(-reach, reach, (clientX - box.left - box.width / 2) * 0.2),
-          y: clamp(-reach, reach, (clientY - box.top - box.height / 2) * 0.3),
-          duration: 0.3,
-          ease: EASE.soft,
-          overwrite: "auto",
-        });
-      },
-      { signal, passive: true },
-    );
-    button.addEventListener("pointerleave", () => void gsap.to(button, { x: 0, y: 0, duration: 0.8, ease: EASE.spring, overwrite: "auto" }), { signal });
-  });
+  $("[data-magnetic]").forEach((button: HTMLElement) => bindMagnetic(button, signal, isSettled));
 
   // Fan cards: the hovered one straightens and lifts, its neighbours make room
   const cards = FAN_ORDER.map((name) => root.querySelector<HTMLElement>(`[data-slot="${name}"] [data-card]`)!);

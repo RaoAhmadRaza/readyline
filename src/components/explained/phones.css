@@ -1,0 +1,614 @@
+/* Section 2: both phone shells and what is on their screens. */
+
+@layer components {
+  /* ---------- Shell ---------- */
+
+  .explained-phone {
+    width: calc(var(--w) * var(--k));
+    height: calc(var(--h) * var(--k));
+    perspective: 1600px;
+    pointer-events: none; /* half of a tilted phone lies behind its flat wrappers, which would take the taps */
+  }
+
+  .explained-phone-bezel,
+  .explained-phone .explained-sticker {
+    pointer-events: auto;
+  }
+
+  .explained-phone-fit {
+    width: var(--w);
+    height: var(--h);
+    transform: scale(var(--k));
+    transform-origin: 0 0;
+  }
+
+  .explained-phone-fit,
+  .explained-3d {
+    transform-style: preserve-3d;
+  }
+
+  .explained-3d,
+  .explained-phone-body,
+  .explained-phone-bezel,
+  .explained-phone-screen {
+    height: 100%;
+  }
+
+  .explained-phone-question {
+    --w: 770px;
+    --h: 526px;
+    --k: 1;
+    --ry: -14;
+    --rx: 8;
+    --rz: -3;
+    margin: 0 -64px 0 auto;
+  }
+
+  .explained-phone-points {
+    --w: 520px;
+    --h: 690px;
+    --k: 1;
+    --ry: 12;
+    --rx: 6;
+    --rz: 4;
+    margin: 0 0 -150px 0; /* the stage crops the foot of this phone */
+  }
+
+  /* Same order as GSAP writes it, so an entrance ends exactly here. */
+  .explained-phone-body {
+    position: relative;
+    transform: rotate(calc(var(--rz) * 1deg)) rotateY(calc(var(--ry) * 1deg)) rotateX(calc(var(--rx) * 1deg));
+  }
+
+  .explained-phone-shadow {
+    position: absolute;
+    inset: 6% 5% -5% -4%;
+    border-radius: 60px;
+    background: rgb(3 45 96 / 0.4);
+    filter: blur(34px);
+  }
+
+  .explained-phone-bezel {
+    position: relative;
+    padding: 14px;
+    border-radius: 44px;
+    background: var(--color-navy);
+    box-shadow:
+      0 0 0 2px var(--color-sky),
+      inset 0 2px 0 rgb(255 255 255 / 0.25);
+  }
+
+  .explained-phone-screen {
+    padding-inline: 34px;
+    border-radius: 30px;
+    background: var(--color-white);
+  }
+
+  .explained-phone-points .explained-phone-screen {
+    padding-inline: 28px;
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .explained-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 4px 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .explained-phone-points .explained-status-bar {
+    padding-top: 20px;
+  }
+
+  /* ---------- Question ---------- */
+
+  .explained-question {
+    padding: 10px 0 14px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .explained-options {
+    display: grid;
+    gap: 8px;
+  }
+
+  /* Fixed height: reasons open inside the row, so nothing below ever moves. */
+  .explained-option {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 70px;
+    align-items: center;
+    gap: 18px;
+    overflow: clip;
+    overflow-clip-margin: 30px;
+    padding: 0 20px;
+    border-radius: 20px;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 1px var(--color-cyan);
+    cursor: pointer;
+    text-align: left;
+    transition:
+      transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.3s,
+      box-shadow 0.2s;
+  }
+
+  .explained-option:focus-visible {
+    box-shadow:
+      inset 0 0 0 1px var(--color-navy),
+      0 0 0 2px var(--color-navy);
+  }
+
+  .explained-option[data-result="correct"] {
+    background: var(--color-chartreuse);
+    box-shadow: inset 0 0 0 1px var(--color-chartreuse);
+  }
+
+  .explained-option[data-result="wrong"] {
+    box-shadow: inset 0 0 0 2px var(--color-tangerine);
+  }
+
+  /* The translate property, so it never meets the entrance or the hover lift (both use transform). */
+  @media (prefers-reduced-motion: no-preference) {
+    .explained-option[data-chosen][data-result="wrong"] {
+      animation: explained-shake 0.35s linear;
+    }
+  }
+
+  @keyframes explained-shake {
+    14%, 43%, 71% {
+      translate: -5px;
+    }
+    29%, 57%, 86% {
+      translate: 5px;
+    }
+  }
+
+  .explained-quiz[data-locked] .explained-option {
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .explained-quiz:not([data-locked]) .explained-option:hover:not([data-result], :active) {
+      transform: translateY(-2px);
+      box-shadow: inset 0 0 0 1.5px var(--color-navy);
+    }
+
+    .explained-quiz:not([data-locked]) .explained-option:hover .explained-radio {
+      transform: scale(1.1);
+    }
+  }
+
+  .explained-quiz:not([data-locked]) .explained-option:active {
+    transform: scale(0.98);
+  }
+
+  .explained-ripple {
+    position: absolute;
+    top: 50%;
+    left: 34px;
+    width: 130px;
+    height: 130px;
+    margin: -65px;
+    border-radius: 50%;
+    background: var(--color-cyan);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .explained-radio {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    flex: none;
+    border: 2.5px solid var(--color-navy);
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+
+  .explained-radio::after {
+    content: "";
+    position: absolute;
+    inset: 3.5px;
+    border-radius: 50%;
+    background: var(--color-navy);
+    transform: scale(0);
+    transition: transform 0.4s cubic-bezier(0.34, 1.7, 0.64, 1);
+  }
+
+  .explained-option[data-result] .explained-radio::after {
+    transform: none;
+  }
+
+  .explained-option[data-result="wrong"] .explained-radio::after {
+    background: var(--color-tangerine);
+  }
+
+  .explained-option-text {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .explained-option-label {
+    display: block;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+
+  /* Closed until there is an answer, and hidden from screen readers until then too. */
+  .explained-reason {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: 17px;
+    letter-spacing: -0.03em;
+    line-height: 1.35;
+    transition:
+      grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.3s,
+      visibility 0s 0.4s;
+  }
+
+  .explained-reason > span {
+    min-height: 0;
+    overflow: hidden;
+    transform: translateY(6px);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .explained-quiz[data-answered] .explained-reason {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+    transition-delay: calc(var(--i) * 0.08s + 0.1s);
+  }
+
+  .explained-quiz[data-answered] .explained-reason > span {
+    transform: none;
+    transition-delay: calc(var(--i) * 0.08s + 0.1s);
+  }
+
+  .explained-option[data-result="correct"] .explained-reason {
+    color: var(--color-navy);
+  }
+
+  .explained-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .explained-option[data-result="wrong"] .explained-badge {
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--color-tangerine);
+    font-size: 18px;
+  }
+
+  .explained-sparks {
+    position: absolute;
+    inset: -20px;
+    width: calc(100% + 40px);
+    overflow: visible;
+    stroke: var(--color-navy);
+    stroke-width: 3;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  .explained-sparks path {
+    opacity: 0;
+  }
+
+  .explained-source {
+    display: flex;
+    height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    border-top: 1px solid var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    letter-spacing: -0.03em;
+  }
+
+  .explained-source > p {
+    white-space: nowrap;
+  }
+
+  .explained-source-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding-block: 6px;
+    border-radius: 6px;
+  }
+
+  .explained-source-link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 5px;
+    height: 2px;
+    background: var(--color-navy);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .explained-source-icon {
+    width: 18px;
+    transition: transform 0.2s;
+  }
+
+  .explained-source-link:is(:hover, :focus-visible)::after {
+    transform: none;
+    transform-origin: left;
+  }
+
+  .explained-source-link:is(:hover, :focus-visible) .explained-source-icon {
+    transform: translate(2px, -2px);
+  }
+
+  .explained-hint,
+  .explained-retry {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .explained-hint {
+    background: color-mix(in srgb, var(--color-cyan) 45%, var(--color-white));
+  }
+
+  .explained-retry {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .explained-retry-icon {
+    width: 18px;
+    transition: rotate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .explained-retry:is(:hover, :focus-visible) .explained-retry-icon {
+    rotate: -360deg;
+  }
+
+  .explained-phone .explained-sticker {
+    top: -52px;
+    left: -58px;
+    width: 236px;
+  }
+
+  .explained-phone .explained-sticker .sticker-body span {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.12;
+  }
+
+  /* ---------- Points at risk ---------- */
+
+  .explained-result {
+    padding: 22px 2px 0;
+  }
+
+  .explained-result-title {
+    margin-left: 30px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .explained-ranking {
+    margin-top: 10px;
+  }
+
+  .explained-rank-row {
+    position: relative;
+    margin-left: 26px;
+  }
+
+  .explained-rank-button {
+    display: flex;
+    width: 100%;
+    height: 72px;
+    align-items: center;
+    gap: 18px;
+    border-radius: 14px;
+    text-align: left;
+    transition: background-color 0.2s;
+  }
+
+  .explained-rank-row:hover .explained-rank-button,
+  .explained-rank-button:focus-visible {
+    background: rgb(227 239 255 / 0.08);
+  }
+
+  /* Dark screen: a white gap reads better than a navy one. */
+  .explained-phone-points :focus-visible {
+    box-shadow: 0 0 0 2px var(--color-white);
+  }
+
+  .explained-rank-line {
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: rgb(227 239 255 / 0.3);
+    transform-origin: left;
+  }
+
+  .explained-rank-name {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
+  .explained-lcd {
+    position: relative;
+    flex: none;
+    color: var(--color-chartreuse);
+    font-family: var(--font-dseg7), var(--font-mono); /* DSEG7 has no percent sign */
+    font-size: 42px;
+    line-height: 1;
+  }
+
+  .explained-lcd i {
+    display: inline-block;
+    width: 0.82em;
+    font-style: normal;
+    text-align: center;
+  }
+
+  .explained-lcd-cells,
+  .explained-lcd-ghost {
+    display: flex;
+  }
+
+  .explained-lcd-ghost {
+    position: absolute;
+    inset: 0;
+    opacity: 0.1;
+  }
+
+  .explained-dot {
+    position: absolute;
+    top: 29px;
+    left: 2px;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-tangerine);
+  }
+
+  .explained-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-tangerine);
+    border-radius: 50%;
+  }
+
+  .explained-formula {
+    position: absolute;
+    bottom: calc(100% - 12px);
+    left: 0;
+    z-index: 3;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: var(--color-white);
+    color: var(--color-navy);
+    box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.5);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.95);
+    transform-origin: 50px bottom;
+    transition:
+      opacity 0.2s,
+      transform 0.2s,
+      visibility 0s 0.2s;
+  }
+
+  .explained-rank-row:hover .explained-formula,
+  .explained-rank-button:focus ~ .explained-formula {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .explained-start {
+    width: 100%;
+    height: 64px;
+    margin-top: 24px;
+    font-size: 28px;
+  }
+
+  .explained-roll {
+    position: relative;
+    height: 1.2em;
+    overflow: clip;
+    line-height: 1.2;
+  }
+
+  .explained-roll-strip {
+    display: grid;
+    justify-items: center;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .explained-roll-strip[data-mode="percent"] {
+    transform: translateY(-50%);
+  }
+
+  .explained-start-arrow {
+    position: absolute;
+    right: 24px;
+    width: 26px;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition:
+      opacity 0.2s,
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .explained-start:is(:hover, :focus-visible) .explained-start-arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .explained-note {
+    margin-top: 12px;
+    color: var(--color-pale-blue);
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    letter-spacing: -0.04em;
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s,
+      visibility 0s 0.3s;
+  }
+
+  .explained-note[data-shown] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}

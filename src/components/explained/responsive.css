@@ -1,0 +1,359 @@
+/* Section 2 on smaller screens and with reduced motion. Import last. */
+
+@layer components {
+  @media (max-width: 1439px) {
+    .explained {
+      --gutter: 48px;
+    }
+
+    .explained-row-question {
+      grid-template-columns: 420px minmax(0, 1fr);
+    }
+
+    .explained-row-points {
+      margin-top: -76px;
+    }
+
+    .explained-row-points > .explained-text {
+      padding-top: 122px;
+    }
+
+    .explained-phone-question {
+      --k: 0.94;
+      margin-right: -20px;
+    }
+  }
+
+  @media (max-width: 1279px) {
+    .explained {
+      --gutter: 32px;
+    }
+
+    .explained-row-question {
+      grid-template-columns: 340px minmax(0, 1fr);
+    }
+
+    .explained-phone-question {
+      --k: 0.82;
+    }
+
+    .explained-phone-points {
+      --k: 0.85;
+    }
+
+    .explained-row-points {
+      margin-top: -16px;
+    }
+
+    .explained-row-points > .explained-text {
+      padding: 72px 0 56px 24px;
+    }
+
+    .explained-body {
+      font-size: 22px;
+    }
+  }
+
+  /* One column per row: text, then phone. */
+  @media (max-width: 1023px) {
+    .explained {
+      --band: 64px;
+      --gutter: 24px;
+    }
+
+    /* These two would sit behind the headings. */
+    .explained-clouds > :is(:nth-child(1), :nth-child(3)) {
+      display: none;
+    }
+
+    .explained-ticker-copy {
+      font-size: 22px;
+    }
+
+    .explained-star {
+      width: 20px;
+    }
+
+    .explained-row {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: 56px;
+    }
+
+    .explained-row .explained-text {
+      width: 100%;
+      padding: 0;
+    }
+
+    .explained-row-points {
+      margin-top: 88px;
+    }
+
+    .explained-row-points > .explained-text {
+      order: -1;
+    }
+
+    .explained-phone-question {
+      --k: tan(atan2(82vw, 770px));
+      --ry: -7;
+      --rx: 4;
+      --rz: -1.5;
+      margin: 0;
+    }
+
+    .explained-phone-points {
+      --ry: 6;
+      --rx: 3;
+      --rz: 2;
+      --k: 1.1;
+      margin: 0 0 -80px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .explained {
+      --gutter: 20px;
+    }
+
+    .explained-row-question {
+      padding-top: 72px;
+    }
+
+    .explained-eyebrow {
+      font-size: 19px;
+    }
+
+    .explained-title {
+      margin-top: 12px;
+      font-size: clamp(46px, 15.4vw, 84px);
+    }
+
+    .explained-body {
+      margin-top: 24px;
+      font-size: 20px;
+    }
+
+    .explained-phone {
+      --ry: 0;
+      --rx: 0;
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+    }
+
+    .explained-phone-question {
+      --rz: -2;
+    }
+
+    .explained-phone-points {
+      --rz: 2;
+      margin-bottom: 72px;
+    }
+
+    .explained-phone-fit {
+      width: auto;
+      height: auto;
+      transform: none;
+    }
+
+    .explained-phone-bezel {
+      padding: 10px;
+    }
+
+    .explained-phone-screen {
+      padding-inline: 14px;
+    }
+
+    .explained-status-bar {
+      padding-inline: 10px;
+    }
+
+    .explained-question {
+      padding: 16px 4px;
+      font-size: 24px;
+    }
+
+    .explained-options {
+      gap: 12px;
+    }
+
+    .explained-option {
+      height: 96px;
+      gap: 12px;
+      padding: 0 14px;
+    }
+
+    .explained-option-label {
+      font-size: 19px;
+    }
+
+    .explained-reason {
+      font-size: 14px;
+    }
+
+    /* No room beside the label, so the result sits on the row's bottom edge. */
+    .explained-badge,
+    .explained-option[data-result="wrong"] .explained-badge {
+      position: absolute;
+      bottom: -11px;
+      right: 16px;
+      padding: 2px 11px;
+      border-radius: 999px;
+      font-size: 15px;
+    }
+
+    .explained-option[data-result="correct"] .explained-badge {
+      background: var(--color-navy);
+      color: var(--color-white);
+    }
+
+    .explained-sparks {
+      stroke: var(--color-navy);
+    }
+
+    .explained-source {
+      height: 136px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    .explained-source > p {
+      white-space: normal;
+    }
+
+    .explained-source-link {
+      min-height: 44px;
+    }
+
+    .explained-source-link::after {
+      bottom: 11px;
+    }
+
+    .explained-retry {
+      min-height: 44px;
+      padding-inline: 0;
+    }
+
+    .explained-phone .explained-sticker {
+      top: -50px;
+      right: -6px;
+      left: auto;
+      width: 168px;
+    }
+
+    .explained-phone .explained-sticker .sticker-body span {
+      font-size: 15px;
+    }
+
+    .explained-phone-points .explained-phone-screen {
+      padding: 0 12px 26px;
+    }
+
+    .explained-result {
+      padding-inline: 2px;
+    }
+
+    .explained-result-title {
+      margin-left: 22px;
+      font-size: 30px;
+    }
+
+    .explained-rank-row {
+      margin-left: 20px;
+    }
+
+    .explained-rank-button {
+      gap: 10px;
+    }
+
+    .explained-lcd {
+      font-size: 30px;
+    }
+
+    .explained-rank-name {
+      font-size: 16px;
+      line-height: 1.15;
+      white-space: normal;
+    }
+
+    .explained-dot {
+      left: 0;
+      width: 11px;
+      height: 11px;
+      top: 30px;
+    }
+
+    .explained-formula {
+      left: -16px;
+      font-size: 13px;
+    }
+
+    .explained-start {
+      font-size: 24px;
+    }
+
+    .explained-note {
+      font-size: 13px;
+      white-space: normal;
+    }
+
+    .explained-rank {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .explained-rank-hint svg {
+      rotate: 90deg;
+    }
+
+    .explained-rank-track {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .explained-option {
+      height: 118px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .explained *,
+    .explained *::before,
+    .explained *::after {
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+    }
+
+    /* Answers, notes and tooltips still fade. */
+    .explained-reason {
+      transition: opacity 0.2s !important;
+    }
+
+    .explained-note,
+    .explained-formula {
+      transition: opacity 0.2s, visibility 0.2s !important;
+    }
+
+    /* One still line of topics, centred. */
+    .explained-ticker-track {
+      width: auto;
+      justify-content: center;
+    }
+
+    .explained-ticker-copy {
+      padding-right: 0;
+      font-size: clamp(14px, 1.45vw, 30px);
+      gap: 1.4vw;
+    }
+
+    .explained-ticker-copy:nth-child(n + 2) {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,232 @@
+/* Section 2: ticker, text and toggle. The phones are in phones.css. */
+
+@layer components {
+  @property --x {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 100%;
+  }
+
+  .explained {
+    --gutter: max(120px, calc(50% - 600px)); /* wide screens: same column as the header */
+    --band: 88px;
+    position: relative;
+    overflow-x: clip;
+    z-index: 3; /* the ticker's right end climbs over the hero's bottom edge */
+    /* Centre line of the tilted ticker. Its right corner rises 12px into the hero, clear of the stat labels. */
+    padding-top: calc(var(--band) / 2 + 1.31vw - 12px);
+    background: linear-gradient(var(--color-sky) 50%, var(--color-cloud) 50%);
+    color: var(--color-navy);
+  }
+
+  .explained-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: var(--color-cloud);
+  }
+
+  .explained-clouds {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: var(--color-cyan);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* ---------- Ticker ---------- */
+
+  .explained-ticker {
+    position: absolute;
+    top: calc(var(--band) / 2 + 1.31vw - 12px);
+    right: -2vw;
+    left: -2vw;
+    z-index: 2;
+    transform: translateY(-50%) rotate(-1.5deg);
+  }
+
+  .explained-ticker-strip {
+    height: var(--band);
+    border-block: 1px solid transparent; /* keeps the colour off the layer's edge, or the tilt shows steps */
+    background: var(--color-chartreuse) padding-box;
+    box-shadow: inset 0 1px rgb(3 45 96 / 0.1), inset 0 -1px rgb(3 45 96 / 0.1);
+  }
+
+  .explained-ticker-track,
+  .explained-ticker-copy {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    align-items: center;
+  }
+
+  .explained-ticker-copy {
+    gap: 28px;
+    padding-right: 28px;
+    font-family: var(--font-mono);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .explained-star {
+    width: 26px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .explained-star {
+      animation: explained-turn 6s linear infinite;
+    }
+
+    .explained-dot::after {
+      animation: explained-pulse 1.6s ease-out infinite;
+    }
+
+    /* Loops run only while the section is on screen. */
+    .explained:not([data-live]) :is(.explained-star, .explained-dot::after),
+    .explained:not([data-live]) .explained-dot::after {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes explained-turn {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes explained-pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    to {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Rows and text ---------- */
+
+  .explained-row {
+    position: relative;
+    display: grid;
+    align-items: start;
+    padding-inline: var(--gutter);
+  }
+
+  .explained-row-question {
+    z-index: 1;
+    grid-template-columns: 460px minmax(0, 1fr);
+    padding-top: 92px;
+  }
+
+  .explained-row-question > .explained-text {
+    padding-top: 26px;
+  }
+
+  .explained-row-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: -104px;
+  }
+
+  .explained-row-points > .explained-text {
+    padding: 150px 0 56px 64px;
+  }
+
+  .explained-row-points .explained-body {
+    margin-top: 28px;
+  }
+
+  .explained-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .explained-title {
+    margin-top: 18px;
+    font-family: var(--font-display);
+    font-size: clamp(56px, 6.2vw, 89px);
+    font-weight: 800;
+    font-kerning: none; /* so splitting into characters never shifts the text */
+    letter-spacing: -0.04em;
+    line-height: 0.94;
+    white-space: nowrap;
+  }
+
+  .explained-underline {
+    position: absolute;
+    top: 94%;
+    left: -3%;
+    z-index: -1;
+    width: 106%;
+    overflow: visible;
+  }
+
+  .explained-body {
+    max-width: 34ch;
+    margin-top: 42px;
+    color: var(--color-slate);
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.32;
+    text-wrap: pretty;
+  }
+
+  /* ---------- Rank toggle ---------- */
+
+  .explained-rank {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 30px;
+  }
+
+  .explained-rank-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .explained-rank-track {
+    position: relative;
+    display: grid;
+    width: 264px;
+    grid-template-columns: 1fr 1fr;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--color-cyan);
+  }
+
+  .explained-rank-thumb {
+    position: absolute;
+    inset: 5px calc(50% ) 5px 5px;
+    border-radius: 999px;
+    background: var(--color-navy);
+    transform: translateX(var(--x));
+  }
+
+  .explained-rank-option {
+    position: relative;
+    min-height: 46px;
+    border-radius: 999px;
+    color: var(--color-navy);
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .explained-rank-option[aria-checked="true"] {
+    color: var(--color-white);
+  }
+}
