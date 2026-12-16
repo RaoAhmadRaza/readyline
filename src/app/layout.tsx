@@ -25,7 +25,7 @@ const dseg7 = localFont({
 
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
-  weight: "500",
+  weight: ["500", "600"],
   variable: "--font-jetbrains",
   preload: false,
 });
@@ -44,7 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${cabinet.variable} ${general.variable} ${dseg7.variable} ${jetbrains.variable}`}
     >
-      <body>{children}</body>
+      {/* Browser extensions such as ColorZilla add attributes to body before React loads. Covers this tag only. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

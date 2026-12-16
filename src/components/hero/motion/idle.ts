@@ -4,25 +4,31 @@ import { selectAnswer } from "./cards";
 
 const WAVE = "sine.inOut";
 
+/** Slow endless sideways swing, created paused. */
+export const driftCloud = (cloud: Element) => {
+  const { random } = gsap.utils;
+  const reach = random([-1, 1]) * Math.max(36, window.innerWidth * random(0.045, 0.07));
+  const quarter = random(8, 12);
+  // One unbroken swing: fastest through the middle, slowing only at each end.
+  return gsap.to(cloud, {
+    repeat: -1,
+    paused: true,
+    keyframes: [
+      { x: reach, duration: quarter, ease: "sine.out" },
+      { x: -reach, duration: quarter * 2, ease: WAVE },
+      { x: 0, duration: quarter, ease: "sine.in" },
+    ],
+    ease: "none",
+  });
+};
+
 /** Ambient loops, created paused. Each starts and ends at rest, so starting one never jumps. */
 export function createIdle(root: HTMLElement) {
   const $ = gsap.utils.selector(root);
   const { random } = gsap.utils;
   const loop = { repeat: -1, paused: true, ease: "none" } as const;
 
-  const clouds = $("[data-cloud]").map((cloud) => {
-    const reach = random([-1, 1]) * Math.max(36, window.innerWidth * random(0.045, 0.07));
-    const quarter = random(8, 12);
-    // One unbroken swing: fastest through the middle, slowing only at each end.
-    return gsap.to(cloud, {
-      ...loop,
-      keyframes: [
-        { x: reach, duration: quarter, ease: "sine.out" },
-        { x: -reach, duration: quarter * 2, ease: WAVE },
-        { x: 0, duration: quarter, ease: "sine.in" },
-      ],
-    });
-  });
+  const clouds = $("[data-cloud]").map(driftCloud);
 
   const floats = $("[data-float]").map((card, i) => {
     const reach = card.querySelector("[data-tilt]") ? 3 : 6;

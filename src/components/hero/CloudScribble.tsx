@@ -11,3 +11,17 @@ export const CloudScribble = () => (
     />
   </svg>
 );
+
+/** The same marker, used as an underline. Stretches to its word and overshoots both ends. */
+export const UnderlineScribble = ({ className }: { className: string }) => (
+  <svg data-underline viewBox="0 0 400 34" className={className} fill="none" aria-hidden="true">
+    <path
+      data-underline-path
+      d="M6 20C70 10 150 7 226 10C290 12 345 11 394 8C330 15 250 17 178 20C150 21 120 23 98 27C150 24 205 24 258 25"
+      stroke="var(--color-chartreuse)"
+      strokeWidth="13"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    />
+  </svg>
+);

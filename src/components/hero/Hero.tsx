@@ -3,8 +3,9 @@
 import "./hero.css";
 import "./fan.css";
 import "./responsive.css";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { exams, type Exam } from "@/data/exams";
+import { useIsLive } from "@/lib/useIsLive";
 import { Clouds } from "./Clouds";
 import { CtaRow } from "./CtaRow";
 import { ExamPicker } from "./ExamPicker";
@@ -17,29 +18,6 @@ import { useHeroMotion } from "./useHeroMotion";
 
 const noSubscription = () => () => {};
 const readDebugFlag = () => new URLSearchParams(window.location.search).get("debug") === "switch";
-
-/** True while the hero is on screen in a visible tab. */
-function useIsLive(target: React.RefObject<HTMLElement | null>) {
-  const [isLive, setIsLive] = useState(false);
-  useEffect(() => {
-    let isOnScreen = false;
-    const update = () => setIsLive(isOnScreen && !document.hidden);
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isOnScreen = entry.isIntersecting;
-        update();
-      },
-      { rootMargin: "-1px" }, // merely touching the screen edge is off screen
-    );
-    observer.observe(target.current!);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, [target]);
-  return isLive;
-}
 
 export function Hero() {
   const root = useRef<HTMLDivElement>(null);

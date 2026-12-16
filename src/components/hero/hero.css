@@ -474,7 +474,7 @@
 
   .sticker-body {
     position: relative;
-    transform: rotate(-8deg);
+    transform: rotate(var(--rest));
     filter: drop-shadow(0 4px 5px rgb(3 45 96 / 0.35));
     transition: filter 0.3s;
   }
