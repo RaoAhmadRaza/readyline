@@ -1,0 +1,214 @@
+/* Frame, text column, chips, clouds and sticker for section 3. Colours and fonts come from globals.css. */
+
+@layer components {
+  .reading {
+    /* One design pixel. The reference is 1672 wide; short windows shrink it by up to 15% to fit the height. */
+    --u: clamp(85vw / 1672, 100svh / 1010, min(100vw / 1672, 1.2px));
+    --editor: #021f45;
+    --night: #0a3b78;
+    --mono-bold: var(--font-mono-bold), var(--font-mono);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Height of the card before an answer. The text column centres itself against it. */
+    --card-idle: calc(790 * var(--u));
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: calc(104 * var(--u));
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .reading-grid {
+    position: relative;
+    display: grid;
+    width: min(100%, calc(1672 * var(--u)));
+    margin-inline: auto;
+    padding-inline: calc(69 * var(--u)) calc(47 * var(--u));
+    grid-template-columns: minmax(0, 1fr) calc(948 * var(--u));
+    column-gap: calc(28 * var(--u));
+    align-items: start;
+  }
+
+  /* On navy the gap inside the focus ring is white. */
+  .reading-tabs :focus-visible,
+  .reading-editor :focus-visible,
+  .reading-what :focus-visible {
+    box-shadow: 0 0 0 2px var(--color-white);
+  }
+
+  /* ---------- Text column ---------- */
+
+  .reading-intro {
+    display: flex;
+    min-height: var(--card-idle);
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .reading-eyebrow {
+    position: relative;
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: calc(30 * var(--u));
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .reading-eyebrow > span:first-child {
+    display: inline-block;
+  }
+
+  .reading-title {
+    margin-top: calc(22 * var(--u));
+    font-family: var(--font-display);
+    font-size: calc(92 * var(--u));
+    font-weight: 800;
+    font-kerning: none; /* so splitting into characters never shifts the text */
+    letter-spacing: -0.04em;
+    line-height: 0.96;
+    white-space: nowrap;
+  }
+
+  .reading-title > span {
+    display: block;
+  }
+
+  .reading-copy-text {
+    max-width: 26ch;
+    margin-top: calc(26 * var(--u));
+    color: var(--color-pale-blue);
+    font-size: max(18px, calc(36 * var(--u)));
+    line-height: 1.25;
+  }
+
+  /* ---------- Chips ---------- */
+
+  .reading-tabs {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    margin-top: calc(34 * var(--u));
+    gap: calc(20 * var(--u));
+  }
+
+  .reading-tab {
+    position: relative;
+    height: max(44px, calc(60 * var(--u)));
+    padding-inline: calc(33 * var(--u));
+    border-radius: 999px;
+    color: var(--color-navy);
+    cursor: pointer;
+    font-family: var(--mono-bold);
+    font-size: max(15px, calc(26 * var(--u)));
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    transition: translate 0.2s var(--ease);
+  }
+
+  /* Cyan chip, then the sliding white thumb, then the label. */
+  .reading-tab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: inherit;
+    background: var(--color-cyan);
+    transition: background-color 0.2s;
+  }
+
+  .reading-tab-thumb {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--color-white);
+  }
+
+  @media (hover: hover) {
+    .reading-tab:not([aria-selected="true"]):hover::before {
+      background: var(--color-pale-blue);
+    }
+  }
+
+  /* ---------- Clouds ---------- */
+
+  .reading-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .reading-cloud {
+    position: absolute;
+    width: calc(252 * var(--u));
+    opacity: 0.75;
+  }
+
+  .reading-cloud svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    fill: var(--night);
+  }
+
+  .reading-cloud-right {
+    top: calc(40 * var(--u));
+    right: calc(-34 * var(--u));
+  }
+
+  .reading-cloud-left {
+    top: calc(800 * var(--u));
+    left: calc(33 * var(--u));
+  }
+
+  /* ---------- Card ---------- */
+
+  .reading-slot-card {
+    min-width: 0;
+  }
+
+  .reading-perspective {
+    perspective: 1800px;
+  }
+
+  .reading-card {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .reading-sticker {
+    position: absolute;
+    top: calc(-64 * var(--u));
+    left: calc(-74 * var(--u));
+    z-index: 3;
+  }
+
+  .reading-sticker-body {
+    display: grid;
+    height: calc(64 * var(--u));
+    place-items: center;
+    padding-inline: calc(27 * var(--u));
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    box-shadow: 0 6px 12px -4px rgb(2 31 69 / 0.6);
+    color: var(--color-navy);
+    font-family: var(--font-display);
+    font-size: calc(40 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+    transform: rotate(-12deg);
+    transition: box-shadow 0.3s;
+    user-select: none;
+  }
+
+  @media (hover: hover) {
+    .reading-sticker-body:hover {
+      box-shadow: 0 18px 22px -6px rgb(2 31 69 / 0.7);
+    }
+  }
+}

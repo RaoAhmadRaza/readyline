@@ -1,0 +1,382 @@
+/* The "what happens" strip. Its resting state is the finished diagram; GSAP only plays up to it. */
+
+@layer components {
+  .reading-what {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.3s var(--ease),
+      opacity 0.15s,
+      visibility 0s 0.3s;
+  }
+
+  .reading-question[data-answered] .reading-what {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 0.5s 0.1s var(--ease),
+      opacity 0.3s 0.15s;
+  }
+
+  .reading-what-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .reading-what-panel {
+    position: relative;
+    margin-top: calc(16 * var(--u));
+    padding: calc(14 * var(--u)) calc(26 * var(--u)) calc(18 * var(--u));
+    border-radius: calc(24 * var(--u));
+    background: var(--editor);
+    color: var(--color-white);
+    font-family: var(--font-mono);
+  }
+
+  .reading-what-title {
+    overflow: hidden;
+    padding-right: 120px;
+    color: var(--color-cyan);
+    font-size: max(13px, calc(17 * var(--u)));
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .reading-replay {
+    position: absolute;
+    top: 0;
+    right: calc(14 * var(--u));
+    z-index: 1;
+    min-height: 44px;
+    margin-top: calc((54 * var(--u) - 44px) / 2);
+    padding-inline: 10px;
+    border-radius: 10px;
+    color: var(--color-chartreuse);
+    cursor: pointer;
+    font-size: max(13px, calc(17 * var(--u)));
+  }
+
+  @media (hover: hover) {
+    .reading-replay:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  .reading-stage {
+    display: grid;
+    min-height: calc(96 * var(--u));
+    margin-top: calc(10 * var(--u));
+    align-items: center;
+  }
+
+  .reading-stage > * {
+    min-width: 0;
+    grid-area: 1 / 1;
+  }
+
+  .reading-real {
+    --lit: 1;
+    --run: 1;
+    transition: opacity 0.2s;
+  }
+
+  .reading-real[data-dimmed] {
+    opacity: 0;
+  }
+
+  .reading-ghost {
+    --lit: 0;
+    --run: 1;
+    animation: reading-fade 0.2s;
+  }
+
+  @keyframes reading-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .reading-tag {
+    display: inline-block;
+    padding: 0.1em 0.6em;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    color: var(--color-navy);
+    font-family: var(--mono-bold);
+    font-size: max(12px, calc(16 * var(--u)));
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .reading-ghost .reading-tag {
+    background: none;
+    outline: 1.5px dashed var(--color-pale-blue);
+    color: var(--color-pale-blue);
+  }
+
+  /* ---------- A: a line with stations ---------- */
+
+  .reading-flow {
+    display: grid;
+    gap: calc(10 * var(--u));
+  }
+
+  .reading-flow-row {
+    position: relative;
+    display: flex;
+  }
+
+  .reading-station {
+    --dot: max(14px, calc(22 * var(--u)));
+    position: relative;
+    flex: 1;
+  }
+
+  /* The last station needs no room for a line after it. */
+  .reading-station:nth-last-child(2) {
+    flex-grow: 0.7;
+  }
+
+  .reading-station:not(:nth-last-child(2))::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--dot) / 2 - 1.5px);
+    left: var(--dot);
+    width: calc(100% - var(--dot));
+    border-top: 3px solid rgb(227 239 255 / 0.45);
+  }
+
+  .reading-station [data-dot] {
+    position: relative;
+    display: block;
+    width: var(--dot);
+    height: var(--dot);
+    border: 3px solid var(--color-pale-blue);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-chartreuse) clamp(0%, calc(var(--lit) * 100%), 100%), var(--editor));
+  }
+
+  .reading-station [data-label] {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    margin-top: calc(8 * var(--u));
+    font-size: max(13px, calc(19 * var(--u)));
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+
+  .reading-station b,
+  .reading-nest b {
+    font-family: var(--mono-bold);
+    font-weight: 700;
+  }
+
+  .reading-station small,
+  .reading-slot small {
+    color: rgb(227 239 255 / 0.8);
+    font-size: max(12px, calc(16 * var(--u)));
+  }
+
+  .reading-station .reading-tag {
+    margin-top: 2px;
+  }
+
+  .reading-traveller {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-chartreuse);
+    box-shadow: 0 0 0 3px var(--editor);
+    opacity: 0;
+  }
+
+  .reading-ghost .reading-station::before {
+    border-top-style: dashed;
+  }
+
+  .reading-ghost .reading-station [data-dot] {
+    border-style: dashed;
+    border-width: 2px;
+  }
+
+  .reading-station[data-struck] [data-label] {
+    color: rgb(227 239 255 / 0.75);
+    text-decoration: line-through var(--color-tangerine) 2px;
+  }
+
+  /* Two routes at once: labels sit beside their dots. */
+  .reading-flow[data-rows="2"] .reading-station {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .reading-flow[data-rows="2"] .reading-station [data-label] {
+    margin: 0;
+    padding-right: 8px;
+    background: var(--editor);
+    white-space: nowrap;
+  }
+
+  .reading-flow[data-rows="2"] small {
+    display: none;
+  }
+
+  /* ---------- B: a box inside a box ---------- */
+
+  .reading-nest {
+    display: flex;
+    align-items: center;
+    gap: calc(28 * var(--u));
+    padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)) calc(22 * var(--u));
+    border: 2px solid var(--color-pale-blue);
+    border-radius: calc(20 * var(--u));
+    font-size: max(13px, calc(19 * var(--u)));
+    letter-spacing: -0.03em;
+  }
+
+  .reading-slot {
+    position: relative;
+    display: flex;
+    min-height: calc(68 * var(--u));
+    flex: 1;
+    align-items: center;
+    gap: calc(22 * var(--u));
+    padding-inline: calc(20 * var(--u)) calc(10 * var(--u));
+  }
+
+  .reading-slot svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-cyan);
+    stroke-width: 2;
+  }
+
+  .reading-block {
+    position: relative;
+    display: grid;
+    flex: 1;
+    min-height: calc(50 * var(--u));
+    place-items: center;
+    border-radius: 8px;
+    background: var(--color-chartreuse);
+    color: var(--color-navy);
+    font-family: var(--mono-bold);
+    font-weight: 700;
+  }
+
+  .reading-ghost .reading-nest {
+    border-style: dashed;
+  }
+
+  .reading-ghost .reading-slot svg {
+    stroke: var(--color-pale-blue);
+    stroke-dasharray: 6 5;
+  }
+
+  .reading-ghost .reading-block {
+    border: 2px dashed var(--color-pale-blue);
+    background: none;
+    color: var(--color-pale-blue);
+  }
+
+  /* ---------- C: the cartridge path ---------- */
+
+  .reading-chain {
+    display: flex;
+    align-items: center;
+    padding-top: calc(18 * var(--u)); /* room for the tag on the chip */
+  }
+
+  .reading-cartridge-link {
+    display: flex;
+    align-items: center;
+  }
+
+  .reading-cartridge-link:not(:first-child) {
+    flex: 1;
+  }
+
+  .reading-chip {
+    position: relative;
+    padding: 0.55em 0.9em;
+    border: 2px solid var(--color-pale-blue);
+    border-radius: 12px;
+    font-size: max(13px, calc(19 * var(--u)));
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .reading-cartridge-link[data-target] .reading-chip {
+    border-color: color-mix(in srgb, var(--color-chartreuse) clamp(0%, calc(var(--lit) * 100%), 100%), var(--color-pale-blue));
+    background: color-mix(in srgb, var(--color-chartreuse) clamp(0%, calc(var(--lit) * 100%), 100%), var(--editor));
+    color: color-mix(in srgb, var(--color-navy) clamp(0%, calc(var(--lit) * 100%), 100%), var(--color-white));
+  }
+
+  .reading-chip .reading-tag {
+    position: absolute;
+    top: -1.15em;
+    right: -0.6em;
+    background: var(--color-white);
+  }
+
+  .reading-rail {
+    position: relative;
+    height: 3px;
+    flex: 1;
+    margin-inline: 6px 12px;
+    background: rgb(227 239 255 / 0.35);
+  }
+
+  .reading-rail i {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+
+  .reading-cartridge-link[data-link] .reading-rail i {
+    display: block;
+  }
+
+  .reading-rail [data-rail-fill] {
+    background: var(--color-chartreuse);
+    transform: scaleX(var(--run));
+    transform-origin: left;
+  }
+
+  .reading-rail [data-rail-head] {
+    inset: -7px auto auto calc(var(--run) * 100% - 8px);
+    width: 17px;
+    height: 17px;
+    background: var(--color-chartreuse);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .reading-ghost .reading-chip,
+  .reading-ghost .reading-cartridge-link[data-target] .reading-chip {
+    border-style: dashed;
+  }
+
+  .reading-ghost .reading-chip .reading-tag {
+    background: var(--editor);
+  }
+
+  .reading-ghost .reading-rail i {
+    background: var(--color-pale-blue);
+  }
+}

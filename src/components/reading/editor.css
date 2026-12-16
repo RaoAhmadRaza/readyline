@@ -1,0 +1,508 @@
+/* The code window: top bar, code, line notes, copy, caret and the border spotlight. */
+
+@layer components {
+  .reading-editor {
+    --radius: calc(28 * var(--u));
+    --pad: calc(28 * var(--u));
+    --code-size: calc(25 * var(--u)); /* the longest unwrapped line just fits */
+    --code-line: 1.45;
+    position: relative;
+    z-index: 2;
+    border-radius: var(--radius) var(--radius) calc(22 * var(--u)) calc(22 * var(--u));
+    background: var(--editor);
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+  }
+
+  .reading-editor::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid rgb(142 208 255 / 0.6);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Only the 2px ring shows through the mask; the bright spot moves underneath it. */
+  .reading-spotlight {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    padding: 2px;
+    border-radius: inherit;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  .reading-spotlight[data-on] {
+    opacity: 1;
+  }
+
+  .reading-spotlight i {
+    position: absolute;
+    top: -220px;
+    left: -220px;
+    width: 440px;
+    height: 440px;
+    background: radial-gradient(closest-side, var(--color-chartreuse) 25%, transparent);
+  }
+
+  /* ---------- Top bar ---------- */
+
+  .reading-bar {
+    position: relative;
+    display: flex;
+    height: calc(84 * var(--u));
+    align-items: center;
+    gap: calc(12 * var(--u));
+    padding-inline: var(--pad) calc(26 * var(--u));
+    border-bottom: 1px solid rgb(142 208 255 / 0.35);
+  }
+
+  .reading-dots {
+    display: flex;
+    gap: calc(9 * var(--u));
+    padding-right: calc(20 * var(--u));
+    margin-right: calc(6 * var(--u));
+    border-right: 2px solid rgb(227 239 255 / 0.6);
+    padding-block: calc(12 * var(--u));
+  }
+
+  .reading-dots i {
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+    border-radius: 50%;
+    background: var(--color-white);
+    transition: background-color 0.2s;
+  }
+
+  .reading-dots:hover i:nth-child(1) {
+    background: var(--color-tangerine);
+  }
+
+  .reading-dots:hover i:nth-child(2) {
+    background: var(--color-chartreuse);
+    transition-delay: 0.04s;
+  }
+
+  .reading-dots:hover i:nth-child(3) {
+    background: var(--color-cyan);
+    transition-delay: 0.08s;
+  }
+
+  .reading-file {
+    overflow: clip;
+    margin-right: auto;
+    color: var(--color-pale-blue);
+    font-size: calc(24 * var(--u));
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .reading-file span {
+    display: block;
+  }
+
+  .reading-cartridge,
+  .reading-walk {
+    flex: none;
+    border-radius: 999px;
+    color: var(--color-navy);
+    cursor: pointer;
+    font-family: var(--mono-bold);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .reading-cartridge {
+    height: calc(48 * var(--u));
+    padding-inline: calc(20 * var(--u));
+    background: var(--color-cyan);
+    cursor: help;
+    font-size: calc(21 * var(--u));
+  }
+
+  .reading-walk {
+    height: calc(40 * var(--u));
+    padding-inline: calc(15 * var(--u));
+    background: var(--color-chartreuse);
+    font-size: calc(18 * var(--u));
+    opacity: 0;
+    scale: 0.8;
+    visibility: hidden;
+    transition:
+      opacity 0.2s,
+      scale 0.2s,
+      visibility 0s 0.2s;
+  }
+
+  .reading-walk[data-ready] {
+    opacity: 1;
+    scale: 1;
+    visibility: visible;
+    transition:
+      opacity 0.2s 0.4s,
+      scale 0.4s 0.4s cubic-bezier(0.34, 1.7, 0.64, 1);
+  }
+
+  .reading-cartridge-slot {
+    position: relative;
+    flex: none;
+  }
+
+  .reading-tip {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 4;
+    width: max-content;
+    max-width: min(340px, 78vw);
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--color-white);
+    box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.6);
+    color: var(--color-navy);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    opacity: 0;
+    transform: translateY(-6px);
+    visibility: hidden;
+    transition:
+      opacity 0.15s,
+      transform 0.15s,
+      visibility 0s 0.15s;
+  }
+
+  /* Bridges the gap, so the pointer can travel from the pill to the tip. */
+  .reading-tip::before {
+    content: "";
+    position: absolute;
+    inset: -14px 0 100%;
+  }
+
+  .reading-tip[data-open] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .reading-progress {
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 3px;
+    background: var(--color-chartreuse);
+    opacity: 0;
+    transform-origin: left;
+  }
+
+  .reading-progress[data-on] {
+    opacity: 1;
+    transition: scale 1.4s linear;
+  }
+
+  /* ---------- Code ---------- */
+
+  .reading-body {
+    position: relative;
+    padding-block: calc(20 * var(--u)) calc(26 * var(--u));
+  }
+
+  /* Tall enough for the longest sample (9 lines), so changing sample never moves anything. */
+  .reading-pre {
+    position: relative;
+    min-height: calc(9 * var(--code-line) * var(--code-size));
+    font-size: var(--code-size);
+    line-height: var(--code-line);
+    tab-size: 4;
+  }
+
+  .reading-pre code {
+    display: block;
+    font-family: inherit;
+  }
+
+  .reading-line {
+    position: relative;
+    display: grid;
+    grid-template-columns: calc(89 * var(--u)) minmax(0, 1fr);
+    min-height: calc(1em * var(--code-line));
+    padding-right: calc(20 * var(--u));
+    transition: background-color 0.12s;
+  }
+
+  .reading-line::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 2px;
+    width: 3px;
+    background: var(--color-chartreuse);
+    opacity: 0;
+  }
+
+  .reading-line[data-active] {
+    background: rgb(227 239 255 / 0.1);
+  }
+
+  .reading-line[data-active]::before {
+    opacity: 1;
+  }
+
+  .reading-line:focus-visible {
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
+  @media (hover: hover) {
+    .reading-line:hover {
+      background: rgb(227 239 255 / 0.06);
+    }
+
+    .reading-line:hover::before {
+      opacity: 1;
+    }
+  }
+
+  .reading-number {
+    display: block;
+    padding-right: calc(30 * var(--u));
+    border-right: 2px solid rgb(227 239 255 / 0.5);
+    color: rgb(227 239 255 / 0.7);
+    text-align: right;
+    user-select: none;
+  }
+
+  .reading-number span {
+    display: inline-block;
+  }
+
+  .reading-number span::before {
+    content: attr(data-number);
+  }
+
+  /* A line too long for the window wraps with a hanging indent. */
+  .reading-text {
+    display: block;
+    width: fit-content;
+    margin-left: calc(20 * var(--u));
+    padding-left: 8ch;
+    text-indent: -8ch;
+    white-space: pre-wrap;
+  }
+
+  .reading-text [data-kind="key"] {
+    color: var(--color-chartreuse);
+  }
+
+  .reading-text [data-kind="string"] {
+    color: var(--color-cyan);
+  }
+
+  .reading-text [data-kind="comment"] {
+    color: rgb(227 239 255 / 0.6);
+  }
+
+  .reading-caret {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0.55em;
+    height: 1.1em;
+    margin: 0.17em 0 0 2px;
+    background: var(--color-white);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .reading-eyebrow .reading-caret {
+    margin-top: 0.1em;
+    background: var(--color-cyan);
+  }
+
+  .reading-pre[data-typed] .reading-line:last-child .reading-text::after {
+    content: "";
+    display: inline-block;
+    width: 0.55em;
+    height: 1.1em;
+    margin: -0.2em 0 -0.2em 2px;
+    background: var(--color-white);
+    text-indent: 0;
+    vertical-align: -0.2em;
+  }
+
+  .reading[data-live] .reading-pre[data-typed] .reading-line:last-child .reading-text::after,
+  .reading[data-live] .reading-caret[data-blink] {
+    animation: reading-blink 1s steps(1) infinite;
+  }
+
+  @keyframes reading-blink {
+    50% {
+      visibility: hidden;
+    }
+  }
+
+  /* ---------- Copy ---------- */
+
+  .reading-copy {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--editor);
+    color: var(--color-pale-blue);
+    cursor: pointer;
+    transition:
+      opacity 0.15s,
+      background-color 0.15s;
+  }
+
+  .reading-copy svg {
+    width: 22px;
+  }
+
+  .reading-copy-sheets {
+    transform-origin: center;
+    transition:
+      scale 0.2s,
+      opacity 0.2s;
+  }
+
+  .reading-copy-check {
+    stroke: var(--color-chartreuse);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition: stroke-dashoffset 0.25s 0.1s;
+  }
+
+  .reading-copy[data-copied] .reading-copy-sheets {
+    scale: 0.5;
+    opacity: 0;
+  }
+
+  .reading-copy[data-copied] .reading-copy-check {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .reading-copy {
+      opacity: 0;
+    }
+
+    .reading-copy:hover {
+      background: rgb(13 59 112);
+    }
+
+    .reading-body:hover .reading-copy,
+    .reading-copy:focus-visible,
+    .reading-copy[data-copied] {
+      opacity: 1;
+    }
+  }
+
+  .reading-toast {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    z-index: 2;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--color-white);
+    color: var(--color-navy);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 8px);
+    white-space: nowrap;
+  }
+
+  .reading-toast[data-open] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 0.15s,
+      transform 0.25s var(--ease);
+  }
+
+  /* ---------- Line notes ---------- */
+
+  .reading-hint {
+    position: absolute;
+    right: 20px;
+    bottom: 14px;
+    color: var(--color-pale-blue);
+    font-size: 15px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  @media (hover: hover) {
+    .reading-body[data-hint]:hover .reading-hint {
+      opacity: 1;
+    }
+  }
+
+  .reading-note-slot {
+    position: absolute;
+    top: var(--note-top, 0);
+    right: calc(22 * var(--u));
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .reading-note {
+    position: relative;
+    max-width: 380px;
+    margin-top: 7px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    animation: reading-note 0.18s var(--ease);
+    background: var(--color-white);
+    box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.6);
+    color: var(--color-navy);
+    font-family: var(--font-body);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    transform-origin: calc(100% - 34px) top;
+  }
+
+  .reading-note::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    right: 28px;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px 0 0;
+    background: inherit;
+    rotate: 45deg;
+  }
+
+  .reading-note-empty {
+    display: none;
+  }
+
+  @keyframes reading-note {
+    from {
+      opacity: 0;
+      scale: 0.95;
+    }
+  }
+}
