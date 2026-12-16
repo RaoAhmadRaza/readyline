@@ -1,4 +1,5 @@
 import { Hero } from "@/components/hero/Hero";
+import { SeeItWorkSection } from "@/components/see-it-work/SeeItWorkSection";
 import { SmoothScroll } from "@/components/SmoothScroll";
 
 export default function Home() {
@@ -10,6 +11,7 @@ export default function Home() {
         <section id="rules" className="grid min-h-svh place-items-center p-10 text-slate">
           Placeholder: the four rules section goes here.
         </section>
+        <SeeItWorkSection />
       </main>
     </SmoothScroll>
   );
