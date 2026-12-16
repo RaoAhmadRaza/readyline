@@ -78,12 +78,14 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 |---|---|---|---|
 | 1. Hero | `docs/sections/01-hero.md` | `references/readyline/01-hero.png` | `src/components/hero/` |
 | 2. Every option explained | `docs/sections/02-explained.md` | `references/readyline/02-explained.png` | `src/components/explained/` |
+| 3. Code reading | `docs/sections/03-code-reading.md` | `references/readyline/03-code-reading.png` | `src/components/reading/` |
 
 **Landing page motion rules**
 
 - The section brief overrides the 3D and motion tools named in sections 6, 8 and 10. The hero uses layered 2D, so no Three.js.
 - Give each motion source (scroll, pointer, idle, intro or hover) its own wrapper element, so two never animate the same transform.
 - GSAP writes the LCD digits, typed code and stat numbers directly. Keep the React values behind them constant.
+- Inside `gsap.matchMedia`, don't wrap callbacks in `contextSafe`: the two contexts end up holding each other and cleanup overflows the stack.
 - On phones, text visible on first load enters with CSS (`data-early`), not JavaScript. This keeps the largest paint under 1 s.
 
 **Parallel sessions: one section each**
