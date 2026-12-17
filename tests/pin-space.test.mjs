@@ -14,4 +14,7 @@ test("the reserved space equals the pinned scroll distance", () => {
   const beats = read("rules/rules.css").match(/100svh \+ (\d+)svh/)[1];
   assert.equal(Number(beats), Math.round(perBeat * (rules.length + 1) * 100));
   assert.equal(Number(steps), Math.round(perStep * 6 * 100));
+  const [narrow, wide] = read("home/motion/story.ts").match(/WIDE \? ([\d.]+) : ([\d.]+)/).slice(1).map(Number);
+  const reserved = [...read("home/home.css").matchAll(/100svh \+ (\d+)svh/g)].map(([, share]) => Number(share));
+  assert.deepEqual(reserved, [wide * 100, narrow * 100]);
 });

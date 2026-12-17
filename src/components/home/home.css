@@ -16,6 +16,19 @@
     color: var(--color-white);
   }
 
+  /* Stage height plus the pin's scroll distance, so a reload restores the right place. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-width: 1024px) and (min-height: 620px) and (hover: hover) and (pointer: fine) {
+    .home {
+      min-height: calc(100svh + 80svh);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-width: 1024px) and (min-height: 620px) and (hover: hover) and (pointer: fine) and (max-width: 1279px) {
+    .home {
+      min-height: calc(100svh + 60svh);
+    }
+  }
+
   .home-stage {
     position: relative;
     isolation: isolate;

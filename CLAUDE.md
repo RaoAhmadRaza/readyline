@@ -80,6 +80,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 | 2. Every option explained | `docs/sections/02-explained.md` | `references/readyline/02-explained.png` | `src/components/explained/` |
 | 3. Code reading | `docs/sections/03-code-reading.md` | `references/readyline/03-code-reading.png` | `src/components/reading/` |
 | 4. See it work | `docs/sections/04-see-it-work.md` | `references/readyline/04-see-it-work.png` | `src/components/see-it-work/` |
+| 5. Four rules | `docs/sections/05-rules.md` | `references/readyline/05-rules.png` | `src/components/rules/` |
+| 6. Home screen | `docs/sections/06-home-bento.md` | `references/readyline/06-home-bento.png` | `src/components/home/` |
+| 7. Full mock | `docs/sections/07-full-mock.md` | `references/readyline/07-full-mock.png` | `src/components/mock/` |
 
 **Landing page motion rules**
 
@@ -88,6 +91,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - GSAP writes the LCD digits, typed code and stat numbers directly. Keep the React values behind them constant.
 - Inside `gsap.matchMedia`, don't wrap callbacks in `contextSafe`: the two contexts end up holding each other and cleanup overflows the stack.
 - Below the hero, start animation setup only when `useIsNear(scope)` (`src/lib/useIsNear.ts`) is true, as `useExplainedMotion.ts` does. Otherwise every new section slows the first load on phones.
+- A section that pins reserves its scroll distance in CSS (`min-height`, as `home.css` does). Otherwise a reload lands in the wrong section. `tests/pin-space.test.mjs` compares the two.
 - On phones, text visible on first load enters with CSS (`data-early`), not JavaScript. This keeps the largest paint under 1 s.
 
 **Parallel sessions: one section each**

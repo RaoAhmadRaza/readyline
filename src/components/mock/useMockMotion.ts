@@ -1,5 +1,6 @@
 import { useRef, type RefObject } from "react";
 import { FINE_POINTER, gsap, MOTION_OK, useGSAP } from "@/lib/motion";
+import { useIsNear } from "@/lib/useIsNear";
 import { PIN_QUERY } from "../see-it-work/motion/setup";
 import { playEntrance, playParallax } from "./motion/entrance";
 import { bindTilt } from "./motion/pointer";
@@ -10,10 +11,12 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 
 /** `onStart` lets the clock run: once the grid has filled, or at once with reduced motion. */
 export function useMockMotion(scope: RefObject<HTMLElement | null>, onStart: (hasStarted: true) => void) {
+  const isNear = useIsNear(scope);
   const isFilled = useRef(false);
 
   useGSAP(
     () => {
+      if (!isNear) return;
       const root = scope.current!;
       const media = gsap.matchMedia();
       media.add(REDUCED, () => {
@@ -41,6 +44,6 @@ export function useMockMotion(scope: RefObject<HTMLElement | null>, onStart: (ha
       });
       media.add(FINE_POINTER, () => bindTilt(root));
     },
-    { scope },
+    { dependencies: [isNear], scope },
   );
 }
