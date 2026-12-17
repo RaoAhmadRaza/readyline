@@ -1,0 +1,218 @@
+/* Smaller screens and reduced motion. Import last: it overrides the files above. */
+
+@layer components {
+  /* Two columns: today across the top, then two rows of two. */
+  @media (max-width: 1023px) {
+    .home {
+      --page: calc(100vw - 64px);
+      --u: calc((var(--page) - 20px) / 2 / 470);
+    }
+
+    .home-stage {
+      min-height: 0;
+      padding-block: 88px 40px;
+    }
+
+    .home-heading,
+    .home-bento {
+      width: var(--page);
+    }
+
+    .home-heading {
+      padding-left: 4px;
+    }
+
+    .home-eyebrow {
+      font-size: 26px;
+    }
+
+    .home-title {
+      margin-top: 10px;
+      font-size: clamp(56px, 10vw, 92px);
+      white-space: normal;
+    }
+
+    .home-bento {
+      height: calc((540 + 270 * 2) * var(--u) + 40px);
+      margin-top: 64px;
+      gap: 20px;
+      grid-template-areas: "today today" "ready weak" "attempted week";
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 540fr 270fr 270fr;
+    }
+
+    .home-today .home-card {
+      padding-top: calc(60 * var(--u));
+    }
+
+    .home-tasks {
+      margin-top: calc(12 * var(--u));
+    }
+
+    .home-start {
+      margin-top: calc(14 * var(--u));
+    }
+
+    .home-start .see-sparks {
+      scale: 1.45 0.8; /* the button is much wider here */
+    }
+
+    .home-reset {
+      margin: 12px 24px 0 auto;
+    }
+  }
+
+  /* One column, in the order of the phone layout. */
+  @media (max-width: 767px) {
+    .home {
+      --page: calc(100vw - 32px);
+      --u: min(var(--page) / 470, 1.1px);
+    }
+
+    .home-stage {
+      padding-block: 72px 32px;
+    }
+
+    .home-eyebrow {
+      font-size: 20px;
+    }
+
+    .home-title {
+      font-size: clamp(44px, 14vw, 84px);
+    }
+
+    /* "Every day / starts with / three answers." */
+    .home-title [data-split]:nth-of-type(-n + 2) {
+      display: block;
+    }
+
+    .home-bento {
+      height: calc((560 + 280 * 4) * var(--u) + 64px);
+      margin-top: 60px;
+      gap: 16px;
+      grid-template-areas: "today" "ready" "weak" "attempted" "week";
+      grid-template-columns: 1fr;
+      grid-template-rows: 560fr repeat(4, 280fr);
+    }
+
+    .home-fill {
+      border-radius: 28px;
+    }
+
+    .home-today .home-card {
+      padding: calc(76 * var(--u)) calc(30 * var(--u)) 0;
+    }
+
+    .home-today .home-card-title {
+      font-size: calc(46 * var(--u));
+    }
+
+    .home-tasks {
+      margin-top: calc(18 * var(--u));
+      padding-inline: calc(4 * var(--u));
+    }
+
+    .home-task {
+      gap: calc(20 * var(--u));
+      font-size: calc(32 * var(--u));
+    }
+
+    .home-task:has(:checked) .home-task-label > span {
+      opacity: 0.72; /* smaller text needs more contrast */
+    }
+
+    .home-start {
+      margin-top: calc(22 * var(--u));
+    }
+
+    .home-start .see-sparks {
+      scale: 0.75;
+    }
+
+    .home-tip {
+      max-width: 250px;
+      text-wrap: balance;
+    }
+
+    .home-weak-slot {
+      margin-bottom: 10px;
+    }
+
+    .home-chip {
+      height: 44px;
+    }
+
+    .home-praise {
+      font-size: 16px;
+    }
+
+    .home-info {
+      width: 44px;
+    }
+
+    .home-days {
+      width: calc(100% - 32px);
+    }
+
+    .home-day {
+      min-width: 0;
+      flex: 1;
+      padding: 4px 0;
+      gap: 8px;
+    }
+
+    .home-day-name {
+      font-size: 17px;
+    }
+
+    .home-day-name > span {
+      display: none;
+    }
+
+    .home-square {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+    }
+
+    .home-ring {
+      inset: -5px;
+      width: calc(100% + 10px);
+    }
+
+    .home-sky [data-cloud] {
+      scale: 2;
+    }
+
+    .home-sticker-body {
+      height: 42px;
+    }
+
+    .home-reset {
+      margin-right: 4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home *,
+    .home *::before,
+    .home *::after {
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+    }
+
+    .home-sky [data-cloud] {
+      animation: none;
+    }
+
+    /* State changes keep a short fade. */
+    .home-tip,
+    .home-task-label > span,
+    .home-tomorrow,
+    .home-sparkle,
+    .home-weak-lines > *,
+    .home-reset {
+      transition: opacity 0.15s !important;
+    }
+  }
+}
