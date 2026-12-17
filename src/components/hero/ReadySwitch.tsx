@@ -1,21 +1,21 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { lazy, Suspense, useRef, useState, type CSSProperties } from "react";
-import { exams, type Exam } from "@/data/exams";
+import { lazy, Suspense, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import lampNotYet from "../../../public/assets/hero/lamp-notyet.webp";
 import lampReady from "../../../public/assets/hero/lamp-ready.webp";
 import switchBase from "../../../public/assets/hero/switch-base.webp";
 import switchLever from "../../../public/assets/hero/switch-lever.webp";
 import { Lcd } from "./Lcd";
+import { FAILED_RULES } from "./lcdMotion";
 import { switchConfig } from "./switch.config";
-import { leverClip, type SwitchConfig } from "./switch.logic";
-import { useReadySwitch } from "./useReadySwitch";
+import { leverClip, leverRotation, type SwitchConfig } from "./switch.logic";
+import { useReadySwitch, type SwitchState } from "./useReadySwitch";
 
 const SwitchDebug = lazy(() => import("./SwitchDebug"));
 const pct = (value: number) => `${value}%`;
 
-const leverStyle = ({ baseAspect, lever, leverPivot, leverAngle }: SwitchConfig): CSSProperties => {
+const leverStyle = ({ baseAspect, lever, leverPivot, leverAngle }: SwitchConfig, position: number): CSSProperties => {
   const height = (lever.width * baseAspect) / lever.aspect;
   return {
     width: pct(lever.width),
@@ -23,7 +23,7 @@ const leverStyle = ({ baseAspect, lever, leverPivot, leverAngle }: SwitchConfig)
     left: pct(leverPivot.x - (lever.width * lever.originX) / 100),
     top: pct(leverPivot.y - (height * lever.originY) / 100),
     transformOrigin: `${lever.originX}% ${lever.originY}%`,
-    transform: `rotate(${leverAngle.notYet}deg)`,
+    transform: `rotate(${leverRotation(position, leverAngle)}deg)`,
   };
 };
 
@@ -44,8 +44,10 @@ const lcdStyle = ({ x, y, w, h, rotate, skewX, fontSize }: SwitchConfig["lcd"]):
 
 const LAMP_IMAGES = { notyet: lampNotYet, ready: lampReady };
 
-const Layer = ({ src, sizes = "(max-width: 767px) 280px, 372px" }: { src: StaticImageData | string; sizes?: string }) => (
-  <Image src={src} alt="" fill loading="eager" sizes={sizes} draggable={false} />
+type LayerProps = { src: StaticImageData | string; sizes: string; loading?: "eager" | "lazy" };
+
+const Layer = ({ src, sizes, loading = "eager" }: LayerProps) => (
+  <Image src={src} alt="" fill loading={loading} sizes={sizes} draggable={false} />
 );
 
 /** Light spilling on the casing, the lit glass, then glare over both. The glass never scales, so it stays in its ring. */
@@ -63,19 +65,36 @@ const Lamp = ({ name, at }: { name: "notyet" | "ready"; at: { x: number; y: numb
   </span>
 );
 
-const Body = ({ plan }: { plan: SwitchConfig["plan"] }) => {
-  if (plan === "layers") return <Layer src={switchBase} />;
+type BodyProps = Omit<LayerProps, "src"> & { plan: SwitchConfig["plan"] };
+
+const Body = ({ plan, ...image }: BodyProps) => {
+  if (plan === "layers") return <Layer src={switchBase} {...image} />;
   return Array.from({ length: 5 }, (_, i) => (
     <span key={i} data-frame className="absolute inset-0" style={{ opacity: i === 0 ? 1 : 0 }}>
-      <Layer src={`/assets/hero/switch-frame-${i}.webp`} />
+      <Layer src={`/assets/hero/switch-frame-${i}.webp`} {...image} />
     </span>
   ));
 };
 
-export function ReadySwitch({ exam, isDebug }: { exam: Exam; isDebug: boolean }) {
+type Props = Pick<SwitchState, "lcd" | "message"> &
+  Partial<SwitchState> & {
+    /** Shown under the message in the speech bubble. */
+    tip?: ReactNode;
+    /** Widths of the body and the lever, for the browser's choice of image. */
+    sizes?: [body: string, lever: string];
+    loading?: LayerProps["loading"];
+    isDebug?: boolean;
+  };
+
+const HERO_SIZES: NonNullable<Props["sizes"]> = ["(max-width: 767px) 280px, 372px", "32px"];
+
+export function ReadySwitch({ lcd, message, position = 0, refusedLcd = FAILED_RULES, tip, sizes = HERO_SIZES, loading, isDebug = false }: Props) {
   const scope = useRef<HTMLDivElement>(null);
   const [config, setConfig] = useState(switchConfig);
-  const { announcement, attempt, closeTip, holdTip, isTipOpen, message, releaseTip } = useReadySwitch(scope, config, exam, isDebug);
+  const [first] = useState({ lcd, position }); // GSAP moves the lever and writes the digits after this
+  const state = { lcd, message, position, refusedLcd };
+  const { announcement, attempt, closeTip, holdTip, isTipOpen, releaseTip } = useReadySwitch(scope, config, state, isDebug);
+  const { x, y } = config.leverPivot;
 
   return (
     <div ref={scope} className="switch-stage" onBlur={releaseTip} onKeyDown={(event) => event.key === "Escape" && closeTip()}>
@@ -84,19 +103,22 @@ export function ReadySwitch({ exam, isDebug }: { exam: Exam; isDebug: boolean })
           type="button"
           className="switch"
           style={{ aspectRatio: config.baseAspect }}
-          aria-label="Readiness switch: not yet. Try to flip it."
+          aria-label={position === 1 ? "Readiness switch: ready." : "Readiness switch: not yet. Try to flip it."}
           onClick={(event) => attempt(event.detail === 0)} // detail is 0 for Enter and Space
         >
           <span data-shadow className="switch-shadow" />
-          <Body plan={config.plan} />
+          <Body plan={config.plan} sizes={sizes[0]} loading={loading} />
           <span className="absolute inset-0" style={{ clipPath: leverClip(config) }}>
-            <span data-lever className="switch-lever" style={leverStyle(config)}>
-              {config.plan === "layers" && <Layer src={switchLever} sizes="32px" />}
+            {/* Turns round the same pivot, so a scroll story can move the lever without touching its own rotation. */}
+            <span data-lever-offset className="absolute inset-0" style={{ transformOrigin: `${x}% ${y}%` }}>
+              <span data-lever className="switch-lever" style={leverStyle(config, first.position)}>
+                {config.plan === "layers" && <Layer src={switchLever} sizes={sizes[1]} loading={loading} />}
+              </span>
             </span>
           </span>
           <Lamp name="notyet" at={config.lamps.notYet} />
           <Lamp name="ready" at={config.lamps.ready} />
-          <Lcd value={exams[0].lcd} style={lcdStyle(config.lcd)} />
+          <Lcd value={first.lcd} style={lcdStyle(config.lcd)} />
         </button>
         {isDebug && (
           <Suspense>
@@ -112,9 +134,7 @@ export function ReadySwitch({ exam, isDebug }: { exam: Exam; isDebug: boolean })
         onFocus={holdTip}
       >
         {message}
-        <a href="#rules" className="mt-0.5 block py-2.5 text-chartreuse underline decoration-2 underline-offset-4">
-          See the four rules <span aria-hidden="true">↓</span>
-        </a>
+        {tip}
       </div>
       <p role="status" className="sr-only">
         {announcement}

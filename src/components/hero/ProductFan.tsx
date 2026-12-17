@@ -33,7 +33,16 @@ export const ProductFan = ({ exam, isLive, isDebug }: { exam: Exam; isLive: bool
         <FlipCard variant={exam.card2} />
       </Slot>
       <Slot name="switch" depth={8} scroll={-40} isDecorative={false}>
-        <ReadySwitch exam={exam} isDebug={isDebug} />
+        <ReadySwitch
+          lcd={exam.lcd}
+          message={`Not yet. ${exam.weakSection} is under 60%.`}
+          tip={
+            <a href="#rules" className="mt-0.5 block py-2.5 text-chartreuse underline decoration-2 underline-offset-4">
+              See the four rules <span aria-hidden="true">↓</span>
+            </a>
+          }
+          isDebug={isDebug}
+        />
       </Slot>
       <Slot name="reviews" depth={14} scroll={-60}>
         <ReviewsCard count={exam.reviewsDue} />

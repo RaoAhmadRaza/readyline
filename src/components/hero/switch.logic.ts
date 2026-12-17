@@ -24,6 +24,9 @@ export const leverProgress = (rotation: number, { notYet, ready }: LeverAngle) =
 export const leverRotation = (progress: number, { notYet, ready }: LeverAngle) =>
   notYet + progress * (ready - notYet);
 
+/** The same point in the travel that is left between where the lever rests and READY. */
+export const pastRest = (position: number, share: number) => position + (1 - position) * share;
+
 /**
  * Clip path that hides the lever behind the front lip of its hole: everything above the pivot
  * shows, and below it only what falls inside the opening.

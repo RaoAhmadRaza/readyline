@@ -5,10 +5,33 @@ import { typeLines } from "./cards";
 const FAN_ORDER = ["question", "code", "switch", "reviews", "timer"];
 const FOLLOW = { duration: 0.6, ease: "power3" };
 
+/** Tilts the switch toward the pointer by up to `reach` degrees, shifts its shadow and brightens the lit lamp. */
+export function createLean(root: HTMLElement, reach: number) {
+  const $ = gsap.utils.selector(root);
+  const { clamp } = gsap.utils;
+  const tilt = root.querySelector<HTMLElement>("[data-tilt]")!;
+  const tiltX = gsap.quickTo(tilt, "rotationX", FOLLOW);
+  const tiltY = gsap.quickTo(tilt, "rotationY", FOLLOW);
+  const shadowX = gsap.quickTo($("[data-shadow]"), "x", FOLLOW);
+  // quickTo cannot drive the "scale" shorthand
+  const lampScales = ["scaleX", "scaleY"].map((axis) => gsap.quickTo($("[data-near]"), axis, FOLLOW));
+
+  return (clientX: number, clientY: number) => {
+    const box = tilt.getBoundingClientRect();
+    const dx = (clientX - box.left - box.width / 2) / window.innerWidth;
+    const dy = (clientY - box.top - box.height / 2) / window.innerHeight;
+    const side = clamp(-1, 1, dx * 2);
+    tiltY(side * reach);
+    tiltX((clamp(-1, 1, dy * 2) * reach * -5) / 7);
+    shadowX(side * -10);
+    const glow = 1 + 0.12 * clamp(0, 1, 1 - Math.hypot(dx, dy) * 3);
+    lampScales.forEach((scaleTo) => scaleTo(glow));
+  };
+}
+
 /** Pointer-driven motion for mouse and trackpad only. Every listener dies with `signal`. */
 export function bindPointer(root: HTMLElement, hero: HTMLElement, signal: AbortSignal) {
   const $ = gsap.utils.selector(root);
-  const { clamp } = gsap.utils;
   const isSettled = () => root.hasAttribute("data-intro-done");
 
   // Parallax, switch tilt and lamp glow
@@ -17,12 +40,7 @@ export function bindPointer(root: HTMLElement, hero: HTMLElement, signal: AbortS
     x: gsap.quickTo(layer, "x", FOLLOW),
     y: gsap.quickTo(layer, "y", FOLLOW),
   }));
-  const tilt = root.querySelector<HTMLElement>("[data-tilt]")!;
-  const tiltX = gsap.quickTo(tilt, "rotationX", FOLLOW);
-  const tiltY = gsap.quickTo(tilt, "rotationY", FOLLOW);
-  const shadowX = gsap.quickTo($("[data-shadow]"), "x", FOLLOW);
-  // quickTo cannot drive the "scale" shorthand
-  const lampScales = ["scaleX", "scaleY"].map((axis) => gsap.quickTo($("[data-near]"), axis, FOLLOW));
+  const lean = createLean(root, 7);
 
   hero.addEventListener(
     "pointermove",
@@ -33,16 +51,7 @@ export function bindPointer(root: HTMLElement, hero: HTMLElement, signal: AbortS
         layer.x(x * layer.depth);
         layer.y(y * layer.depth);
       });
-
-      const box = tilt.getBoundingClientRect();
-      const dx = (clientX - box.left - box.width / 2) / window.innerWidth;
-      const dy = (clientY - box.top - box.height / 2) / window.innerHeight;
-      const side = clamp(-1, 1, dx * 2);
-      tiltY(side * 7);
-      tiltX(clamp(-1, 1, dy * 2) * -5);
-      shadowX(side * -10);
-      const glow = 1 + 0.12 * clamp(0, 1, 1 - Math.hypot(dx, dy) * 3);
-      lampScales.forEach((scaleTo) => scaleTo(glow));
+      lean(clientX, clientY);
     },
     { signal, passive: true },
   );

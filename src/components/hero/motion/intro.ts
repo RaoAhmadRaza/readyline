@@ -56,7 +56,8 @@ export function playIntro(root: HTMLElement, score: string, onDone: () => void) 
 
   group(1.4, "cta").from($("[data-cta]"), { opacity: 0, scale: 0.88, duration: 0.7, ease: EASE.pop });
   group(1.6, "cta").from($("[data-sticker]"), { opacity: 0, y: -60, rotation: -35, duration: 0.8, ease: EASE.spring });
-  group(1.7, "cta").from($("[data-trust]"), { opacity: 0, letterSpacing: "0.2em", duration: 0.8, ease: EASE.soft, clearProps: "letterSpacing,opacity" });
+  // In px: GSAP measures "em" with a 100em box, and that moment of extra height throws off the scroll position.
+  group(1.7, "cta").from($("[data-trust]"), { opacity: 0, letterSpacing: (_, el) => parseFloat(getComputedStyle(el).fontSize) * 0.2, duration: 0.8, ease: EASE.soft, clearProps: "letterSpacing,opacity" });
 
   const fan = group(1.5, "fan");
   const dealt = (names: string[], at: number) =>

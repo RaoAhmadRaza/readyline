@@ -1,0 +1,187 @@
+/* Section 5 below 1024px, and reduced motion. */
+
+@layer components {
+  @media (max-width: 1023px) {
+    .rules {
+      --u: 0.8px;
+    }
+
+    .rules-stage {
+      min-height: 0;
+      grid-template: none / minmax(0, 1fr);
+      padding: 112px 40px 80px;
+    }
+
+    .rules-clouds {
+      position: absolute;
+      inset: 0;
+      height: auto;
+      margin: 0;
+    }
+
+    .rules-machine {
+      width: 70vw;
+      grid-area: auto;
+      margin: 0 auto 56px;
+    }
+
+    .rules-counter {
+      margin-bottom: 72px;
+    }
+
+    .rules-title {
+      font-size: 11vw;
+    }
+
+    .rules-body {
+      height: auto;
+    }
+
+    .rules-row {
+      --rules-badge: 52px;
+      --rules-number: 72px;
+    }
+
+    .rules-row[data-tagged] .rules-head {
+      padding-right: 150px;
+    }
+
+    .rules-head {
+      min-height: 76px;
+    }
+
+    .rules-list:has([data-open]) .rules-head {
+      min-height: 76px;
+    }
+
+    .rules-number {
+      font-size: 38px;
+    }
+
+    .rules-text {
+      font-size: 26px;
+    }
+
+    .rules-unmet {
+      font-size: 22px;
+    }
+
+    .rules-plus {
+      right: -26px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .rules-stage {
+      padding: 104px 24px 64px 20px; /* clears the fixed nav after a jump to #rules */
+    }
+
+    .rules-title {
+      font-size: clamp(52px, 13vw, 72px);
+    }
+
+    .rules-eyebrow {
+      font-size: clamp(24px, 7.4vw, 29px);
+    }
+
+    .rules-machine {
+      width: 86vw;
+      margin: 0 0 40px calc(50% + 2px);
+      translate: -50% 0;
+    }
+
+    .rules-counter {
+      margin-bottom: 52px;
+      font-size: 28px;
+    }
+
+    .rules .switch-tip {
+      bottom: calc(100% + 34px);
+      padding: 12px 18px;
+      font-size: 17px;
+    }
+
+    .rules-row {
+      --rules-badge: 44px;
+      --rules-number: 44px;
+    }
+
+    .rules-head,
+    .rules-list:has([data-open]) .rules-head {
+      min-height: 68px;
+      padding: 10px 56px 10px 0;
+    }
+
+    .rules-row[data-tagged] .rules-head {
+      padding-right: 116px;
+    }
+
+    .rules-number {
+      font-size: 26px;
+    }
+
+    .rules-text {
+      font-size: 19px;
+      text-wrap: balance;
+    }
+
+    .rules-unmet {
+      padding-inline: 12px;
+      font-size: 16px;
+    }
+
+    .rules-plus {
+      right: -18px;
+      width: 13px;
+      stroke-width: 3;
+    }
+
+    .rules-tip {
+      right: -8px;
+    }
+
+    .rules-sticker {
+      margin: 36px auto 0;
+    }
+
+    .rules-sticker-sides > p {
+      padding: 10px 20px 12px;
+      font-size: clamp(16px, 4.9vw, 24px);
+    }
+
+    .rules-try {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 36px;
+      font-size: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rules *,
+    .rules *::before {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+
+    /* Panels, tooltips and the bubble still fade. */
+    .rules :is(.rules-tip, .switch-tip) {
+      transition: opacity 0.15s;
+    }
+
+    .rules-row[data-open] .rules-why > div {
+      animation: rules-fade 0.2s;
+    }
+
+    .rules-cloud,
+    .rules-float {
+      animation: none;
+    }
+  }
+
+  @keyframes rules-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

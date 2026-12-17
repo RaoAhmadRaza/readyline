@@ -1,20 +1,34 @@
 import { useRef, useState, type RefObject } from "react";
-import type { Exam } from "@/data/exams";
 import { Draggable, EASE, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
-import { countLcd, FAILED_RULES, writeLcd } from "./lcdMotion";
-import { ATTEMPT_TO, frameOpacities, leverProgress, leverRotation, REFUSE_AT, type SwitchConfig } from "./switch.logic";
+import { countLcd, writeLcd } from "./lcdMotion";
+import { ATTEMPT_TO, frameOpacities, leverProgress, leverRotation, pastRest, REFUSE_AT, type SwitchConfig } from "./switch.logic";
 
 const TIP_MS = 3000;
 
+export type SwitchState = {
+  lcd: string;
+  /** Where the lever rests: 0 is NOT YET, 1 is READY. The lever can only be thrown to READY when it rests there. */
+  position: number;
+  message: string;
+  /** On the display for a moment after a refusal. */
+  refusedLcd: string;
+};
+
 /** Lever, lamps, display and tooltip. `scope` is the switch wrapper. */
-export function useReadySwitch(scope: RefObject<HTMLDivElement | null>, config: SwitchConfig, exam: Exam, isDebug: boolean) {
+export function useReadySwitch(
+  scope: RefObject<HTMLDivElement | null>,
+  config: SwitchConfig,
+  { lcd, position, message, refusedLcd }: SwitchState,
+  isDebug: boolean,
+) {
   const [isTipOpen, setIsTipOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const tipTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lcdMotion = useRef<gsap.core.Animation>(undefined);
   const attemptMotion = useRef<gsap.core.Timeline>(undefined);
   const isKeyboardAttempt = useRef(false);
-  const message = `Not yet. ${exam.weakSection} is under 60%.`;
+  const isReady = position === 1;
+  const restAngle = leverRotation(position, config.leverAngle);
 
   const part = (name: string) => scope.current!.querySelector<HTMLElement>(`[data-${name}]`)!;
 
@@ -22,8 +36,9 @@ export function useReadySwitch(scope: RefObject<HTMLDivElement | null>, config: 
   const releaseTip = () => {
     holdTip();
     tipTimer.current = setTimeout(() => {
-      // Keyboard users need time to reach the link: wait until focus leaves the switch.
-      const isWaiting = isKeyboardAttempt.current && scope.current?.contains(document.activeElement);
+      // Keyboard users need time to reach a link in the bubble: wait until focus leaves the switch.
+      const hasLink = scope.current?.querySelector(".switch-tip a") !== null;
+      const isWaiting = hasLink && isKeyboardAttempt.current && scope.current?.contains(document.activeElement);
       if (!isWaiting) setIsTipOpen(false);
     }, TIP_MS);
   };
@@ -49,17 +64,24 @@ export function useReadySwitch(scope: RefObject<HTMLDivElement | null>, config: 
     lcdMotion.current = motion();
   };
 
-  /** Not yet on, ready off, as set in the stylesheet. */
-  const restLamps = () => gsap.set([part("lamp='notyet'"), part("lamp='ready'")], { clearProps: "opacity" });
+  const restLamps = () => {
+    gsap.set(part("lamp='notyet'"), { opacity: isReady ? 0 : 1 });
+    gsap.set(part("lamp='ready'"), { opacity: isReady ? 1 : 0 });
+  };
+
+  const announce = () => {
+    // Clearing first makes screen readers announce the same sentence on every attempt.
+    setAnnouncement("");
+    requestAnimationFrame(() => setAnnouncement(message));
+  };
 
   const playRefusal = () => {
     const isReduced = prefersReducedMotion();
-    const { notYet } = config.leverAngle;
     attemptMotion.current?.kill();
     restLamps();
 
     const motion = gsap.timeline();
-    motion.to(part("lever"), { rotation: notYet, duration: isReduced ? 0 : 1.1, ease: EASE.spring, onUpdate: showFrames, overwrite: true }, 0);
+    motion.to(part("lever"), { rotation: restAngle, duration: isReduced ? 0 : 1.1, ease: EASE.spring, onUpdate: showFrames, overwrite: true }, 0);
     // One lamp at a time: ready blinks on while not yet is off.
     motion
       .set(part("lamp='notyet'"), { opacity: 0 }, 0.01)
@@ -78,8 +100,8 @@ export function useReadySwitch(scope: RefObject<HTMLDivElement | null>, config: 
     playLcd(() =>
       gsap
         .timeline()
-        .call(() => writeLcd(part("lcd"), FAILED_RULES), undefined, 0.05)
-        .call(() => writeLcd(part("lcd"), exam.lcd), undefined, 1.4),
+        .call(() => writeLcd(part("lcd"), refusedLcd), undefined, 0.05)
+        .call(() => writeLcd(part("lcd"), lcd), undefined, 1.4),
     );
   };
 
@@ -87,16 +109,24 @@ export function useReadySwitch(scope: RefObject<HTMLDivElement | null>, config: 
     contextSafe(playRefusal)();
     setIsTipOpen(true);
     releaseTip();
-    // Clearing first makes screen readers announce the same sentence on every attempt.
-    setAnnouncement("");
-    requestAnimationFrame(() => setAnnouncement(message));
+    announce();
   };
 
   const playAttempt = () => {
     const isReduced = prefersReducedMotion();
     attemptMotion.current?.kill();
+    if (isReady) {
+      // Already there: the lever rocks in place.
+      announce();
+      if (isReduced) return;
+      attemptMotion.current = gsap
+        .timeline()
+        .to(part("lever"), { rotation: leverRotation(0.85, config.leverAngle), duration: 0.12, ease: "power2.out", overwrite: true })
+        .to(part("lever"), { rotation: restAngle, duration: 0.8, ease: EASE.spring });
+      return;
+    }
     attemptMotion.current = gsap.timeline({ onComplete: refuse }).to(part("lever"), {
-      rotation: leverRotation(ATTEMPT_TO, config.leverAngle),
+      rotation: leverRotation(pastRest(position, ATTEMPT_TO), config.leverAngle),
       duration: isReduced ? 0 : 0.26,
       ease: "power2.in",
       onUpdate: showFrames,
@@ -108,17 +138,36 @@ export function useReadySwitch(scope: RefObject<HTMLDivElement | null>, config: 
     contextSafe(playAttempt)();
   };
 
-  // Recount when the learner picks another exam; the first score belongs to the intro.
-  const shownScore = useRef<string>(exam.lcd);
+  // A new resting place moves the lever there. One lamp goes out before the other lights.
+  const shownPosition = useRef(position);
   useGSAP(
     () => {
-      if (shownScore.current === exam.lcd) return;
-      shownScore.current = exam.lcd;
-      lcdMotion.current?.kill(); // a refusal may still be waiting to restore the old score
-      if (prefersReducedMotion()) writeLcd(part("lcd"), exam.lcd);
-      else playLcd(() => countLcd(part("lcd"), exam.lcd));
+      if (shownPosition.current === position) return;
+      shownPosition.current = position;
+      const isReduced = prefersReducedMotion();
+      const fade = { duration: isReduced ? 0 : 0.15, ease: "none" };
+      setIsTipOpen(false); // whatever it said is out of date
+      attemptMotion.current?.kill();
+      attemptMotion.current = gsap
+        .timeline()
+        .to(part("lever"), { rotation: restAngle, duration: isReduced ? 0 : 0.9, ease: isReady ? EASE.pop : EASE.spring, onUpdate: showFrames, overwrite: true }, 0)
+        .to(part(isReady ? "lamp='notyet'" : "lamp='ready'"), { opacity: 0, ...fade }, 0)
+        .to(part(isReady ? "lamp='ready'" : "lamp='notyet'"), { opacity: 1, ...fade });
     },
-    { dependencies: [exam.lcd], scope },
+    { dependencies: [position], scope },
+  );
+
+  // Recount when the learner picks another exam; the first score belongs to the intro.
+  const shownScore = useRef(lcd);
+  useGSAP(
+    () => {
+      if (shownScore.current === lcd) return;
+      shownScore.current = lcd;
+      lcdMotion.current?.kill(); // a refusal may still be waiting to restore the old score
+      if (prefersReducedMotion()) writeLcd(part("lcd"), lcd);
+      else playLcd(() => countLcd(part("lcd"), lcd));
+    },
+    { dependencies: [lcd], scope },
   );
 
   useGSAP(
@@ -127,11 +176,11 @@ export function useReadySwitch(scope: RefObject<HTMLDivElement | null>, config: 
       const { notYet, ready } = config.leverAngle;
 
       const settle = (rotation: number) => {
-        if (leverProgress(rotation, config.leverAngle) >= REFUSE_AT) return refuse();
-        gsap.to(part("lever"), { rotation: notYet, duration: prefersReducedMotion() ? 0 : 0.6, ease: EASE.soft, onUpdate: showFrames });
+        if (!isReady && leverProgress(rotation, config.leverAngle) >= pastRest(position, REFUSE_AT)) return refuse();
+        gsap.to(part("lever"), { rotation: restAngle, duration: prefersReducedMotion() ? 0 : 0.6, ease: EASE.soft, onUpdate: showFrames });
       };
 
-      const [drag] = Draggable.create(part("lever"), {
+      const create = () => Draggable.create(part("lever"), {
         type: "rotation",
         bounds: { minRotation: notYet, maxRotation: ready },
         edgeResistance: 0.9,
@@ -154,11 +203,23 @@ export function useReadySwitch(scope: RefObject<HTMLDivElement | null>, config: 
         onDragEnd() {
           if (!this.isThrowing) settle(this.rotation);
         },
-      });
-      return () => drag.kill();
+      })[0];
+      let drag = create();
+
+      // Draggable checks only once whether the page has pinned its target, so it is renewed for every press.
+      const listeners = new AbortController();
+      const renew = () => {
+        drag.kill();
+        drag = create();
+      };
+      scope.current!.addEventListener("pointerdown", renew, { signal: listeners.signal, capture: true });
+      return () => {
+        listeners.abort();
+        drag.kill();
+      };
     },
-    { dependencies: [config, isDebug, exam], scope, revertOnUpdate: true },
+    { dependencies: [config, isDebug, lcd, message, position], scope, revertOnUpdate: true },
   );
 
-  return { announcement, attempt, closeTip, holdTip, isTipOpen, message, releaseTip };
+  return { announcement, attempt, closeTip, holdTip, isTipOpen, releaseTip };
 }

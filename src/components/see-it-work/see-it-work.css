@@ -26,6 +26,13 @@
     color: var(--color-navy);
   }
 
+  /* Stage height plus the pin's scroll distance, so a reload restores the right place. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-width: 1024px) and (min-height: 620px) and (hover: hover) and (pointer: fine) {
+    .see {
+      min-height: calc(92svh + 96 * var(--u) + 330svh);
+    }
+  }
+
   .see-stage {
     position: relative;
     isolation: isolate;
