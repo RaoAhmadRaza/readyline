@@ -87,6 +87,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Give each motion source (scroll, pointer, idle, intro or hover) its own wrapper element, so two never animate the same transform.
 - GSAP writes the LCD digits, typed code and stat numbers directly. Keep the React values behind them constant.
 - Inside `gsap.matchMedia`, don't wrap callbacks in `contextSafe`: the two contexts end up holding each other and cleanup overflows the stack.
+- Below the hero, start animation setup only when `useIsNear(scope)` (`src/lib/useIsNear.ts`) is true, as `useExplainedMotion.ts` does. Otherwise every new section slows the first load on phones.
 - On phones, text visible on first load enters with CSS (`data-early`), not JavaScript. This keeps the largest paint under 1 s.
 
 **Parallel sessions: one section each**

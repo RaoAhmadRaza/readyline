@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { FINE_POINTER, gsap, MOTION_OK, useGSAP } from "@/lib/motion";
+import { useIsNear } from "@/lib/useIsNear";
 import { driftCloud } from "../hero/motion/idle";
 import { bindEntrances, scrubPhones } from "./motion/entrance";
 import { bindPointer } from "./motion/pointer";
@@ -9,6 +10,7 @@ import { createTicker } from "./motion/ticker";
 export function useExplainedMotion(scope: RefObject<HTMLElement | null>, isLive: boolean) {
   const loops = useRef<gsap.core.Animation[]>([]);
   const live = useRef(isLive);
+  const isNear = useIsNear(scope);
 
   useEffect(() => {
     live.current = isLive;
@@ -17,6 +19,7 @@ export function useExplainedMotion(scope: RefObject<HTMLElement | null>, isLive:
 
   useGSAP(
     () => {
+      if (!isNear) return;
       const root = scope.current!;
       const media = gsap.matchMedia();
       media.add(MOTION_OK, () => {
@@ -37,6 +40,6 @@ export function useExplainedMotion(scope: RefObject<HTMLElement | null>, isLive:
         return () => listeners.abort();
       });
     },
-    { scope },
+    { dependencies: [isNear], scope },
   );
 }

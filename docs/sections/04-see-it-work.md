@@ -54,7 +54,7 @@ Right: LCD "39" with the label "days to go"; navy "Mocks start 10 Jan."; slate "
 03 Drill
 Header: "B2C COMMERCE DEVELOPER · DRILL · APPLICATION DEVELOPMENT"
 Left: mono "SET SIZE" and a 3-segment control "10 / 20 / 30" (20 active, navy); under it, LCD "7/20" and "in this set".
-Middle: a compact question, "Which hook adds data after the base controller runs?", with four AnswerOption rows in their compact size: "server.append" (correct), "server.prepend", "server.replace", "server.extend". Shown in the revealed state: "server.append" chartreuse with "Correct ✓".
+Middle: a compact question, "Which method adds data after the base controller runs?", with four AnswerOption rows in their compact size: "server.append" (correct), "server.prepend", "server.replace", "server.extend". Shown in the revealed state: "server.append" chartreuse with "Correct ✓".
 Right: a progress ring (chartreuse arc on a track grey ring) at 6 of 7 with the centre text "6/7"; label "correct so far"; a link card "Missed one? Read: Controllers and routes →".
 04 Clear misses
 Header: "B2C COMMERCE DEVELOPER · REVIEWS"

@@ -79,7 +79,7 @@ export const SET_SIZES = [10, 20, 30] as const;
 export const drill = {
   answered: 7,
   correct: 6,
-  question: "Which hook adds data after the base controller runs?",
+  question: "Which method adds data after the base controller runs?",
   options: ["server.append", "server.prepend", "server.replace", "server.extend"],
   answer: "server.append",
 } as const;

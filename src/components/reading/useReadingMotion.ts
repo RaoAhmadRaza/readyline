@@ -1,29 +1,12 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useRef, type RefObject } from "react";
 import { FINE_POINTER, gsap, MOTION_OK, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { useIsNear } from "@/lib/useIsNear";
 import { createEntrance } from "./motion/entrance";
 import { bindPointer } from "./motion/pointer";
 import { scrubSection } from "./motion/scroll";
 import { playSwapIn, playSwapOut } from "./motion/swap";
 
 const REVEAL_AT = 0.7; // share of the window height the section top must pass
-
-/** True once the section is within one screen of the viewport. */
-function useIsNear(target: RefObject<HTMLElement | null>) {
-  const [isNear, setIsNear] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setIsNear(true);
-        observer.disconnect();
-      },
-      { rootMargin: "100% 0px" },
-    );
-    observer.observe(target.current!);
-    return () => observer.disconnect();
-  }, [target]);
-  return isNear;
-}
 
 /** Section-wide motion. `run` goes up by one each time a new sample is on the page. */
 export function useReadingMotion(scope: RefObject<HTMLElement | null>, run: number) {

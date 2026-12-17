@@ -1,5 +1,6 @@
 import { useRef, useState, type RefObject } from "react";
 import { FINE_POINTER, gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { useIsNear } from "@/lib/useIsNear";
 import { demoSteps, LAST_STEP } from "./demoSteps";
 import { playEntrance } from "./motion/entrance";
 import { createAutoplay, createPin, type Mode } from "./motion/modes";
@@ -19,9 +20,11 @@ export function useTour(scope: RefObject<HTMLElement | null>) {
   const stage = useRef<Stage>(undefined);
   const hasEntered = useRef(false);
   const isInstant = useRef(false);
+  const isNear = useIsNear(scope);
 
   useGSAP(
     () => {
+      if (!isNear) return;
       const root = scope.current!;
 
       // Tab widths change with the window and when the font arrives.
@@ -82,7 +85,7 @@ export function useTour(scope: RefObject<HTMLElement | null>) {
       });
       return () => resize.disconnect();
     },
-    { scope },
+    { dependencies: [isNear], scope },
   );
 
   useGSAP(
