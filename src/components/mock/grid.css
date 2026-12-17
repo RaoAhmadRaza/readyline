@@ -1,0 +1,255 @@
+/* The question grid: squares, their five looks, tooltips and the current ring. */
+
+@layer components {
+  .mock-grid {
+    position: relative;
+    display: grid;
+    padding-top: calc(28 * var(--u));
+    gap: calc(10 * var(--u));
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    transition: opacity 0.3s;
+  }
+
+  .mock-panel[data-connection="offline"] .mock-grid {
+    opacity: 0.85;
+  }
+
+  .mock-square {
+    --order: var(--order-wide);
+    position: relative;
+    display: block;
+    width: 100%;
+    height: calc(60 * var(--u));
+    border-radius: 12px;
+  }
+
+  .mock-square:is(:hover, :focus-visible) {
+    z-index: 2;
+  }
+
+  /* Colours swap half way through a flip, so the turn hides the change. */
+  .mock-face {
+    --swap: 0.16s;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    height: 100%;
+    overflow: clip;
+    place-items: center;
+    border-radius: inherit;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 2px var(--outline);
+    font-family: var(--mono-bold);
+    font-size: calc(31 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    transition:
+      translate 0.25s var(--ease),
+      scale 0.25s var(--ease),
+      background-color 0s var(--swap),
+      box-shadow 0s var(--swap),
+      color 0s var(--swap);
+  }
+
+  .mock-face::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-navy);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0s var(--swap);
+  }
+
+  .mock-square[data-look="answered"] .mock-face {
+    color: var(--color-white);
+  }
+
+  .mock-square[data-look="answered"] .mock-face::before {
+    transform: none;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .mock-square[data-look="flagged"] .mock-face {
+    background: var(--color-tangerine);
+    box-shadow: none;
+  }
+
+  /* Not reached by the entrance yet: every square looks blank. */
+  .mock-square[data-pending] .mock-face {
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 2px var(--outline);
+    color: var(--color-navy);
+  }
+
+  .mock-square[data-pending] .mock-face::before {
+    transform: scaleY(0);
+    transition: transform 0.25s;
+  }
+
+  @media (hover: hover) {
+    .mock-square:hover .mock-face {
+      translate: 0 -3px;
+      scale: 1.06;
+    }
+  }
+
+  .mock-square:focus-visible .mock-face {
+    translate: 0 -3px;
+    scale: 1.06;
+  }
+
+  /* ---------- Results ---------- */
+
+  .mock-square:is([data-look="correct"], [data-look="wrong"]) .mock-face {
+    --wait: calc(var(--order) * 0.9s);
+    --swap: calc(var(--wait) + 0.2s);
+    animation: mock-flip 0.4s var(--wait) backwards;
+  }
+
+  .mock-square[data-look="correct"] .mock-face {
+    background: var(--color-chartreuse);
+    box-shadow: none;
+  }
+
+  .mock-square[data-look="wrong"] .mock-face {
+    box-shadow: inset 0 0 0 2px var(--color-tangerine);
+  }
+
+  .mock-number {
+    transition: translate 0s var(--swap);
+  }
+
+  .mock-square:is([data-look="correct"], [data-look="wrong"]) .mock-number {
+    translate: -0.45em;
+  }
+
+  .mock-result {
+    position: absolute;
+    top: calc(50% - 0.35em);
+    left: calc(50% + 0.28em);
+    width: 0.7em;
+    animation: mock-show 0s var(--swap) backwards;
+  }
+
+  .mock-square[data-look="wrong"] .mock-result {
+    color: var(--tangerine-ink);
+  }
+
+  @keyframes mock-flip {
+    from {
+      transform: perspective(400px) rotateY(0);
+      animation-timing-function: ease-in;
+    }
+    50% {
+      transform: perspective(400px) rotateY(90deg);
+      animation-timing-function: step-end;
+    }
+    50.010% {
+      transform: perspective(400px) rotateY(-90deg);
+      animation-timing-function: ease-out;
+    }
+    to {
+      transform: perspective(400px) rotateY(0);
+    }
+  }
+
+  @keyframes mock-show {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Tooltip ---------- */
+
+  .mock-square::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: var(--color-navy);
+    color: var(--color-white);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    translate: -50% 4px;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+
+  .mock-square:focus-visible::after {
+    opacity: 1;
+    translate: -50%;
+    visibility: visible;
+  }
+
+  @media (hover: hover) {
+    .mock-square:hover::after {
+      opacity: 1;
+      translate: -50%;
+      visibility: visible;
+    }
+  }
+
+  /* ---------- Current ring ---------- */
+
+  .mock-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    visibility: hidden; /* until it has been placed */
+  }
+
+  .mock-panel[data-phase="submitted"] .mock-ring {
+    opacity: 0;
+  }
+
+  .mock-ring-breathe {
+    position: absolute;
+    inset: -4px;
+    animation: mock-breathe 2s ease-in-out infinite;
+  }
+
+  .mock-ring-draw {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-chartreuse);
+    stroke-dasharray: 1;
+    stroke-width: 4px;
+    transition: stroke-dashoffset 0.6s var(--ease);
+  }
+
+  .mock[data-filling] .mock-ring-draw {
+    stroke-dashoffset: 1;
+    transition-duration: 0.2s;
+  }
+
+  .mock-panel[data-banner][data-connection="online"] .mock-ring-draw {
+    animation: mock-pulse 0.7s var(--ease);
+  }
+
+  @keyframes mock-breathe {
+    50% {
+      transform: scale(1.04);
+    }
+  }
+
+  @keyframes mock-pulse {
+    40% {
+      transform: scale(1.18);
+      transform-origin: center;
+    }
+  }
+}
