@@ -1,0 +1,750 @@
+/* Section 6: what is inside the five cards. `data-asleep` is the state before a card's entrance, `data-waking` adds its stagger. */
+
+@layer components {
+  .home-card-title {
+    align-self: flex-start;
+    margin-left: calc(38 * var(--u));
+    font-family: var(--font-display);
+    font-size: calc(53 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .home-note {
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: calc(34 * var(--u));
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* ---------- Bubbles ---------- */
+
+  .home-tip-slot {
+    position: relative;
+  }
+
+  .home-tip {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    z-index: 3;
+    width: max-content;
+    padding: 0.6em 0.9em;
+    border-radius: 14px;
+    background: var(--color-navy);
+    box-shadow: 0 10px 22px -8px rgb(1 16 38 / 0.7);
+    color: var(--color-white);
+    font-family: var(--font-body);
+    font-size: max(15px, calc(20 * var(--u)));
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.3;
+    opacity: 0;
+    transform: translate(calc(var(--at) * -100%), 6px);
+    transition: opacity 0.16s, transform 0.25s var(--ease), visibility 0s 0.16s;
+    visibility: hidden;
+  }
+
+  .home-tip[data-open] {
+    opacity: 1;
+    transform: translate(calc(var(--at) * -100%), 0);
+    transition-delay: 0s;
+    visibility: visible;
+  }
+
+  /* The arrow. Its wide base also bridges the gap, so the pointer can travel onto the bubble. */
+  .home-tip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: calc(var(--at) * 100% - 12px);
+    width: 24px;
+    height: 12px;
+    background: var(--color-navy);
+    clip-path: polygon(20% 0, 80% 0, 50% 75%);
+  }
+
+  .home-tip b {
+    color: var(--color-chartreuse);
+    font-weight: 700;
+  }
+
+  .home-tip b[data-unmet] {
+    color: var(--color-tangerine);
+  }
+
+  /* ---------- A: today ---------- */
+
+  .home-today .home-card {
+    justify-content: flex-start;
+    padding: calc(78 * var(--u)) calc(36 * var(--u)) 0;
+  }
+
+  .home-today .home-card-title {
+    margin-left: calc(2 * var(--u));
+    font-size: calc(56 * var(--u));
+  }
+
+  .home-tasks {
+    width: 100%;
+    margin-top: calc(18 * var(--u));
+    padding-inline: calc(8 * var(--u));
+  }
+
+  .home-tasks li {
+    transition: opacity 0.4s, transform 0.6s var(--ease);
+  }
+
+  [data-asleep] .home-tasks li {
+    opacity: 0.5;
+    transform: translateX(-16px);
+  }
+
+  [data-waking] .home-tasks li {
+    transition-delay: calc(var(--i) * 0.08s);
+  }
+
+  .home-task {
+    display: flex;
+    width: fit-content;
+    min-height: calc(80 * var(--u));
+    align-items: center;
+    gap: calc(28 * var(--u));
+    cursor: pointer;
+    font-size: calc(36 * var(--u));
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .home-box {
+    position: relative;
+    width: calc(58 * var(--u));
+    height: calc(58 * var(--u));
+    flex: none;
+  }
+
+  .home-box input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    appearance: none;
+    border: 2px solid var(--color-navy);
+    border-radius: calc(16 * var(--u));
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .home-box input:checked {
+    background: var(--color-chartreuse);
+  }
+
+  .home-box svg {
+    position: absolute;
+    inset: 0;
+    fill: none;
+    pointer-events: none;
+    stroke: var(--color-navy);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 5;
+  }
+
+  .home-box path,
+  .home-task-label path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+    transition: stroke-dashoffset 0.25s ease-out, opacity 0.1s;
+    opacity: 0;
+  }
+
+  .home-task:has(:checked) path {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .home-task-label {
+    position: relative;
+  }
+
+  .home-task-label > span {
+    transition: opacity 0.25s;
+  }
+
+  .home-task:has(:checked) .home-task-label > span {
+    opacity: 0.6;
+  }
+
+  .home-task-label svg {
+    position: absolute;
+    top: 34%;
+    left: -2%;
+    width: 104%;
+    height: 0.42em;
+    fill: none;
+    overflow: visible;
+    stroke: rgb(3 45 96 / 0.5);
+    stroke-linecap: round;
+    stroke-width: 2.2;
+  }
+
+  .home-task-label path {
+    transition-duration: 0.35s, 0.1s;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .home-box input:checked {
+      animation: home-check 0.35s var(--pop);
+    }
+  }
+
+  @keyframes home-check {
+    from {
+      transform: scale(0.8);
+    }
+  }
+
+  [data-asleep] .home-box input:checked {
+    background: transparent;
+    animation: none;
+  }
+
+  [data-asleep] .home-task:has(:checked) path {
+    opacity: 0;
+    stroke-dashoffset: 1.02;
+  }
+
+  [data-asleep] .home-task:has(:checked) .home-task-label > span {
+    opacity: 1;
+  }
+
+  [data-waking] .home-task path {
+    transition-delay: 0.45s;
+  }
+
+  .home-start {
+    position: relative;
+    width: 100%;
+    margin-top: calc(20 * var(--u));
+    transition: transform 0.6s var(--pop);
+  }
+
+  [data-asleep] .home-start {
+    transform: scale(0.9);
+  }
+
+  [data-waking] .home-start {
+    transition-delay: 0.3s;
+  }
+
+  .pill.home-start-button {
+    width: 100%;
+    height: calc(98 * var(--u));
+    cursor: pointer;
+    font-size: calc(46 * var(--u));
+    transition: scale 0.15s;
+  }
+
+  .home-start-button[aria-disabled="true"] {
+    cursor: default;
+  }
+
+  .home-start-label {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .home-start-arrow {
+    position: absolute;
+    left: calc(100% + 0.2em);
+    opacity: 0;
+    transform: translateX(-0.4em);
+    transition: opacity 0.2s, transform 0.3s var(--ease);
+  }
+
+  .home-start-button:hover .home-start-arrow,
+  .home-start-button:focus-visible .home-start-arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .home-start .see-sparks line {
+    stroke-width: 7;
+  }
+
+  .home-tomorrow {
+    position: absolute;
+    top: calc(100% + 10 * var(--u));
+    width: 100%;
+    color: var(--color-slate);
+    font-size: max(14px, calc(21 * var(--u)));
+    line-height: 1.2;
+    opacity: 0;
+    text-align: center;
+    transform: translateY(-4px);
+    transition: opacity 0.3s, transform 0.4s var(--ease);
+  }
+
+  [data-done] .home-tomorrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .home-progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
+    background: var(--color-pale-blue);
+  }
+
+  .home-progress::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-chartreuse);
+    transform: scaleX(var(--done));
+    transform-origin: left;
+    transition: transform 0.5s var(--ease);
+  }
+
+  /* ---------- Sticker ---------- */
+
+  .home-card > .home-sticker {
+    position: absolute;
+    top: calc(-29 * var(--u));
+    left: calc(4 * var(--u));
+    z-index: 1;
+    transition: opacity 0.12s, transform 0.8s var(--spring);
+  }
+
+  .home-cell[data-asleep] .home-sticker,
+  .home[data-story]:not([data-stuck]) .home-sticker {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50px) rotate(-18deg) scale(1.35);
+    transition: opacity 0.2s, transform 0s 0.2s;
+  }
+
+  .home-sticker-body {
+    display: grid;
+    height: calc(58 * var(--u));
+    place-items: center;
+    padding-inline: calc(25 * var(--u));
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    box-shadow: 0 6px 12px -5px rgb(1 16 38 / 0.55);
+    font-family: var(--mono-bold);
+    font-size: calc(27 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    transform: rotate(-6deg);
+    transition: transform 0.7s var(--spring), box-shadow 0.3s;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .home-sticker-body:hover {
+      box-shadow: 0 16px 20px -8px rgb(1 16 38 / 0.6);
+      transform: rotate(0deg) scale(1.05);
+    }
+  }
+
+  .home-ready .home-card,
+  .home-weak .home-card {
+    justify-content: flex-start;
+    padding-top: calc(28 * var(--u));
+  }
+
+  /* ---------- B: ready ---------- */
+
+  .home-dots {
+    display: flex;
+    margin-block: calc(27 * var(--u)) calc(14 * var(--u));
+    gap: calc(14 * var(--u));
+  }
+
+  .home-dot {
+    position: relative;
+    display: block;
+    width: calc(78 * var(--u));
+    height: calc(78 * var(--u));
+    isolation: isolate; /* keeps the pulse above the card's fill */
+    border-radius: 50%;
+    background: var(--color-pale-blue);
+  }
+
+  .home-dot i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--color-chartreuse);
+    transition: transform 0.5s var(--pop);
+  }
+
+  .home-dot[data-unmet] i {
+    background: var(--color-tangerine);
+  }
+
+  .home-dot:hover i {
+    transform: scale(1.08);
+  }
+
+  [data-asleep] .home-dot i {
+    transform: scale(0);
+  }
+
+  [data-waking] .home-dot i {
+    transition-delay: calc(var(--i) * 0.12s);
+  }
+
+  .home-dot[data-unmet]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--color-tangerine);
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .home-cell:not([data-asleep], [data-waking]) .home-dot[data-unmet]::after {
+      animation: home-pulse 1.8s ease-out infinite;
+    }
+
+    [data-waking] .home-dot[data-unmet] {
+      animation: home-shake 0.4s 0.75s;
+    }
+  }
+
+  @keyframes home-pulse {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.2);
+    }
+  }
+
+  @keyframes home-shake {
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
+
+  /* ---------- C: weak ---------- */
+
+  .home-weak-slot {
+    margin-block: calc(24 * var(--u)) calc(4 * var(--u));
+  }
+
+  .home-weak-pill {
+    position: relative;
+    display: grid;
+    width: calc(376 * var(--u));
+    height: calc(84 * var(--u));
+    place-items: center;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(243 248 255 / 0.6);
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: calc(50 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    transition: scale 0.15s;
+  }
+
+  .home-weak-pill:active,
+  .home-chip:active {
+    scale: 0.97;
+  }
+
+  .home-weak-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-tangerine);
+    transition: transform 0.8s var(--ease);
+  }
+
+  [data-asleep] .home-weak-fill {
+    transform: translateX(-101%);
+  }
+
+  .home-weak-pill > span {
+    position: relative;
+  }
+
+  /* One line at a time, all in the same place, so the card never changes height. */
+  .home-weak-lines {
+    display: grid;
+    width: calc(100% - 48 * var(--u));
+    height: calc(56 * var(--u));
+    place-items: center;
+  }
+
+  .home-weak-lines > * {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 0.25s, transform 0.4s var(--pop), visibility 0s 0.25s;
+    visibility: hidden;
+  }
+
+  .home-weak-lines > :not([inert]) {
+    opacity: 1;
+    transition-delay: 0s;
+    visibility: visible;
+  }
+
+  .home-chip {
+    height: max(40px, calc(52 * var(--u)));
+    padding-inline: calc(24 * var(--u));
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    cursor: pointer;
+    font-family: var(--mono-bold);
+    font-size: max(14px, calc(23 * var(--u)));
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .home-chip[inert] {
+    transform: translateY(-10px) scale(0.9);
+  }
+
+  .home-praise {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--u));
+    font-size: max(14px, calc(25 * var(--u)));
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .home-praise p {
+    max-width: 12.5em;
+  }
+
+  .home-info {
+    display: grid;
+    width: 32px;
+    height: 44px;
+    place-items: center;
+    cursor: help;
+  }
+
+  .home-info i {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 2px solid var(--color-navy);
+    border-radius: 50%;
+    font-family: var(--mono-bold);
+    font-size: 13px;
+    font-style: normal;
+    line-height: 1;
+  }
+
+  /* ---------- D: attempted ---------- */
+
+  .home-lcd-slot {
+    margin-bottom: calc(14 * var(--u));
+  }
+
+  .see-lcd.home-lcd {
+    width: calc(421 * var(--u));
+    height: calc(116 * var(--u));
+    border-radius: calc(22 * var(--u));
+    background: var(--color-lcd-bg);
+    box-shadow:
+      inset 0 3px 8px rgb(31 42 20 / 0.35),
+      0 2px 0 var(--color-white);
+    color: var(--color-lcd-ink);
+    font-size: calc(68 * var(--u));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .home-lcd [data-lcd-ink] > :nth-child(2) {
+      animation: home-flicker 10s infinite;
+    }
+  }
+
+  @keyframes home-flicker {
+    96%,
+    97.500%,
+    100% {
+      opacity: 1;
+    }
+    96.800%,
+    98.200% {
+      opacity: 0.35;
+    }
+  }
+
+  /* ---------- E: week ---------- */
+
+  .home-days {
+    display: flex;
+    margin-bottom: calc(24 * var(--u));
+  }
+
+  .home-day {
+    display: grid;
+    justify-items: center;
+    padding-inline: calc(4 * var(--u)); /* no gap between days, so each is a full tap target */
+    gap: calc(14 * var(--u));
+  }
+
+  .home-day-name {
+    font-family: var(--font-mono);
+    font-size: calc(28 * var(--u));
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+  }
+
+  .home-square {
+    position: relative;
+    width: calc(55 * var(--u));
+    height: calc(55 * var(--u));
+    border: 1.5px solid rgb(3 45 96 / 0.75);
+    border-radius: calc(14 * var(--u));
+  }
+
+  .home-square[data-state="future"] {
+    border-style: dashed;
+    border-color: rgb(3 45 96 / 0.4);
+  }
+
+  .home-square[data-state="studied"] > i {
+    position: absolute;
+    inset: -1.5px;
+    border: 1.5px solid var(--lime-edge);
+    border-radius: inherit;
+    background: var(--color-chartreuse);
+    transition: opacity 0.2s, transform 0.45s var(--pop);
+  }
+
+  [data-asleep] .home-square > i {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  [data-waking] .home-square > i {
+    transition-delay: calc((var(--i) - 2) * 0.12s);
+  }
+
+  .home-ring {
+    position: absolute;
+    inset: calc(-7 * var(--u));
+    width: calc(100% + 14 * var(--u));
+    fill: none;
+    stroke: var(--color-chartreuse);
+    stroke-width: 4;
+  }
+
+  .home-ring rect {
+    stroke-dasharray: 1 2;
+    transition: stroke-dashoffset 0.6s ease-in-out;
+  }
+
+  [data-asleep] .home-ring {
+    visibility: hidden;
+  }
+
+  [data-asleep] .home-ring rect {
+    stroke-dashoffset: 1;
+  }
+
+  [data-waking] .home-ring rect {
+    transition-delay: 0.6s;
+  }
+
+  .home-sparkle {
+    position: absolute;
+    top: -38%;
+    right: -38%;
+    width: 62%;
+    fill: var(--color-chartreuse);
+    stroke: var(--color-navy);
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+    opacity: 0;
+    transform: scale(0) rotate(-60deg);
+    transition: opacity 0.2s, transform 0.6s var(--pop);
+  }
+
+  [data-done] .home-sparkle {
+    opacity: 1;
+    transform: none;
+  }
+
+  .home-week-note {
+    display: grid;
+    justify-items: center;
+  }
+
+  .home-week-note > span {
+    grid-area: 1 / 1;
+  }
+
+  .home-week-note > :last-child {
+    opacity: 0;
+  }
+
+  [data-done] .home-week-note > :first-child {
+    animation: home-away 2.5s linear;
+  }
+
+  [data-done] .home-week-note > :last-child {
+    animation: home-count 2.5s linear;
+  }
+
+  @keyframes home-count {
+    10%,
+    90% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes home-away {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    10%,
+    90% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .home-cell:not([data-asleep], [data-waking]) .home-ring {
+      animation: home-breathe 2.8s ease-in-out infinite;
+    }
+  }
+
+  @keyframes home-breathe {
+    50% {
+      opacity: 0.45;
+      transform: scale(1.07);
+    }
+  }
+}

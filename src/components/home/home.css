@@ -1,0 +1,292 @@
+/* Section 6: frame, heading, phone and card shells. Colours and fonts come from the theme in globals.css. */
+
+@layer components {
+  .home {
+    /* One design pixel. The reference is 1672 wide; short windows shrink it, so the pinned stage fits below the nav. */
+    --u: min(100vw / 1672, (100svh - 90px) / 890, 1.2px);
+    --night: #0a3b78;
+    --lime-edge: color-mix(in srgb, var(--color-chartreuse) 72%, var(--color-navy));
+    --mono-bold: var(--font-mono-bold), var(--font-mono);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --pop: cubic-bezier(0.34, 1.7, 0.6, 1);
+    --spring: linear(0, 0.42 8%, 1.12 22%, 1.16 27%, 0.96 45%, 0.95 50%, 1.015 68%, 1);
+    position: relative;
+    overflow: clip;
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .home-stage {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: 80px calc(32 * var(--u));
+  }
+
+  /* ---------- Clouds ---------- */
+
+  .home-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: var(--night);
+    pointer-events: none;
+  }
+
+  .home-sky [data-cloud] {
+    animation: home-drift 60s ease-in-out infinite;
+  }
+
+  .home-sky [data-cloud]:nth-child(2) {
+    animation-duration: 50s;
+    animation-direction: reverse;
+  }
+
+  .home-sky [data-cloud]:nth-child(3) {
+    animation-duration: 70s;
+  }
+
+  @keyframes home-drift {
+    25% {
+      transform: translateX(30px);
+    }
+    75% {
+      transform: translateX(-30px);
+    }
+  }
+
+  /* Every loop rests while the section is off screen. */
+  .home:not([data-live]) *,
+  .home:not([data-live]) *::after {
+    animation-play-state: paused !important; /* the loops' own selectors are more specific */
+  }
+
+  /* ---------- Heading ---------- */
+
+  .home-heading {
+    width: calc(1551 * var(--u));
+    padding-left: calc(43 * var(--u));
+  }
+
+  .home-eyebrow {
+    min-height: 1.3em; /* keeps its line while it is being typed */
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: calc(36 * var(--u));
+    letter-spacing: -0.04em;
+    line-height: 1.3;
+  }
+
+  .home-title {
+    margin-top: calc(6 * var(--u));
+    font-family: var(--font-display);
+    font-size: clamp(56px, calc(98 * var(--u)), 104px);
+    font-weight: 800;
+    font-kerning: none; /* so splitting into characters never shifts the text */
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .home-three {
+    position: relative;
+    display: inline-block;
+  }
+
+  .home-underline {
+    position: absolute;
+    top: 90%;
+    left: -3%;
+    z-index: -1;
+    width: 106%;
+    overflow: visible;
+  }
+
+  /* ---------- Grid ---------- */
+
+  .home-bento {
+    position: relative;
+    display: grid;
+    width: calc(1551 * var(--u));
+    height: calc(564 * var(--u));
+    margin-top: calc(60 * var(--u));
+    gap: calc(24 * var(--u));
+    grid-template-areas: "today ready weak" "today attempted week";
+    grid-template-columns: 1.15fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .home-cell {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .home-today { grid-area: today; }
+  .home-ready { grid-area: ready; }
+  .home-weak { grid-area: weak; }
+  .home-attempted { grid-area: attempted; }
+  .home-week { grid-area: week; }
+
+  /* An open bubble may hang over the next card. */
+  .home-cell:has(.home-tip[data-open]) {
+    z-index: 2;
+  }
+
+  .home-lift {
+    height: 100%;
+    perspective: 1200px;
+    transition: transform 0.45s var(--ease);
+  }
+
+  .home-card {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-navy);
+  }
+
+  .home-fill {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: calc(32 * var(--u));
+    background: var(--color-cloud);
+    box-shadow: 0 calc(16 * var(--u)) calc(32 * var(--u)) calc(-14 * var(--u)) rgb(1 16 38 / 0.65);
+    transition: box-shadow 0.45s var(--ease);
+  }
+
+  .home-fill[data-cyan] {
+    background: var(--color-cyan);
+  }
+
+  .home-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-chartreuse);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .home-card > :not(.home-fill) {
+    position: relative;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .home-cell:hover .home-lift {
+      transform: translateY(-6px);
+    }
+
+    .home-cell:hover .home-fill {
+      box-shadow: 0 calc(34 * var(--u)) calc(50 * var(--u)) calc(-16 * var(--u)) rgb(1 16 38 / 0.85);
+    }
+
+    .home-cell:hover .home-fill::after {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Phone ---------- */
+
+  .home-phone {
+    position: absolute;
+    top: calc(-34 * var(--u));
+    left: calc(50% - 146 * var(--u));
+    width: calc(292 * var(--u));
+    height: calc(701 * var(--u));
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .home[data-story] .home-phone {
+    visibility: visible;
+  }
+
+  /* The tiny phone cards are a picture. They become controls once the bento is open. */
+  .home[data-story]:not([data-settled]) .home-bento {
+    pointer-events: none;
+  }
+
+  .home[data-flying] .home-phone,
+  .home[data-flying] .home-cell {
+    will-change: transform;
+  }
+
+  .home-phone svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: rgb(255 255 255 / 0.04);
+    stroke: rgb(255 255 255 / 0.4);
+    stroke-width: 2px;
+  }
+
+  .home-phone rect {
+    rx: calc(36 * var(--u));
+  }
+
+  .home-notch {
+    position: absolute;
+    top: calc(13 * var(--u));
+    left: 34%;
+    width: 32%;
+    height: calc(16 * var(--u));
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.4);
+  }
+
+  /* Each slot keeps its card's proportions by height; the card's fill stretches to the slot's width. */
+  .home-phone-slot {
+    position: absolute;
+    top: calc((275 + 106 * var(--slot)) * var(--u));
+    left: calc(11 * var(--u));
+    width: calc(270 * var(--u));
+    height: calc(97 * var(--u));
+  }
+
+  .home-phone-slot[data-slot="today"] {
+    top: calc(40 * var(--u));
+    height: calc(226 * var(--u));
+  }
+
+  .home-phone-slot[data-slot="ready"] { --slot: 0; }
+  .home-phone-slot[data-slot="weak"] { --slot: 1; }
+  .home-phone-slot[data-slot="attempted"] { --slot: 2; }
+  .home-phone-slot[data-slot="week"] { --slot: 3; }
+
+  /* ---------- Reset ---------- */
+
+  .home-reset {
+    min-height: 44px;
+    margin: calc(14 * var(--u)) calc((100% - 1551 * var(--u)) / 2) 0 auto;
+    padding-inline: 12px;
+    color: var(--color-pale-blue);
+    cursor: pointer;
+    font-size: max(16px, calc(20 * var(--u)));
+    opacity: 0;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: opacity 0.25s, visibility 0s 0.25s;
+    visibility: hidden;
+  }
+
+  .home-reset[data-shown] {
+    opacity: 1;
+    transition-delay: 0s;
+    visibility: visible;
+  }
+
+  .home-reset:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-white);
+  }
+}
