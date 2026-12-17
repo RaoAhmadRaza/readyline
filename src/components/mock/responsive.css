@@ -1,0 +1,324 @@
+/* Smaller screens and reduced motion. Import last: it overrides the files above. */
+
+@layer components {
+  /* Text on top, panel below at full width. */
+  @media (max-width: 1023px) {
+    .mock {
+      --u: calc((100vw - 48px) / 1045);
+      padding-block: 80px 88px;
+    }
+
+    .mock-layout {
+      width: auto;
+      padding-inline: 24px;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 48px;
+    }
+
+    .mock-eyebrow {
+      font-size: 22px;
+    }
+
+    .mock-title {
+      margin-top: 18px;
+      font-size: clamp(56px, 10vw, 88px);
+    }
+
+    .mock-text {
+      max-width: 34ch;
+      margin-top: 22px;
+      font-size: 24px;
+    }
+
+    .mock-drop {
+      margin-top: 8px;
+      font-size: 19px;
+    }
+
+    .mock-cloud {
+      top: 64px;
+      left: 66%;
+      width: 200px;
+    }
+
+    .mock-cloud[data-mock-cloud="bottom"] {
+      bottom: 10px;
+      left: -40px;
+      width: 220px;
+    }
+
+    .mock-square {
+      height: max(44px, calc(60 * var(--u)));
+    }
+
+    .mock-sheet {
+      top: 34%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .mock {
+      --u: 0.62px;
+      padding-block: 64px 72px;
+    }
+
+    .mock-layout {
+      padding-inline: 16px;
+      row-gap: 32px;
+    }
+
+    .mock-eyebrow {
+      font-size: 18px;
+    }
+
+    .mock-title {
+      margin-top: 14px;
+      font-size: clamp(48px, 15.400vw, 76px);
+    }
+
+    .mock-text {
+      font-size: 20px;
+      line-height: 1.35;
+    }
+
+    .mock-drop {
+      font-size: 17px;
+    }
+
+    .mock-cloud {
+      top: 24px;
+      left: 62%;
+      width: 130px;
+    }
+
+    .mock-body {
+      padding: 20px;
+    }
+
+    .mock-header {
+      padding-bottom: 16px;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+
+    .mock-swap-end {
+      justify-items: stretch;
+    }
+
+    .mock-timer {
+      justify-content: space-between;
+    }
+
+    .mock-heading {
+      font-size: clamp(26px, 8.400vw, 34px);
+    }
+
+    .mock-score {
+      width: 150px;
+      height: 44px;
+    }
+
+    .mock-score .lcd {
+      font-size: 29px;
+    }
+
+    .mock-clock {
+      width: min(190px, 52vw);
+      height: 52px;
+    }
+
+    .mock-digits {
+      font-size: min(29px, 8vw);
+    }
+
+    .mock-hide {
+      font-size: 17px;
+    }
+
+    .mock-eye {
+      width: 30px;
+    }
+
+    .mock-reset {
+      justify-self: start;
+      font-size: 17px;
+    }
+
+    .mock-grid {
+      padding-top: 20px;
+      gap: 8px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .mock-square {
+      --order: var(--order-narrow);
+      height: 44px;
+    }
+
+    .mock-face {
+      font-size: 18px;
+    }
+
+    .mock-legends {
+      padding-block: 20px 18px;
+    }
+
+    .mock-legend {
+      font-size: 14px;
+      gap: min(18px, 3vw);
+    }
+
+    .mock-legend li {
+      gap: 8px;
+    }
+
+    .mock-legend li::before {
+      width: 16px;
+      height: 16px;
+    }
+
+    .mock-footers {
+      margin-top: 20px;
+    }
+
+    .mock-footer {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .mock-warning {
+      height: 52px;
+      justify-content: center;
+      font-size: 20px;
+      gap: 10px;
+    }
+
+    .mock-alert {
+      width: 26px;
+    }
+
+    .mock-jumps {
+      justify-content: space-between;
+    }
+
+    .mock-jumps .mock-link {
+      min-height: 44px;
+      font-size: 16px;
+    }
+
+    .mock-submit,
+    .mock-verdict {
+      height: 56px;
+      font-size: 22px;
+    }
+
+    .mock-done {
+      padding-block: 14px;
+      font-size: 20px;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    /* Covers the question number and leaves the clock, so nothing has to move. */
+    .mock-banner {
+      min-height: 62px;
+      padding: 8px 20px;
+      text-align: left;
+    }
+
+    .mock-panel[data-banner] .mock-body {
+      translate: none;
+    }
+
+    /* The panel is taller than the screen, so the overlays' content follows the screen. */
+    .mock-sheet {
+      top: 0;
+      border-radius: 28px;
+    }
+
+    .mock-sheet-content {
+      position: sticky;
+      top: 72px;
+      height: auto;
+      padding: 20px;
+      gap: 20px;
+    }
+
+    .mock-flag,
+    .mock-turn {
+      padding-inline: 16px;
+    }
+
+    .mock-back {
+      font-size: 14px;
+    }
+
+    .mock-sheet-bottom {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mock-question {
+      font-size: 24px;
+    }
+
+    .mock-options {
+      gap: 10px;
+      grid-template-columns: 1fr;
+    }
+
+    .mock-options .reading-option {
+      min-height: 56px;
+      padding: 8px 18px;
+      border-radius: 16px;
+    }
+
+    .mock-dialog-slot {
+      align-items: start;
+    }
+
+    .mock-dialog {
+      position: sticky;
+      top: 30svh;
+      padding: 28px 20px;
+    }
+
+    .mock-dialog-actions {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mock-toast {
+      top: 132px;
+      right: 20px;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .mock-link {
+      min-height: 44px;
+    }
+  }
+
+  /* Opacity only. The clock, the sheet, the dialog and the results all still work. */
+  @media (prefers-reduced-motion: reduce) {
+    .mock *,
+    .mock *::before,
+    .mock *::after {
+      animation: none !important;
+      transition-delay: 0s !important;
+      transition-duration: 0.15s !important;
+      transition-property: opacity !important; /* not visibility: a fading overlay could not take the focus */
+    }
+
+    .mock-roll-out {
+      display: none;
+    }
+
+    .mock-sheet:not([data-open]),
+    .mock-banner:not([data-open]) {
+      opacity: 0;
+    }
+  }
+}

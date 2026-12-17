@@ -1,6 +1,7 @@
 import { Explained } from "@/components/explained/Explained";
 import { Hero } from "@/components/hero/Hero";
 import { HomeBentoSection } from "@/components/home/HomeBentoSection";
+import { MockSection } from "@/components/mock/MockSection";
 import { CodeReadingSection } from "@/components/reading/CodeReadingSection";
 import { RulesSection } from "@/components/rules/RulesSection";
 import { SeeItWorkSection } from "@/components/see-it-work/SeeItWorkSection";
@@ -16,6 +17,7 @@ export default function Home() {
         <SeeItWorkSection />
         <RulesSection />
         <HomeBentoSection />
+        <MockSection />
       </main>
     </SmoothScroll>
   );

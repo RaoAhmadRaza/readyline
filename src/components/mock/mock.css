@@ -1,0 +1,602 @@
+/* Section 7: frame, text column, panel header and footer. Colours and fonts come from globals.css. */
+
+@layer components {
+  .mock {
+    /* One pixel of the 1672px wide reference. Short windows shrink it by up to 15% to fit the height. */
+    --u: clamp(85vw / 1672, 100svh / 941, min(100vw / 1672, 1.2px));
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --tint: #fff1eb;
+    --outline: #c9d3e0;
+    --tangerine-ink: #e5532a; /* tangerine is under 3:1 on white, so the small crosses use this darker step */
+    --mono-bold: var(--font-mono-bold), var(--font-mono);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: calc(92 * var(--u)) calc(77 * var(--u));
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  /* Plain and behind the panel: blending it would redraw the section for every step of the clouds. */
+  .mock .hero-grain {
+    z-index: -1;
+    mix-blend-mode: normal;
+    opacity: 0.03;
+  }
+
+  .mock-layout {
+    display: grid;
+    width: min(100%, calc(1672 * var(--u)));
+    margin-inline: auto;
+    padding-inline: calc(57 * var(--u)) calc(42 * var(--u));
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) calc(1045 * var(--u));
+  }
+
+  .mock button {
+    cursor: pointer;
+  }
+
+  .mock button:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  /* ---------- Clouds ---------- */
+
+  .mock-clouds {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: var(--color-cyan);
+    pointer-events: none;
+  }
+
+  .mock-cloud {
+    position: absolute;
+    top: calc(38 * var(--u));
+    left: calc(50% - 507 * var(--u));
+    width: calc(228 * var(--u));
+    opacity: 0.45;
+  }
+
+  .mock-cloud[data-mock-cloud="bottom"] {
+    top: auto;
+    bottom: calc(-24 * var(--u)); /* scrolling lifts it by up to 50px */
+    left: calc(50% - 765 * var(--u));
+    width: calc(304 * var(--u));
+  }
+
+  .mock-cloud-drift {
+    position: relative;
+    aspect-ratio: 267 / 108;
+    animation: mock-drift 56s ease-in-out infinite;
+  }
+
+  .mock-cloud[data-mock-cloud="bottom"] .mock-cloud-drift {
+    animation-duration: 68s;
+    animation-direction: reverse;
+  }
+
+  @keyframes mock-drift {
+    25% {
+      transform: translateX(30px);
+    }
+    75% {
+      transform: translateX(-30px);
+    }
+  }
+
+  /* ---------- Text column ---------- */
+
+  .mock-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mock-eyebrow {
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: calc(32 * var(--u));
+    line-height: 1.2;
+  }
+
+  .mock-title {
+    margin-top: calc(34 * var(--u));
+    font-family: var(--font-display);
+    font-size: calc(93 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    white-space: nowrap;
+  }
+
+  /* Room for the descenders inside each line's mask. */
+  .mock-title-line {
+    display: block;
+    overflow-y: clip;
+    margin-block: -0.12em -0.22em;
+    padding-block: 0.12em 0.22em;
+  }
+
+  .mock-title-line > span {
+    display: block;
+  }
+
+  .mock-text {
+    max-width: 26ch;
+    margin-top: calc(34 * var(--u));
+    color: var(--color-slate);
+    font-size: calc(34 * var(--u));
+    letter-spacing: -0.015em;
+    line-height: 1.22;
+  }
+
+  .mock-link {
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: calc(22.500 * var(--u));
+    line-height: 1.3;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.35em;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .mock-link:not(:disabled):hover {
+      text-decoration-color: var(--color-sky);
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  .mock-drop {
+    min-height: 44px;
+    margin-top: calc(14 * var(--u));
+    font-family: var(--font-body);
+    font-size: max(16px, calc(25 * var(--u)));
+    font-weight: 600;
+  }
+
+  .mock-bolt {
+    display: inline-block;
+    height: 0.85em;
+    margin-left: 0.15em;
+    vertical-align: -0.06em;
+  }
+
+  .mock-hints {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: calc(14 * var(--u));
+    gap: calc(10 * var(--u));
+  }
+
+  .mock-hints li {
+    padding: calc(6 * var(--u)) calc(14 * var(--u));
+    border: 2px solid var(--outline);
+    border-radius: 10px;
+    background: var(--color-white);
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: max(12px, calc(18 * var(--u)));
+    white-space: nowrap;
+  }
+
+  .mock-hints b {
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+
+  /* JetBrains Mono here lacks two of the four arrows, so all four come from one system font. */
+  .mock-hints li:first-child b {
+    font-family: ui-monospace, Menlo, monospace;
+  }
+
+  @media (hover: none), (max-width: 767px) {
+    .mock-hints {
+      display: none;
+    }
+  }
+
+  /* ---------- Panel ---------- */
+
+  .mock-slot,
+  .mock [data-panel-tilt] {
+    position: relative;
+  }
+
+  /* Smaller than the panel, so its own edge stays covered when the pointer moves it. */
+  .mock-shadow {
+    position: absolute;
+    inset: 20px;
+    border-radius: 28px;
+    box-shadow:
+      0 40px 70px rgb(3 45 96 / 0.28),
+      0 12px 26px 8px rgb(3 45 96 / 0.12);
+  }
+
+  /* Clipped, not hidden, so the overlays can stick to the screen on phones. */
+  .mock-panel {
+    position: relative;
+    overflow: clip;
+    border-radius: 28px;
+    background: var(--color-white);
+  }
+
+  .mock-body {
+    padding: calc(26 * var(--u)) calc(32 * var(--u)) calc(30 * var(--u));
+    transition:
+      translate 0.45s var(--ease),
+      opacity 0.3s;
+  }
+
+  .mock-header {
+    display: grid;
+    align-items: center;
+    padding-bottom: calc(18 * var(--u));
+    border-bottom: 2px solid var(--color-cyan);
+    grid-template-columns: 1fr auto;
+  }
+
+  /* Two versions of one place: while taking the mock, and after the submit. */
+  .mock-swap {
+    display: grid;
+    align-items: center;
+    justify-items: start;
+  }
+
+  .mock-swap-end {
+    justify-items: end;
+  }
+
+  .mock-swap > * {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s,
+      visibility 0s 0.3s;
+  }
+
+  .mock-swap > [data-on] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s 0.15s;
+  }
+
+  .mock-heading {
+    font-family: var(--font-display);
+    font-size: calc(52 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .mock-roll {
+    display: inline-grid;
+    overflow-y: clip;
+  }
+
+  .mock-roll > * {
+    grid-area: 1 / 1;
+  }
+
+  .mock-roll-in {
+    animation: mock-roll-in 0.35s var(--ease) backwards;
+  }
+
+  /* The number that leaves takes no width, so the text beside it never jumps. */
+  .mock-roll-out {
+    width: 0;
+    animation: mock-roll-out 0.35s var(--ease) forwards;
+  }
+
+  @keyframes mock-roll-in {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes mock-roll-out {
+    to {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+  }
+
+  .mock-score {
+    position: relative;
+    width: calc(250 * var(--u));
+    height: calc(74 * var(--u));
+    border-radius: calc(14 * var(--u));
+    background: var(--color-lcd-bg);
+    box-shadow: inset 0 2px 5px rgb(31 42 20 / 0.35);
+  }
+
+  .mock-score .lcd {
+    inset: 0;
+    font-size: calc(48 * var(--u));
+  }
+
+  .mock-reset {
+    min-height: 44px;
+    font-size: max(15px, calc(24 * var(--u)));
+  }
+
+  /* ---------- Clock ---------- */
+
+  .mock-timer {
+    display: flex;
+    align-items: center;
+    gap: calc(20 * var(--u));
+  }
+
+  .mock-clock {
+    position: relative;
+    width: calc(296 * var(--u));
+    height: calc(74 * var(--u));
+  }
+
+  /* The dark track the hidden clock runs on. */
+  .mock-clock::before {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 6px) 0;
+    border-radius: 6px;
+    background: var(--color-navy);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .mock-clock-pill {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--color-chartreuse);
+    clip-path: inset(0 0 0 0 round 40px);
+    transition: clip-path 0.45s var(--ease);
+  }
+
+  .mock-clock[data-hidden]::before {
+    opacity: 1;
+    transition-delay: 0.15s;
+  }
+
+  .mock-clock[data-hidden] .mock-clock-pill {
+    clip-path: inset(calc(50% - 3px) calc(3px + (100% - 6px) * (1 - var(--left))) calc(50% - 3px) 3px round 3px);
+  }
+
+  .mock-digits {
+    font-family: var(--font-lcd);
+    font-size: calc(45 * var(--u));
+    font-weight: 700;
+    line-height: 1;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  .mock-clock[data-hidden] .mock-digits {
+    opacity: 0;
+  }
+
+  .mock-colon {
+    animation: mock-blink 1s steps(1) infinite;
+  }
+
+  @keyframes mock-blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .mock-clock[data-warning] .mock-clock-pill {
+    animation: mock-warn 0.9s ease-in-out;
+  }
+
+  @keyframes mock-warn {
+    35%,
+    60% {
+      background: var(--color-tangerine);
+    }
+  }
+
+  .mock-hide {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    border-radius: 10px;
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: calc(26 * var(--u));
+    gap: calc(10 * var(--u));
+  }
+
+  .mock-eye {
+    width: calc(46 * var(--u));
+  }
+
+  .mock-eye-slash {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0.3s var(--ease),
+      opacity 0s 0.25s;
+  }
+
+  .mock-hide[data-hidden] .mock-eye-slash {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  /* ---------- Legend and footer ---------- */
+
+  .mock-legends {
+    padding-block: calc(26 * var(--u)) calc(22 * var(--u));
+    border-bottom: 2px solid var(--color-cyan);
+  }
+
+  .mock-legend {
+    display: flex;
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: calc(26 * var(--u));
+    gap: calc(52 * var(--u));
+    line-height: 1.3;
+  }
+
+  .mock-legend li {
+    display: flex;
+    align-items: center;
+    gap: calc(19 * var(--u));
+  }
+
+  .mock-legend li::before {
+    content: "";
+    width: calc(29 * var(--u));
+    height: calc(29 * var(--u));
+    border-radius: 50%;
+    background: var(--dot, var(--color-white));
+    box-shadow: inset 0 0 0 2px var(--ring, transparent);
+  }
+
+  .mock-legend [data-look="answered"] {
+    --dot: var(--color-navy);
+  }
+
+  .mock-legend [data-look="flagged"] {
+    --dot: var(--color-tangerine);
+  }
+
+  .mock-legend [data-look="blank"] {
+    --ring: var(--color-slate);
+  }
+
+  .mock-legend [data-look="correct"] {
+    --dot: var(--color-chartreuse);
+    --ring: var(--color-navy);
+  }
+
+  .mock-legend [data-look="wrong"] {
+    --ring: var(--color-tangerine);
+  }
+
+  .mock-footers {
+    margin-top: calc(28 * var(--u));
+    justify-items: stretch;
+  }
+
+  .mock-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mock-warning {
+    display: flex;
+    height: calc(70 * var(--u));
+    align-items: center;
+    padding-inline: calc(26 * var(--u)) calc(34 * var(--u));
+    border: 2px solid var(--color-tangerine);
+    border-radius: 999px;
+    background: var(--tint);
+    font-size: calc(32 * var(--u));
+    font-weight: 700;
+    gap: calc(18 * var(--u));
+    letter-spacing: -0.03em;
+    transition:
+      opacity 0.3s,
+      translate 0.5s var(--ease);
+    white-space: nowrap;
+  }
+
+  /* Waits outside while the grid fills, then slides in and shakes once. */
+  .mock[data-filling] .mock-warning {
+    opacity: 0;
+    translate: -20px;
+  }
+
+  .mock:not([data-filling]) .mock-warning {
+    animation: mock-shake 0.4s 0.35s linear;
+  }
+
+  @keyframes mock-shake {
+    20%,
+    60% {
+      transform: translateX(-5px);
+    }
+    40%,
+    80% {
+      transform: translateX(5px);
+    }
+  }
+
+  .mock-alert {
+    width: calc(42 * var(--u));
+    animation: mock-wiggle 8s linear infinite;
+  }
+
+  /* 0.6s of every 8s. */
+  @keyframes mock-wiggle {
+    92.500%,
+    100% {
+      transform: none;
+    }
+    94%,
+    97% {
+      transform: rotate(-9deg);
+    }
+    95.500%,
+    98.500% {
+      transform: rotate(9deg);
+    }
+  }
+
+  .mock-jumps {
+    display: flex;
+    gap: calc(36 * var(--u));
+  }
+
+  .pill.mock-navy {
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .pill.mock-navy::before {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .mock-submit,
+  .mock-verdict {
+    height: calc(70 * var(--u));
+    min-height: 44px;
+    padding-inline: calc(42 * var(--u));
+    font-size: calc(36 * var(--u));
+  }
+
+  .mock-verdict {
+    font-size: calc(31 * var(--u));
+    white-space: nowrap;
+  }
+
+  .mock-verdict span,
+  .mock-navy {
+    position: relative;
+  }
+
+  .mock-done {
+    font-size: calc(31 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  /* Loops run only while the section is on screen. */
+  .mock:not([data-live]) :is(.mock-cloud-drift, .mock-alert, .mock-colon, .mock-ring-breathe) {
+    animation-play-state: paused;
+  }
+}
