@@ -76,6 +76,38 @@ const Body = ({ plan, ...image }: BodyProps) => {
   ));
 };
 
+type FaceProps = { config: SwitchConfig; lcd: string; position: number; sizes: [body: string, lever: string]; loading?: LayerProps["loading"] };
+
+const SwitchFace = ({ config, lcd, position, sizes, loading }: FaceProps) => {
+  const { x, y } = config.leverPivot;
+  return (
+    <>
+      <span data-shadow className="switch-shadow" />
+      <Body plan={config.plan} sizes={sizes[0]} loading={loading} />
+      <span className="absolute inset-0" style={{ clipPath: leverClip(config) }}>
+        {/* Turns round the same pivot, so a scroll story can move the lever without touching its own rotation. */}
+        <span data-lever-offset className="absolute inset-0" style={{ transformOrigin: `${x}% ${y}%` }}>
+          <span data-lever className="switch-lever" style={leverStyle(config, position)}>
+            {config.plan === "layers" && <Layer src={switchLever} sizes={sizes[1]} loading={loading} />}
+          </span>
+        </span>
+      </span>
+      <Lamp name="notyet" at={config.lamps.notYet} />
+      <Lamp name="ready" at={config.lamps.ready} />
+      <Lcd value={lcd} style={lcdStyle(config.lcd)} />
+    </>
+  );
+};
+
+const MINI_SIZES: FaceProps["sizes"] = ["200px", "24px"];
+
+/** A picture of the switch at NOT YET: no button and no tooltip. Sized by its parent. */
+export const MiniSwitch = ({ lcd, className = "" }: { lcd: string; className?: string }) => (
+  <span aria-hidden="true" className={`switch ${className}`} style={{ aspectRatio: switchConfig.baseAspect }}>
+    <SwitchFace config={switchConfig} lcd={lcd} position={0} sizes={MINI_SIZES} loading="lazy" />
+  </span>
+);
+
 type Props = Pick<SwitchState, "lcd" | "message"> &
   Partial<SwitchState> & {
     /** Shown under the message in the speech bubble. */
@@ -94,7 +126,6 @@ export function ReadySwitch({ lcd, message, position = 0, refusedLcd = FAILED_RU
   const [first] = useState({ lcd, position }); // GSAP moves the lever and writes the digits after this
   const state = { lcd, message, position, refusedLcd };
   const { announcement, attempt, closeTip, holdTip, isTipOpen, releaseTip } = useReadySwitch(scope, config, state, isDebug);
-  const { x, y } = config.leverPivot;
 
   return (
     <div ref={scope} className="switch-stage" onBlur={releaseTip} onKeyDown={(event) => event.key === "Escape" && closeTip()}>
@@ -106,19 +137,7 @@ export function ReadySwitch({ lcd, message, position = 0, refusedLcd = FAILED_RU
           aria-label={position === 1 ? "Readiness switch: ready." : "Readiness switch: not yet. Try to flip it."}
           onClick={(event) => attempt(event.detail === 0)} // detail is 0 for Enter and Space
         >
-          <span data-shadow className="switch-shadow" />
-          <Body plan={config.plan} sizes={sizes[0]} loading={loading} />
-          <span className="absolute inset-0" style={{ clipPath: leverClip(config) }}>
-            {/* Turns round the same pivot, so a scroll story can move the lever without touching its own rotation. */}
-            <span data-lever-offset className="absolute inset-0" style={{ transformOrigin: `${x}% ${y}%` }}>
-              <span data-lever className="switch-lever" style={leverStyle(config, first.position)}>
-                {config.plan === "layers" && <Layer src={switchLever} sizes={sizes[1]} loading={loading} />}
-              </span>
-            </span>
-          </span>
-          <Lamp name="notyet" at={config.lamps.notYet} />
-          <Lamp name="ready" at={config.lamps.ready} />
-          <Lcd value={first.lcd} style={lcdStyle(config.lcd)} />
+          <SwitchFace config={config} lcd={first.lcd} position={first.position} sizes={sizes} loading={loading} />
         </button>
         {isDebug && (
           <Suspense>

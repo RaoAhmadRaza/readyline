@@ -1,0 +1,420 @@
+/* Section 9: the three posters. 1cqw is 1% of the poster's width, so a poster looks the same at any size. */
+
+@layer components {
+  .shop-cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--color-sky);
+    container-type: inline-size;
+    color: var(--color-navy);
+  }
+
+  .shop-cover[data-tone="navy"] {
+    background: var(--color-navy);
+  }
+
+  .shop-cover[data-tone="cyan"] {
+    background: var(--color-cyan);
+  }
+
+  .shop-cover-clouds {
+    position: absolute;
+    inset: 0;
+    color: var(--color-white);
+    opacity: 0.25; /* on the group, so overlapping circles show no seams */
+  }
+
+  [data-tone="navy"] > .shop-cover-clouds {
+    color: #0a3b78;
+    opacity: 1;
+  }
+
+  [data-tone="cyan"] > .shop-cover-clouds {
+    color: var(--color-cloud);
+    opacity: 0.6;
+  }
+
+  .shop-layer {
+    position: absolute;
+  }
+
+  .shop-chip {
+    position: absolute;
+    top: 6.2cqw;
+    left: 4cqw;
+    padding: 1.5cqw 3.6cqw;
+    border-radius: 999px;
+    background: var(--color-white);
+    font-family: var(--mono-bold);
+    font-size: 4.2cqw;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .shop-badge {
+    position: absolute;
+    top: 3.4cqw;
+    right: 2.600cqw;
+    rotate: var(--tilt);
+    transition: rotate 0.4s var(--pop), scale 0.4s var(--pop);
+  }
+
+  .shop-badge > span {
+    display: block;
+    padding: 1.9cqw 3.8cqw 2.2cqw;
+    border-radius: 2cqw;
+    background: var(--color-chartreuse);
+    box-shadow: 0 1.2cqw 2.4cqw -0.8cqw rgb(1 16 38 / 0.5);
+    font-family: var(--font-display);
+    font-size: 6.4cqw;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .shop-badge[data-tone="tangerine"] > span {
+    background: var(--color-tangerine);
+  }
+
+  .shop-sheen {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.12), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shop-card:hover .shop-badge {
+      rotate: calc(var(--tilt) * 0.35);
+      scale: 1.06;
+    }
+
+    .shop-card:hover .shop-sheen {
+      opacity: 1;
+    }
+
+    .shop-card:hover .shop-cover :is([data-depth], .shop-sheen),
+    .shop-card:hover .shop-cover {
+      will-change: transform;
+    }
+  }
+
+  /* ---------- B2C Commerce ---------- */
+
+  .shop-code-layer {
+    top: 18.5cqw;
+    left: 6.5cqw;
+    width: 63cqw;
+  }
+
+  .shop-code {
+    padding: 4cqw 2cqw 3.4cqw 5.2cqw;
+    border-radius: 3.6cqw;
+    background: var(--color-navy);
+    box-shadow:
+      inset 0 0 0 0.35cqw var(--color-pale-blue),
+      0 3cqw 5cqw -2cqw rgb(1 16 38 / 0.7);
+    color: var(--color-white);
+    font-family: var(--font-mono);
+    font-size: 3.6cqw;
+    letter-spacing: -0.04em;
+    line-height: 1.75;
+    rotate: -6deg;
+    white-space: pre;
+  }
+
+  .shop-code b {
+    color: var(--color-chartreuse);
+    font-weight: inherit;
+  }
+
+  .shop-code i {
+    color: var(--color-cyan);
+    font-style: normal;
+  }
+
+  .shop-caret {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.1em;
+    margin-left: 0.3em;
+    background: var(--color-chartreuse);
+    vertical-align: -0.2em;
+    animation: shop-blink 1s steps(1) infinite;
+  }
+
+  @keyframes shop-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .shop-switch-layer {
+    right: 5cqw;
+    bottom: 3.6cqw;
+    width: 47cqw;
+  }
+
+  .shop-switch {
+    border-radius: 0;
+    cursor: inherit;
+  }
+
+  .shop-switch .switch-shadow {
+    inset: 70% 0 -7%;
+    background: radial-gradient(closest-side, rgb(1 16 38 / 0.75) 55%, transparent);
+    filter: blur(7px);
+  }
+
+  .shop-switch [data-lamp="notyet"] {
+    animation: shop-breathe 4.800s ease-in-out infinite;
+    transition: filter 0.3s;
+  }
+
+  @keyframes shop-breathe {
+    50% {
+      opacity: 0.6;
+    }
+  }
+
+  .shop-card:hover .shop-switch [data-lamp="notyet"] {
+    filter: brightness(1.2) saturate(1.2);
+  }
+
+  /* Every eight seconds the lever tries for READY and springs back. */
+  .shop-switch [data-lever-offset] {
+    animation: shop-try 8s infinite;
+  }
+
+  @keyframes shop-try {
+    0%,
+    90% {
+      rotate: 0deg;
+      animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+    }
+    93% {
+      rotate: 24deg;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+    }
+    95% {
+      rotate: -5deg;
+    }
+    96.5% {
+      rotate: 2.500deg;
+    }
+    98%,
+    100% {
+      rotate: 0deg;
+    }
+  }
+
+  /* ---------- Agentforce ---------- */
+
+  .shop-scenario-layer {
+    top: 18cqw;
+    left: 14cqw;
+    width: 54cqw;
+  }
+
+  .shop-scenario {
+    padding: 3.6cqw 3cqw 3cqw 4.8cqw;
+    border-radius: 4cqw;
+    background: var(--color-white);
+    box-shadow: 0 3cqw 5cqw -2cqw rgb(1 16 38 / 0.7);
+    rotate: -4deg;
+  }
+
+  .shop-scenario p {
+    font-family: var(--mono-bold);
+    font-size: 4.4cqw;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .shop-scenario ul {
+    margin-top: 1cqw;
+  }
+
+  .shop-scenario li {
+    position: relative;
+    height: 7cqw;
+  }
+
+  /* Radio, then grey lines of "text". */
+  .shop-scenario li::before {
+    content: "";
+    position: absolute;
+    top: 1.400cqw;
+    left: 0;
+    width: 4.2cqw;
+    height: 4.2cqw;
+    border: 0.45cqw solid var(--color-navy);
+    border-radius: 50%;
+    background: var(--color-white);
+  }
+
+  .shop-scenario li:not([data-correct])::after {
+    content: "";
+    position: absolute;
+    top: 2.6cqw;
+    left: 7.6cqw;
+    width: 34cqw;
+    height: 1.9cqw;
+    border-radius: 999px;
+    background: #a9b4c6;
+  }
+
+  .shop-scenario li[data-lines]::after {
+    top: 1.2cqw;
+    box-shadow: 0 3.2cqw 0 -0.01cqw #a9b4c6;
+  }
+
+  .shop-scenario li:nth-child(2)::after {
+    width: 23cqw;
+  }
+
+  .shop-scenario li[data-correct]::before {
+    z-index: 1;
+    border-width: 1.4cqw;
+  }
+
+  .shop-scenario li[data-correct] > span {
+    position: absolute;
+    inset: 0.2cqw -0.600cqw 0.2cqw -1.800cqw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2cqw;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    font-size: 4.4cqw;
+    font-weight: 700;
+    line-height: 1;
+    animation: shop-wipe 7s var(--ease) infinite;
+  }
+
+  .shop-correct-tick {
+    width: 5cqw;
+  }
+
+  @keyframes shop-wipe {
+    0% {
+      clip-path: inset(0 100% 0 0 round 99px);
+    }
+    10%,
+    100% {
+      clip-path: inset(0 0 0 0 round 99px);
+    }
+  }
+
+  .shop-bubble-layer {
+    top: 18.5cqw;
+    right: 6cqw;
+    width: 25cqw;
+  }
+
+  .shop-bubble {
+    position: relative;
+    display: flex;
+    height: 17cqw;
+    align-items: center;
+    justify-content: center;
+    gap: 2cqw;
+    border-radius: 4.5cqw;
+    background: var(--color-cyan);
+    rotate: 4deg;
+  }
+
+  .shop-bubble::after {
+    content: "";
+    position: absolute;
+    top: 94%;
+    left: 22%;
+    width: 6cqw;
+    height: 6cqw;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+
+  .shop-bubble i {
+    width: 2.8cqw;
+    height: 2.8cqw;
+    border-radius: 50%;
+    background: var(--color-navy);
+    animation: shop-typing 1.2s ease-in-out infinite;
+  }
+
+  .shop-bubble i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .shop-bubble i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes shop-typing {
+    0%,
+    60%,
+    100% {
+      transform: none;
+    }
+    30% {
+      transform: translateY(-60%);
+    }
+  }
+
+  /* ---------- Vote ---------- */
+
+  .shop-question-layer {
+    top: 18cqw;
+    left: 14cqw;
+    width: 72cqw;
+  }
+
+  .shop-question {
+    position: relative;
+    aspect-ratio: 267 / 108;
+    color: var(--color-cloud);
+    animation: shop-float 4s ease-in-out infinite;
+  }
+
+  .shop-question > [data-drop] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--color-navy);
+    font-family: var(--font-display);
+    font-size: 29cqw;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .shop-question > [data-drop] > span {
+    animation: shop-tilt 5s ease-in-out infinite;
+  }
+
+  @keyframes shop-float {
+    25% {
+      transform: translateY(-6px);
+    }
+    75% {
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes shop-tilt {
+    25% {
+      transform: rotate(4deg);
+    }
+    75% {
+      transform: rotate(-4deg);
+    }
+  }
+}

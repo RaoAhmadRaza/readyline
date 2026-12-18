@@ -1,3 +1,5 @@
+import { CartButton } from "../cart/CartButton";
+
 const LINKS = [
   { href: "/exams", label: "Exams" },
   { href: "/method", label: "Method" },
@@ -10,14 +12,17 @@ export const Nav = ({ startHref }: { startHref: string }) => (
       <a href="#top" data-intro data-nav-item className="nav-wordmark">
         Readyline
       </a>
-      <nav aria-label="Main" className="flex items-center gap-3 md:gap-10">
+      <nav aria-label="Main" className="flex items-center gap-2 md:gap-10 max-[22.4375rem]:gap-1">
         {LINKS.map(({ href, label }) => (
           <a key={href} href={href} data-intro data-nav-item className="nav-link max-md:hidden">
             {label}
           </a>
         ))}
+        <div data-intro data-nav-item>
+          <CartButton />
+        </div>
         <div data-intro data-nav-item data-magnetic="8">
-          <a href={startHref} className="pill h-12 px-7 text-[22px] max-md:px-5 max-md:text-lg">
+          <a href={startHref} className="pill h-12 px-7 text-[22px] max-md:px-4 max-md:text-base max-[22.4375rem]:px-2.5 max-[22.4375rem]:text-sm">
             <span className="relative">Start free</span>
           </a>
         </div>

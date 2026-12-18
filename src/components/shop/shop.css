@@ -1,0 +1,322 @@
+/* Section 9: frame, header, carousel. Colours and fonts come from the theme in globals.css. */
+
+@layer components {
+  .shop {
+    --u: 1px; /* for the shared bubbles in home/cards.css */
+    --card: 440px;
+    --gap: 28px;
+    --gutter: max(32px, (100% - 1376px) / 2);
+    --mono-bold: var(--font-mono-bold), var(--font-mono);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --pop: cubic-bezier(0.34, 1.7, 0.6, 1);
+    position: relative;
+    overflow: clip;
+    padding-block: 48px 32px;
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .shop > .hero-grain {
+    opacity: 0.03;
+  }
+
+  /* Waiting for its entrance. */
+  .shop[data-asleep] :is([data-head], [data-rise], [data-footnote]) {
+    opacity: 0;
+  }
+
+  /* ---------- Clouds ---------- */
+
+  .shop-sky {
+    position: absolute;
+    inset: 0;
+    color: var(--color-cyan);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .shop-sky [data-cloud] {
+    animation: shop-drift 60s ease-in-out infinite;
+  }
+
+  .shop-sky [data-cloud]:nth-child(2) {
+    animation-duration: 50s;
+    animation-direction: reverse;
+  }
+
+  .shop-sky [data-cloud]:nth-child(3) {
+    animation-duration: 70s;
+  }
+
+  @keyframes shop-drift {
+    25% {
+      transform: translateX(30px);
+    }
+    75% {
+      transform: translateX(-30px);
+    }
+  }
+
+  /* Every loop rests while the section is off screen. */
+  .shop:not([data-live]) *,
+  .shop:not([data-live]) *::after {
+    animation-play-state: paused !important;
+  }
+
+  /* ---------- Header ---------- */
+
+  .shop-head {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 32px;
+    margin-inline: var(--gutter);
+    padding-left: 58px;
+  }
+
+  .shop-eyebrow {
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: 28px;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+  }
+
+  .shop-title {
+    margin-top: 8px;
+    font-family: var(--font-display);
+    font-size: clamp(56px, 6vw, 88px); /* larger pushes the filters off this row */
+    font-weight: 800;
+    font-kerning: none; /* so splitting into characters never shifts the text */
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+  }
+
+  .shop-underlined {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+  }
+
+  .shop-underline {
+    position: absolute;
+    top: 92%;
+    left: -2%;
+    z-index: -1;
+    width: 104%;
+    overflow: visible;
+  }
+
+  .shop-subline {
+    margin-top: 14px;
+    color: var(--color-slate);
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .shop-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .shop-filters {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    gap: 12px;
+  }
+
+  .shop-filter {
+    position: relative;
+    height: 56px;
+    flex: none;
+    padding-inline: 24px;
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 2px var(--color-navy);
+    cursor: pointer;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    transition: background-color 0.2s;
+  }
+
+  .shop-filter:focus-visible,
+  .shop-arrow:focus-visible {
+    box-shadow:
+      inset 0 0 0 2px var(--color-navy),
+      0 0 0 2px var(--color-navy);
+  }
+
+  /* The fill slides between pills above their white bodies and below every label. */
+  .shop-filter-fill {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 999px;
+    background: var(--color-navy);
+  }
+
+  .shop-filter-label {
+    position: relative;
+    z-index: 2;
+    transition: color 0.25s;
+  }
+
+  .shop-filter[aria-pressed="true"] .shop-filter-label {
+    color: var(--color-white);
+  }
+
+  .shop-arrows {
+    display: flex;
+    gap: 12px;
+    visibility: hidden;
+  }
+
+  .shop-arrows[data-shown] {
+    visibility: visible;
+  }
+
+  .shop-arrow {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 2px var(--color-navy);
+    cursor: pointer;
+    transition: opacity 0.25s, scale 0.1s;
+  }
+
+  .shop-arrow[data-next] {
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .shop-arrow svg {
+    width: 30px;
+    transition: translate 0.25s var(--ease);
+  }
+
+  .shop-arrow:active {
+    scale: 0.94;
+  }
+
+  .shop-arrow[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.3 !important; /* also after the entrance wrote its own */
+  }
+
+  @media (hover: hover) {
+    .shop-filter:not([aria-pressed="true"]):hover {
+      background: var(--color-pale-blue);
+    }
+
+    .shop-arrow:not([aria-disabled="true"]):hover svg {
+      translate: 3px 0;
+    }
+
+    .shop-arrow:not([data-next], [aria-disabled="true"]):hover svg {
+      translate: -3px 0;
+    }
+  }
+
+  /* Three cards fit from here on, so the arrows need no reserved space unless the row overflows. */
+  @media (min-width: 1440px) {
+    .shop-arrows:not([data-shown]),
+    .shop-carousel:not([data-overflowing]) .shop-progress {
+      display: none;
+    }
+  }
+
+  /* ---------- Carousel ---------- */
+
+  .shop-carousel {
+    position: relative;
+    margin-top: 32px;
+  }
+
+  .shop-viewport {
+    overflow-x: clip;
+    border-radius: 12px;
+  }
+
+  .shop-viewport:focus-visible {
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
+  .shop-track {
+    position: relative;
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+    gap: var(--gap);
+    padding-inline: max(32px, (100vw - 1376px) / 2);
+  }
+
+  .shop-carousel[data-overflowing] .shop-track {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .shop-carousel[data-overflowing] .shop-track:active {
+    cursor: grabbing;
+  }
+
+  .shop-cell {
+    width: var(--card);
+    flex: none;
+  }
+
+  .shop-cell[hidden] {
+    display: none;
+  }
+
+  /* An open bubble may hang over the next card. */
+  .shop-cell:has(.home-tip[data-open]),
+  .shop-cell:hover {
+    z-index: 1;
+  }
+
+  .shop-rise {
+    height: 100%;
+  }
+
+  .shop-progress {
+    height: 6px;
+    margin: 28px var(--gutter) 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-cyan);
+    visibility: hidden;
+  }
+
+  .shop-carousel[data-overflowing] .shop-progress {
+    visibility: visible;
+  }
+
+  .shop-progress > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-chartreuse);
+  }
+
+  .shop-footnote {
+    position: relative;
+    margin: 20px 24px 0;
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: 20px;
+    letter-spacing: -0.03em;
+    line-height: 1.4;
+    text-align: center;
+  }
+}
