@@ -1,0 +1,252 @@
+/* Section 9: the vote card. */
+
+@layer components {
+  .shop-vote {
+    background: var(--color-cloud);
+    box-shadow: none;
+  }
+
+  /* A drawn border, because CSS cannot set the dash length. */
+  .shop-vote::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2.5px dashed rgb(74 91 120 / 0.4);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .shop-vote-name {
+    font-size: 44px;
+  }
+
+  .shop-vote-text {
+    margin-top: 12px;
+    color: var(--color-slate);
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .shop-vote-form {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  .shop-vote-options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .shop-vote-row {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    height: 64px;
+    align-items: center;
+    gap: 16px;
+    overflow: hidden;
+    padding-inline: 18px 20px;
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 2px var(--color-navy);
+    cursor: pointer;
+    transition: background-color 0.25s, color 0.25s;
+  }
+
+  .shop-radio {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border: 2.5px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .shop-radio::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--color-chartreuse);
+    scale: 0;
+    transition: scale 0.3s var(--pop);
+  }
+
+  .shop-vote-row :checked ~ .shop-radio::after {
+    scale: 0.72;
+  }
+
+  .shop-vote-label {
+    flex: 1;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .shop-vote-pct {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    letter-spacing: -0.04em;
+  }
+
+  .shop-vote-options:not([data-voted]) .shop-vote-row:has(:checked) {
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .shop-vote-row:has(:focus-visible) {
+    outline: 3px solid var(--color-chartreuse);
+    outline-offset: 2px;
+    box-shadow:
+      inset 0 0 0 2px var(--color-navy),
+      0 0 0 2px var(--color-navy);
+  }
+
+  @media (hover: hover) {
+    .shop-vote-options:not([data-voted]) .shop-vote-row:not(:has(:checked)):hover {
+      background: var(--color-pale-blue);
+    }
+  }
+
+  /* ---------- Results ---------- */
+
+  .shop-vote-bar {
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--color-cyan);
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+
+  .shop-vote-row:has(:checked) .shop-vote-bar {
+    background: var(--color-chartreuse);
+  }
+
+  .shop-vote-options[data-voted] .shop-vote-bar {
+    clip-path: inset(0 calc((1 - var(--bar)) * 100%) 0 0 round 99px);
+    transition: clip-path 0.9s var(--ease);
+  }
+
+  .shop-vote-options[data-voted] .shop-vote-row {
+    cursor: default;
+  }
+
+  .shop-vote-options[data-voted] .shop-radio::after {
+    background: var(--color-navy);
+  }
+
+  /* ---------- Button, thanks and email ---------- */
+
+  .shop-navy {
+    background: var(--color-navy);
+    color: var(--color-white);
+    cursor: pointer;
+  }
+
+  .shop-navy::before {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .shop-vote-button,
+  .shop-thanks {
+    width: 100%;
+    height: 60px;
+    margin-top: 14px;
+  }
+
+  .shop-vote-button {
+    font-size: 34px;
+  }
+
+  .shop-spinner {
+    width: 30px;
+    height: 30px;
+    border: 4px solid rgb(255 255 255 / 0.3);
+    border-top-color: var(--color-white);
+    border-radius: 50%;
+    animation: shop-spin 0.7s linear infinite;
+  }
+
+  @keyframes shop-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .shop-thanks {
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-navy);
+    color: var(--color-white);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .shop-vote-note {
+    margin-top: 12px;
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    letter-spacing: -0.04em;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .shop-email {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  .shop-email[data-fresh] {
+    animation: shop-open 0.45s var(--ease);
+  }
+
+  @keyframes shop-open {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+
+  .shop-email-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .shop-email input {
+    min-width: 0;
+    height: 48px;
+    flex: 1;
+    padding-inline: 20px;
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 2px var(--color-navy);
+    font-size: 18px;
+  }
+
+  .shop-email input::placeholder {
+    color: var(--color-slate);
+  }
+
+  .shop-email .pill {
+    height: 48px;
+    padding-inline: 20px;
+    font-size: 19px;
+  }
+
+  .shop-email .pill:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .shop-email .shop-vote-note {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+}

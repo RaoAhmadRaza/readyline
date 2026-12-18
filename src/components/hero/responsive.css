@@ -181,6 +181,11 @@
       padding-inline: 20px 12px;
     }
 
+    /* Leaves room for the cart button. */
+    .nav-wordmark {
+      font-size: clamp(25px, 8vw, 34px);
+    }
+
     .hero-headline {
       font-size: min(13vw, 72px);
     }
