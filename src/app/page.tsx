@@ -1,4 +1,5 @@
 import { Explained } from "@/components/explained/Explained";
+import { FaqSection } from "@/components/faq/FaqSection";
 import { Hero } from "@/components/hero/Hero";
 import { HomeBentoSection } from "@/components/home/HomeBentoSection";
 import { MockSection } from "@/components/mock/MockSection";
@@ -18,6 +19,7 @@ export default function Home() {
         <RulesSection />
         <HomeBentoSection />
         <MockSection />
+        <FaqSection />
       </main>
     </SmoothScroll>
   );

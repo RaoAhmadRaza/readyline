@@ -1,0 +1,323 @@
+/* Section 10: frame, text column, ask box and support button. Colours and fonts come from globals.css. */
+
+@layer components {
+  .faq {
+    /* One pixel of the 1672px wide reference. */
+    --u: min(100vw / 1672, 1px);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --pop: cubic-bezier(0.34, 1.7, 0.6, 1);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: calc(140 * var(--u)) calc(96 * var(--u));
+    background: var(--color-cyan);
+    color: var(--color-navy);
+  }
+
+  /* Navy ring with a white gap: the page's chartreuse ring is too faint on cyan. */
+  .faq :focus-visible {
+    outline: 3px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-white);
+  }
+
+  /* Plain and behind the cards: blending it would redraw the section for every step of the clouds. */
+  .faq .hero-grain {
+    z-index: -1;
+    mix-blend-mode: normal;
+    opacity: 0.03;
+  }
+
+  .faq-layout {
+    display: grid;
+    width: min(100%, calc(1672 * var(--u)));
+    margin-inline: auto;
+    padding-inline: calc(66 * var(--u)) calc(60 * var(--u));
+    align-items: start;
+    gap: calc(36 * var(--u));
+    grid-template-columns: minmax(0, 1fr) calc(1044 * var(--u));
+  }
+
+  .faq button,
+  .faq-slot {
+    cursor: pointer;
+  }
+
+  /* ---------- Clouds ---------- */
+
+  .faq-clouds {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: calc(941 * var(--u)); /* so opening the other four does not move them */
+    color: var(--color-white);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .faq-cloud {
+    position: absolute;
+    inset: 0;
+    animation: faq-drift 60s ease-in-out infinite;
+  }
+
+  .faq-cloud:nth-child(2) {
+    animation-direction: reverse;
+  }
+
+  .faq:not([data-live]) .faq-cloud {
+    animation-play-state: paused;
+  }
+
+  @keyframes faq-drift {
+    25% {
+      transform: translateX(30px);
+    }
+    75% {
+      transform: translateX(-30px);
+    }
+  }
+
+  /* ---------- Text column ---------- */
+
+  /* Stays beside the cards when all eight are open, so the ask box keeps its results in view. */
+  .faq-copy {
+    position: sticky;
+    top: calc(96 * var(--u));
+    z-index: 1; /* the copy chip opens over the cards */
+    padding-top: calc(14 * var(--u));
+  }
+
+  .faq-eyebrow {
+    padding-left: calc(8 * var(--u));
+    font-size: max(18px, calc(36 * var(--u)));
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .faq-title {
+    margin-top: calc(16 * var(--u));
+    font-family: var(--font-display);
+    font-size: calc(122 * var(--u));
+    font-weight: 800;
+    font-kerning: none; /* so splitting into characters never shifts the text */
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    white-space: nowrap;
+  }
+
+  .faq-answers {
+    position: relative;
+    display: inline-block;
+  }
+
+  .faq-underline {
+    position: absolute;
+    top: 88%;
+    left: -1%;
+    z-index: -1;
+    width: 96%;
+    overflow: visible;
+  }
+
+  .faq-text {
+    max-width: 18em;
+    margin-top: calc(50 * var(--u));
+    color: color-mix(in srgb, var(--color-navy) 85%, transparent);
+    font-size: max(17px, calc(31 * var(--u)));
+    letter-spacing: -0.015em;
+    line-height: 1.22;
+  }
+
+  /* ---------- Ask box ---------- */
+
+  .faq-ask {
+    margin-top: calc(26 * var(--u));
+  }
+
+  .faq-field {
+    position: relative;
+  }
+
+  .faq-search-icon {
+    position: absolute;
+    top: 50%;
+    left: calc(24 * var(--u));
+    width: max(20px, calc(30 * var(--u)));
+    fill: none;
+    pointer-events: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2.6;
+    translate: 0 -50%;
+  }
+
+  .faq-input {
+    width: 100%;
+    height: max(48px, calc(72 * var(--u)));
+    padding-inline: calc(34 * var(--u) + max(20px, 30 * var(--u))) calc(22 * var(--u));
+    border: 2px solid var(--color-navy);
+    border-radius: 999px;
+    background: var(--color-white);
+    font-size: max(16px, calc(26 * var(--u))); /* iOS zooms in on anything under 16px */
+    font-weight: 500;
+  }
+
+  .faq-input::placeholder {
+    color: var(--color-slate);
+    opacity: 1;
+  }
+
+  .faq-result {
+    display: flex;
+    height: max(46px, calc(58 * var(--u)));
+    align-items: center;
+    padding-left: calc(8 * var(--u));
+  }
+
+  .faq-count {
+    font-size: max(15px, calc(23 * var(--u)));
+    font-weight: 700;
+  }
+
+  .faq-bubble {
+    position: relative;
+    display: flex;
+    min-height: max(38px, calc(44 * var(--u)));
+    align-items: center;
+    padding-inline: calc(20 * var(--u));
+    border-radius: 999px;
+    animation: faq-bubble 0.35s var(--pop);
+    background: var(--color-white);
+    box-shadow: 0 8px 18px -8px rgb(3 45 96 / 0.4);
+    font-size: max(14px, calc(21 * var(--u)));
+    gap: 0.35em;
+    white-space: nowrap;
+  }
+
+  /* The tail, and 44px of height to press. */
+  .faq-bubble::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 34px;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: var(--color-white);
+    rotate: 45deg;
+  }
+
+  .faq-bubble::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+
+  .faq-bubble b {
+    font-weight: 700;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  @keyframes faq-bubble {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.95);
+    }
+  }
+
+  /* ---------- Email support ---------- */
+
+  .faq-support {
+    position: relative;
+    display: flex;
+    width: max-content;
+    align-items: center;
+  }
+
+  .pill.faq-email {
+    width: calc(446 * var(--u));
+    height: max(52px, calc(90 * var(--u)));
+    background: var(--color-navy);
+    color: var(--color-white);
+    font-size: max(21px, calc(44 * var(--u)));
+  }
+
+  .pill.faq-email::before {
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  /* The padding bridges the gap, so the pointer can cross to the chip. */
+  .faq-chip-slot {
+    position: absolute;
+    left: 100%;
+    padding: 12px 12px 12px calc(12 * var(--u));
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-24px);
+    transition:
+      opacity 0.2s,
+      transform 0.4s var(--ease);
+  }
+
+  .faq-support:is(:hover, :focus-within) .faq-chip-slot,
+  .faq-chip-slot:has([data-copied]) {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .faq-chip {
+    min-width: 8.6em;
+    min-height: 44px;
+    padding-inline: 16px;
+    border: 2px solid var(--color-navy);
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow: 0 10px 20px -10px rgb(3 45 96 / 0.5);
+    font-size: max(15px, calc(22 * var(--u)));
+    font-weight: 700;
+    transition:
+      background-color 0.25s,
+      scale 0.1s;
+    white-space: nowrap;
+  }
+
+  .faq-chip:active {
+    scale: 0.97;
+  }
+
+  .faq-chip[data-copied] {
+    background: var(--color-chartreuse);
+  }
+
+  .faq-toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    z-index: 20;
+    max-width: calc(100vw - 32px);
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: var(--color-navy);
+    box-shadow: 0 0 0 3px var(--color-white);
+    color: var(--color-white);
+    font-size: 16px;
+    font-weight: 600;
+    opacity: 0;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    text-align: center;
+    transform: translate(-50%, 12px);
+    transition:
+      opacity 0.2s,
+      transform 0.35s var(--ease);
+  }
+
+  .faq-toast[data-open] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
