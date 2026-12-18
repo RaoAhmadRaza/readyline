@@ -6,8 +6,8 @@ import "./verdict.css";
 import "./responsive.css";
 import { useRef } from "react";
 import { Grain } from "../hero/Grain";
+import { Sky } from "../sky/Sky";
 import { DemoCard } from "./DemoCard";
-import { SkyClouds } from "./SkyClouds";
 import { StepTabs } from "./StepTabs";
 import { useTour } from "./useTour";
 
@@ -17,7 +17,7 @@ export function SeeItWorkSection() {
 
   return (
     <section ref={root} id="see-it-work" aria-labelledby="see-title" className="see">
-      <SkyClouds />
+      <Sky tone="cyan" />
       <div data-stage className="see-stage">
         <h2 id="see-title" data-title className="see-title">
           See it work, start to finish.

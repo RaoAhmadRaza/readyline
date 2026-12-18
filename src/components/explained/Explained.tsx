@@ -5,8 +5,8 @@ import "./phones.css";
 import "./responsive.css";
 import { useRef, useState } from "react";
 import { useIsLive } from "@/lib/useIsLive";
-import { CloudShape, type Cloud } from "../hero/Clouds";
 import { UnderlineScribble } from "../hero/CloudScribble";
+import { Sky } from "../sky/Sky";
 import { rankSections, type RankMode } from "./explained.data";
 import { PointsPhone } from "./PointsPhone";
 import { QuestionPhone } from "./QuestionPhone";
@@ -14,13 +14,6 @@ import { RankToggle } from "./RankToggle";
 import { RowText } from "./RowText";
 import { Ticker } from "./Ticker";
 import { useExplainedMotion } from "./useExplainedMotion";
-
-const CLOUDS: Cloud[] = [
-  { left: "30.5%", top: "4.5%", width: "8.6%" },
-  { left: "90.5%", top: "19%", width: "9%", flip: true },
-  { left: "0.8%", top: "48%", width: "11%" },
-  { left: "88%", top: "60%", width: "16%", flip: true },
-];
 
 export function Explained() {
   const root = useRef<HTMLElement>(null);
@@ -40,11 +33,7 @@ export function Explained() {
     <section ref={root} id="explained" aria-labelledby="explained-title" data-live={isLive || undefined} className="explained">
       <Ticker />
       <div className="explained-stage">
-        <div aria-hidden="true" data-explained-clouds className="explained-clouds">
-          {CLOUDS.map((cloud) => (
-            <CloudShape key={cloud.left} {...cloud} />
-          ))}
-        </div>
+        <Sky tone="ice" />
         <div data-explained-row="question" className="explained-row explained-row-question">
           <RowText
             eyebrow="QUESTION 1 · FREE"

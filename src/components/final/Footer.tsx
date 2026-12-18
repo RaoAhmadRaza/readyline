@@ -1,6 +1,7 @@
 import "./footer.css";
 import type { CSSProperties } from "react";
 import { Grain } from "../hero/Grain";
+import { Sky } from "../sky/Sky";
 import { BackToTop } from "./BackToTop";
 
 const LINKS = [
@@ -13,6 +14,7 @@ const LINKS = [
 
 export const Footer = () => (
   <footer className="footer">
+    <Sky tone="lit" />
     <div className="footer-main">
       <a href="#top" aria-label="Readyline" className="footer-wordmark">
         {[..."Readyline"].map((letter, i) => (

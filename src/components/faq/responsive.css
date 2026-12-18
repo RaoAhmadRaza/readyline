@@ -69,18 +69,6 @@
       font-size: 17px;
     }
 
-    .faq-clouds {
-      height: 620px;
-    }
-
-    .faq-clouds [data-cloud] {
-      min-width: 150px;
-    }
-
-    /* Out from behind the button. */
-    .faq-cloud:nth-child(2) {
-      translate: 45vw -20px;
-    }
   }
 
   @media (max-width: 767px) {
@@ -91,10 +79,6 @@
     .faq-layout {
       padding-inline: 16px;
       row-gap: 88px;
-    }
-
-    .faq-cloud:nth-child(2) {
-      translate: -30vw 0;
     }
 
     .faq-title {

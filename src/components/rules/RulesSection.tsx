@@ -6,25 +6,17 @@ import "./responsive.css";
 import { useEffect, useEffectEvent, useRef, useState, type SyntheticEvent } from "react";
 import { countMet, exampleMet, leverAt, rules, switchMessage, verdictText, type MetFlags } from "@/data/rules";
 import { useIsLive } from "@/lib/useIsLive";
-import { CloudShape } from "../hero/Clouds";
 import { Grain } from "../hero/Grain";
 import { ReadySwitch } from "../hero/ReadySwitch";
 import { switchConfig } from "../hero/switch.config";
 import { monoBold } from "../reading/font";
 import { Sparks } from "../see-it-work/Sparks";
+import { Sky } from "../sky/Sky";
 import { RuleRow } from "./RuleRow";
 import { RulesCounter } from "./RulesCounter";
 import { RulesSticker } from "./RulesSticker";
 import { usePlayground } from "./usePlayground";
 import { useRulesMotion } from "./useRulesMotion";
-
-const CLOUDS = [
-  { left: "2.4%", top: "2%", width: "9.8%", seconds: 58 },
-  { left: "84.2%", top: "6.5%", width: "14.6%", seconds: 66 },
-  { left: "63%", top: "33.3%", width: "11.4%", seconds: 52 },
-  { left: "93%", top: "56%", width: "12%", seconds: 62 },
-  { left: "48.3%", top: "85.4%", width: "12.4%", seconds: 70 },
-];
 
 const SWITCH_SIZES: [string, string] = ["(max-width: 767px) 86vw, (max-width: 1023px) 70vw, 48vw", "56px"];
 const { ready: readyLamp } = switchConfig.lamps;
@@ -63,13 +55,7 @@ export function RulesSection() {
 
   return (
     <section ref={root} id="rules" aria-labelledby="rules-title" data-live={isLive || undefined} className={`rules ${monoBold.variable}`} onPointerDownCapture={onUse} onFocusCapture={onUse}>
-      <div data-rules-clouds aria-hidden="true" className="rules-clouds">
-        {CLOUDS.map(({ seconds, left, top, width }) => (
-          <div key={left} className="rules-cloud" style={{ animationDuration: `${seconds}s` }}>
-            <CloudShape left={left} top={top} width={width} />
-          </div>
-        ))}
-      </div>
+      <Sky tone="blue" />
       <div data-stage className="rules-stage">
         <header data-rules-text className="rules-title-block">
           <p data-eyebrow className="rules-eyebrow">

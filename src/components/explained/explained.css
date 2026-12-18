@@ -26,15 +26,6 @@
     background: var(--color-cloud);
   }
 
-  .explained-clouds {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    color: var(--color-cyan);
-    opacity: 0.35;
-    pointer-events: none;
-  }
-
   /* ---------- Ticker ---------- */
 
   .explained-ticker {

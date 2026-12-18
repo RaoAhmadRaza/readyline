@@ -4,7 +4,6 @@
   .home {
     /* One design pixel. The reference is 1672 wide; short windows shrink it, so the pinned stage fits below the nav. */
     --u: min(100vw / 1672, (100svh - 90px) / 890, 1.2px);
-    --night: #0a3b78;
     --lime-edge: color-mix(in srgb, var(--color-chartreuse) 72%, var(--color-navy));
     --mono-bold: var(--font-mono-bold), var(--font-mono);
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -38,38 +37,6 @@
     align-items: center;
     justify-content: center;
     padding-block: 80px calc(32 * var(--u));
-  }
-
-  /* ---------- Clouds ---------- */
-
-  .home-sky {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    color: var(--night);
-    pointer-events: none;
-  }
-
-  .home-sky [data-cloud] {
-    animation: home-drift 60s ease-in-out infinite;
-  }
-
-  .home-sky [data-cloud]:nth-child(2) {
-    animation-duration: 50s;
-    animation-direction: reverse;
-  }
-
-  .home-sky [data-cloud]:nth-child(3) {
-    animation-duration: 70s;
-  }
-
-  @keyframes home-drift {
-    25% {
-      transform: translateX(30px);
-    }
-    75% {
-      transform: translateX(-30px);
-    }
   }
 
   /* Every loop rests while the section is off screen. */

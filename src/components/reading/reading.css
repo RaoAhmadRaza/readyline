@@ -1,11 +1,10 @@
-/* Frame, text column, chips, clouds and sticker for section 3. Colours and fonts come from globals.css. */
+/* Frame, text column, chips and sticker for section 3. Colours and fonts come from globals.css. */
 
 @layer components {
   .reading {
     /* One design pixel. The reference is 1672 wide; short windows shrink it by up to 15% to fit the height. */
     --u: clamp(85vw / 1672, 100svh / 1010, min(100vw / 1672, 1.2px));
     --editor: #021f45;
-    --night: #0a3b78;
     --mono-bold: var(--font-mono-bold), var(--font-mono);
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
     /* Height of the card before an answer. The text column centres itself against it. */
@@ -130,38 +129,6 @@
     .reading-tab:not([aria-selected="true"]):hover::before {
       background: var(--color-pale-blue);
     }
-  }
-
-  /* ---------- Clouds ---------- */
-
-  .reading-sky {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  .reading-cloud {
-    position: absolute;
-    width: calc(252 * var(--u));
-    opacity: 0.75;
-  }
-
-  .reading-cloud svg {
-    display: block;
-    width: 100%;
-    overflow: visible;
-    fill: var(--night);
-  }
-
-  .reading-cloud-right {
-    top: calc(40 * var(--u));
-    right: calc(-34 * var(--u));
-  }
-
-  .reading-cloud-left {
-    top: calc(800 * var(--u));
-    left: calc(33 * var(--u));
   }
 
   /* ---------- Card ---------- */

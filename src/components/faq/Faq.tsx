@@ -8,10 +8,10 @@ import { flushSync } from "react-dom";
 import { faq, SUPPORT_TEXT, VISIBLE_COUNT } from "@/data/faq";
 import { gsap, prefersReducedMotion } from "@/lib/motion";
 import { useIsLive } from "@/lib/useIsLive";
-import { CloudShape } from "../hero/Clouds";
 import { UnderlineScribble } from "../hero/CloudScribble";
 import { Grain } from "../hero/Grain";
 import { Sticker } from "../hero/Sticker";
+import { Sky } from "../sky/Sky";
 import { AskBox } from "./AskBox";
 import { FaqCard } from "./FaqCard";
 import { OPEN_SECONDS, sweepMarkers } from "./motion/cards";
@@ -19,12 +19,6 @@ import { createSearch } from "./searchFaq";
 import { SupportButton } from "./SupportButton";
 import { useFaqMotion } from "./useFaqMotion";
 import { useIdleFlip } from "./useIdleFlip";
-
-const CLOUDS = [
-  { left: "13.2%", top: "5.5%", width: "16.4%", seconds: 58 },
-  { left: "22.3%", top: "91%", width: "13.4%", seconds: 66 },
-  { left: "90.5%", top: "48%", width: "14%", seconds: 52 },
-];
 
 const searchFaq = createSearch(faq);
 const HIDDEN_COUNT = faq.length - VISIBLE_COUNT;
@@ -93,13 +87,7 @@ export function Faq() {
 
   return (
     <section ref={root} id="faq" aria-labelledby="faq-title" data-live={isLive || undefined} className="faq">
-      <div aria-hidden="true" className="faq-clouds">
-        {CLOUDS.map(({ seconds, left, top, width }) => (
-          <div key={left} className="faq-cloud" style={{ animationDuration: `${seconds}s` }}>
-            <CloudShape left={left} top={top} width={width} />
-          </div>
-        ))}
-      </div>
+      <Sky tone="cyan" />
       <div className="faq-layout">
         <div data-copy className="faq-copy">
           <p data-eyebrow className="faq-eyebrow">

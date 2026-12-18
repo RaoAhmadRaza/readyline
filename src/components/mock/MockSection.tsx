@@ -7,9 +7,9 @@ import "./overlays.css";
 import "./responsive.css";
 import { useRef, useState } from "react";
 import { useIsLive } from "@/lib/useIsLive";
-import { CloudShape } from "../hero/Clouds";
 import { Grain } from "../hero/Grain";
 import { monoBold } from "../reading/font";
+import { Sky } from "../sky/Sky";
 import { MockCopy } from "./MockCopy";
 import { MockPanel } from "./MockPanel";
 import { useMockDemo } from "./useMockDemo";
@@ -25,15 +25,7 @@ export function MockSection() {
 
   return (
     <section ref={root} id="full-mock" aria-labelledby="mock-title" data-live={isLive || undefined} className={`mock ${monoBold.variable}`}>
-      <div aria-hidden="true" className="mock-clouds">
-        {["top", "bottom"].map((place) => (
-          <div key={place} data-mock-cloud={place} className="mock-cloud">
-            <div className="mock-cloud-drift">
-              <CloudShape left="0" top="0" width="100%" />
-            </div>
-          </div>
-        ))}
-      </div>
+      <Sky tone="ice" />
       <div className="mock-layout">
         <MockCopy state={demo.state} onToggleConnection={() => connection !== "reconnecting" && demo.send({ type: "connection", to: connection === "online" ? "offline" : "reconnecting" })} />
         {/* One wrapper each for scrolling, the entrance and the pointer. */}

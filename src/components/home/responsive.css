@@ -180,10 +180,6 @@
       width: calc(100% + 10px);
     }
 
-    .home-sky [data-cloud] {
-      scale: 2;
-    }
-
     .home-sticker-body {
       height: 42px;
     }
@@ -199,10 +195,6 @@
     .home *::after {
       transition-duration: 0s !important;
       transition-delay: 0s !important;
-    }
-
-    .home-sky [data-cloud] {
-      animation: none;
     }
 
     /* State changes keep a short fade. */

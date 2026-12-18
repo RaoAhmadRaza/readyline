@@ -3,26 +3,20 @@ import { pick } from "./setup";
 
 const FOLLOW = { duration: 0.6, ease: "power3" };
 const TILT = 2.5;
-const CLOUD_REACH = 10;
 const MAGNET = 10;
 
 /** Mouse and trackpad only. Every listener dies with `signal`. */
 export function bindPointer(root: HTMLElement, signal: AbortSignal) {
   const { clamp } = gsap.utils;
   const tilt = root.querySelector<HTMLElement>("[data-tilt]")!;
-  const clouds = pick(root, "[data-clouds]");
   const moves = {
     tiltX: gsap.quickTo(tilt, "rotationX", FOLLOW),
     tiltY: gsap.quickTo(tilt, "rotationY", FOLLOW),
-    cloudX: gsap.quickTo(clouds, "x", FOLLOW),
-    cloudY: gsap.quickTo(clouds, "y", FOLLOW),
   };
 
   const lean = (x: number, y: number) => {
     moves.tiltY(x * TILT);
     moves.tiltX(-y * TILT);
-    moves.cloudX(x * CLOUD_REACH);
-    moves.cloudY(y * CLOUD_REACH);
   };
   root.addEventListener(
     "pointermove",

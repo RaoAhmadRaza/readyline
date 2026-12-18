@@ -108,7 +108,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :is(.final-cloud, .final-float) {
+    .final-float {
       animation: none;
     }
 

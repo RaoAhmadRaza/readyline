@@ -12,9 +12,9 @@ import { flushSync } from "react-dom";
 import { products } from "@/data/products";
 import { useIsLive } from "@/lib/useIsLive";
 import { UnderlineScribble } from "../hero/CloudScribble";
-import { CloudShape } from "../hero/Clouds";
 import { Grain } from "../hero/Grain";
 import { monoBold } from "../reading/font";
+import { Sky } from "../sky/Sky";
 import { Carousel } from "./Carousel";
 import { FilterPills } from "./FilterPills";
 import { Arrow } from "./icons";
@@ -24,13 +24,6 @@ import { parseFilter, type Filter } from "./shop.logic";
 import { useCarousel } from "./useCarousel";
 import { useShopMotion } from "./useShopMotion";
 import { VoteCard } from "./VoteCard";
-
-const CLOUDS = [
-  { left: "1.5%", top: "2.5%", width: "5.4%" },
-  { left: "88.8%", top: "1%", width: "8.9%" },
-  { left: "1.5%", top: "95%", width: "6.7%" },
-  { left: "95.5%", top: "56%", width: "7%" },
-];
 
 const noSubscription = () => () => {};
 const readFilter = () => parseFilter(window.location.search);
@@ -68,11 +61,7 @@ export function ShopSection() {
 
   return (
     <section ref={root} id="guides" aria-labelledby="guides-title" data-live={isLive || undefined} className={`shop ${monoBold.variable}`}>
-      <div aria-hidden="true" className="shop-sky">
-        {CLOUDS.map((cloud) => (
-          <CloudShape key={cloud.left + cloud.top} {...cloud} />
-        ))}
-      </div>
+      <Sky tone="ice" />
       <header data-head className="shop-head">
         <div>
           <p data-eyebrow className="shop-eyebrow">

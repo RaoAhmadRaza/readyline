@@ -11,13 +11,6 @@
       padding: 88px 24px 72px;
     }
 
-    .see-clouds {
-      position: absolute;
-      inset: 0;
-      height: auto;
-      margin: 0;
-    }
-
     .see-title {
       font-size: clamp(44px, 9.4vw, 92px);
       text-wrap: balance;
@@ -207,10 +200,6 @@
     .see :is(*, *::before, *::after) {
       transition-duration: 0s;
       transition-delay: 0s;
-    }
-
-    .see-cloud {
-      animation: none;
     }
 
     :is(.see-panel, .see-label)[data-active] {

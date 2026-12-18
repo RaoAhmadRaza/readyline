@@ -96,6 +96,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Inside `gsap.matchMedia`, don't wrap callbacks in `contextSafe`: the two contexts end up holding each other and cleanup overflows the stack.
 - Below the hero, start animation setup only when `useIsNear(scope)` (`src/lib/useIsNear.ts`) is true, as `useExplainedMotion.ts` does. Otherwise every new section slows the first load on phones.
 - A section that pins reserves its scroll distance in CSS (`min-height`, as `home.css` does). Otherwise a reload lands in the wrong section. `tests/pin-space.test.mjs` compares the two.
+- The page has one sky. Put `<Sky tone="…" />` (`src/components/sky/`) first in each section; never add other background clouds. Its clouds are fixed to the screen, so a `transform` or `filter` on the section itself would break them.
 - On phones, text visible on first load enters with CSS (`data-early`), not JavaScript. This keeps the largest paint under 1 s.
 
 **Parallel sessions: one section each**

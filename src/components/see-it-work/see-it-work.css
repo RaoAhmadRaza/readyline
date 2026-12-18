@@ -59,39 +59,8 @@
     text-align: center;
   }
 
-  /* ---------- Clouds ---------- */
-
-  /* Sticky instead of pinned: moving them into the pinned box would restart their drift. */
-  .see-clouds {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    margin-bottom: -100svh;
-    pointer-events: none;
-  }
-
-  .see-cloud {
-    position: absolute;
-    opacity: 0.45;
-    animation: see-drift 60s ease-in-out infinite;
-  }
-
-  .see-cloud svg {
-    display: block;
-    width: 100%;
-  }
-
-  @keyframes see-drift {
-    25% {
-      transform: translateX(30px);
-    }
-    75% {
-      transform: translateX(-30px);
-    }
-  }
-
   /* Loops run only while the section is on screen. */
-  .see:not([data-live]) :is(.see-cloud, .see-breathe, .see-risk-dot::after, .see-colon, .see-grid [data-current]) {
+  .see:not([data-live]) :is(.see-breathe, .see-risk-dot::after, .see-colon, .see-grid [data-current]) {
     animation-play-state: paused;
   }
 

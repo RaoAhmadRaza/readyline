@@ -5,7 +5,7 @@ import { pick } from "../../see-it-work/motion/setup";
 const FOLLOW = { duration: 0.6, ease: "power3" };
 const SWITCH_TILT = 6;
 /** How far each layer follows the pointer, in px. */
-const LAYERS = { "rules-clouds": 12, "switch-parallax": 8, "rules-text": 2 };
+const LAYERS = { "switch-parallax": 8, "rules-text": 2 };
 
 /** Mouse and trackpad only. The listener dies with `signal`. */
 export function bindPointer(root: HTMLElement, signal: AbortSignal) {

@@ -40,40 +40,6 @@
     box-shadow: 0 0 0 2px var(--color-white);
   }
 
-  /* ---------- Clouds ---------- */
-
-  .final-clouds {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    color: #1a4a86;
-    pointer-events: none;
-  }
-
-  .final-cloud {
-    position: absolute;
-    inset: 0;
-    opacity: 0.7;
-    animation: final-drift 60s ease-in-out infinite;
-  }
-
-  .final-cloud[data-faint] {
-    opacity: 0.3;
-  }
-
-  .final-cloud:nth-child(even) {
-    animation-direction: reverse;
-  }
-
-  @keyframes final-drift {
-    25% {
-      transform: translateX(30px);
-    }
-    75% {
-      transform: translateX(-30px);
-    }
-  }
-
   /* ---------- Title ---------- */
 
   .final-title {
@@ -128,7 +94,7 @@
   }
 
   /* Loops run only on screen, and the float waits for the switch to flip. */
-  .final:not([data-live]) :is(.final-cloud, .final-float),
+  .final:not([data-live]) .final-float,
   .final[data-waiting] .final-float {
     animation-play-state: paused;
   }

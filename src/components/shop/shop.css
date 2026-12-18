@@ -25,38 +25,6 @@
     opacity: 0;
   }
 
-  /* ---------- Clouds ---------- */
-
-  .shop-sky {
-    position: absolute;
-    inset: 0;
-    color: var(--color-cyan);
-    opacity: 0.4;
-    pointer-events: none;
-  }
-
-  .shop-sky [data-cloud] {
-    animation: shop-drift 60s ease-in-out infinite;
-  }
-
-  .shop-sky [data-cloud]:nth-child(2) {
-    animation-duration: 50s;
-    animation-direction: reverse;
-  }
-
-  .shop-sky [data-cloud]:nth-child(3) {
-    animation-duration: 70s;
-  }
-
-  @keyframes shop-drift {
-    25% {
-      transform: translateX(30px);
-    }
-    75% {
-      transform: translateX(-30px);
-    }
-  }
-
   /* Every loop rests while the section is off screen. */
   .shop:not([data-live]) *,
   .shop:not([data-live]) *::after {

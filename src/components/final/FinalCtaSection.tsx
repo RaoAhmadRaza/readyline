@@ -6,20 +6,12 @@ import "./responsive.css";
 import { useRef, type SyntheticEvent } from "react";
 import { useSelectedExam } from "@/lib/examStore";
 import { useIsLive } from "@/lib/useIsLive";
-import { CloudShape } from "../hero/Clouds";
 import { Grain } from "../hero/Grain";
 import { monoBold } from "../reading/font";
+import { Sky } from "../sky/Sky";
 import { CtaRow } from "./CtaRow";
 import { FinalSwitchStage } from "./FinalSwitchStage";
 import { useFinalMotion } from "./useFinalMotion";
-
-const CLOUDS = [
-  { left: "2.9%", top: "13.5%", width: "12.1%", seconds: 58 },
-  { left: "6.7%", top: "61%", width: "13.2%", seconds: 66 },
-  { left: "85.8%", top: "24%", width: "11.9%", seconds: 52 },
-  { left: "83.5%", top: "68%", width: "11.1%", seconds: 70 },
-  { left: "38%", top: "3%", width: "21%", seconds: 62, isFaint: true },
-];
 
 /** React renders the end of the story: the switch on READY. The scroll story rewinds it first, if motion is allowed. */
 export function FinalCtaSection() {
@@ -33,13 +25,7 @@ export function FinalCtaSection() {
 
   return (
     <section ref={root} id="book" aria-labelledby="final-title" data-live={isLive || undefined} className={`final ${monoBold.variable}`} onPointerDownCapture={onUse} onFocusCapture={onUse}>
-      <div aria-hidden="true" className="final-clouds">
-        {CLOUDS.map(({ seconds, isFaint, ...place }) => (
-          <div key={place.left} data-faint={isFaint} className="final-cloud" style={{ animationDuration: `${seconds}s` }}>
-            <CloudShape {...place} />
-          </div>
-        ))}
-      </div>
+      <Sky tone="lit" />
       <h2 id="final-title" aria-label="Book when it says so." className="final-title">
         <span aria-hidden="true">
           <span data-split>Book when it</span>{" "}

@@ -61,11 +61,6 @@
       --gutter: 24px;
     }
 
-    /* These two would sit behind the headings. */
-    .explained-clouds > :is(:nth-child(1), :nth-child(3)) {
-      display: none;
-    }
-
     .explained-ticker-copy {
       font-size: 22px;
     }

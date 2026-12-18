@@ -9,8 +9,4 @@ export function scrubSection(root: HTMLElement) {
   });
   pass.fromTo($("[data-scroll-card]"), { y: 40 }, { y: -40 }, 0);
   pass.fromTo($("[data-scroll-sticker]"), { rotation: 0 }, { rotation: 6 }, 0); // -12° at rest, so -12° to -6°
-  $("[data-scroll-cloud]").forEach((cloud) => {
-    const reach = Number(cloud.dataset.scrollCloud);
-    pass.fromTo(cloud, { y: 0 }, { y: -reach }, 0);
-  });
 }

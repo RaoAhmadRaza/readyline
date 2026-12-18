@@ -28,7 +28,7 @@ export function playIntro(root: HTMLElement, score: string, onDone: () => void) 
   // From here on GSAP owns the starting states, set in the same frame, so nothing flashes.
   root.removeAttribute("data-pending");
 
-  group(0, "clouds").from($("[data-cloud]"), { opacity: 0, y: 24, duration: 1.4, ease: EASE.soft, delay: (i) => (i < 3 ? 0.15 : 0) });
+  group(0, "clouds").from($("[data-cloud]"), { opacity: 0, y: 24, duration: 1.4, ease: EASE.soft, delay: (i) => (i < 3 ? 0.15 : 0), clearProps: "transform,opacity" });
 
   group(0.1, "nav").from($("[data-nav-item]"), { opacity: 0, y: -16, duration: 0.8, ease: EASE.out, stagger: 0.06, clearProps: "transform,opacity" });
 

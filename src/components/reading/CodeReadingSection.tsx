@@ -8,6 +8,7 @@ import "./responsive.css";
 import { useRef, useState } from "react";
 import { codeSamples, DEFAULT_SAMPLE } from "@/data/codeSamples";
 import { Grain } from "../hero/Grain";
+import { Sky } from "../sky/Sky";
 import { CodeEditor } from "./CodeEditor";
 import { CodeQuestion } from "./CodeQuestion";
 import { monoBold } from "./font";
@@ -18,17 +19,6 @@ import { useReadingMotion } from "./useReadingMotion";
 import { useWalkthrough } from "./useWalkthrough";
 
 const PANEL_ID = "reading-panel";
-
-const NightCloud = ({ place, rise }: { place: "right" | "left"; rise: number }) => (
-  <div data-scroll-cloud={rise} className={`reading-cloud reading-cloud-${place}`}>
-    <svg data-drift viewBox="0 0 267 108">
-      <rect y="60" width="267" height="48" rx="24" />
-      <circle cx="68" cy="70" r="35" />
-      <circle cx="143" cy="54" r="54" />
-      <circle cx="222" cy="76" r="32" />
-    </svg>
-  </div>
-);
 
 export function CodeReadingSection() {
   const root = useRef<HTMLElement>(null);
@@ -62,10 +52,7 @@ export function CodeReadingSection() {
 
   return (
     <section ref={root} id="code-reading" aria-labelledby="code-reading-title" className={`reading ${monoBold.variable}`}>
-      <div aria-hidden="true" className="reading-sky">
-        <NightCloud place="right" rise={30} />
-        <NightCloud place="left" rise={60} />
-      </div>
+      <Sky tone="navy" />
 
       <div className="reading-grid">
         <div className="reading-intro">

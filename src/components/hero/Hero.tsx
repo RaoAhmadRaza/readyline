@@ -6,7 +6,7 @@ import "./responsive.css";
 import { useRef, useSyncExternalStore } from "react";
 import { selectExam, useSelectedExam } from "@/lib/examStore";
 import { useIsLive } from "@/lib/useIsLive";
-import { Clouds } from "./Clouds";
+import { Sky } from "../sky/Sky";
 import { CtaRow } from "./CtaRow";
 import { ExamPicker } from "./ExamPicker";
 import { Grain } from "./Grain";
@@ -33,7 +33,7 @@ export function Hero() {
     <div ref={root} id="top" data-pending="" className="bg-sky">
       <Nav startHref={startHref} />
       <section ref={hero} data-hero data-live={isLive || undefined} className="hero">
-        <Clouds />
+        <Sky tone="blue" />
         <div className="hero-content">
           <Headline />
           <ExamPicker selected={exam} onSelect={selectExam} />

@@ -42,51 +42,6 @@
     opacity: 0.45;
   }
 
-  /* ---------- Clouds ---------- */
-
-  .mock-clouds {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    color: var(--color-cyan);
-    pointer-events: none;
-  }
-
-  .mock-cloud {
-    position: absolute;
-    top: calc(38 * var(--u));
-    left: calc(50% - 507 * var(--u));
-    width: calc(228 * var(--u));
-    opacity: 0.45;
-  }
-
-  .mock-cloud[data-mock-cloud="bottom"] {
-    top: auto;
-    bottom: calc(-24 * var(--u)); /* scrolling lifts it by up to 50px */
-    left: calc(50% - 765 * var(--u));
-    width: calc(304 * var(--u));
-  }
-
-  .mock-cloud-drift {
-    position: relative;
-    aspect-ratio: 267 / 108;
-    animation: mock-drift 56s ease-in-out infinite;
-  }
-
-  .mock-cloud[data-mock-cloud="bottom"] .mock-cloud-drift {
-    animation-duration: 68s;
-    animation-direction: reverse;
-  }
-
-  @keyframes mock-drift {
-    25% {
-      transform: translateX(30px);
-    }
-    75% {
-      transform: translateX(-30px);
-    }
-  }
-
   /* ---------- Text column ---------- */
 
   .mock-copy {
@@ -596,7 +551,7 @@
   }
 
   /* Loops run only while the section is on screen. */
-  .mock:not([data-live]) :is(.mock-cloud-drift, .mock-alert, .mock-colon, .mock-ring-breathe) {
+  .mock:not([data-live]) :is(.mock-alert, .mock-colon, .mock-ring-breathe) {
     animation-play-state: paused;
   }
 }

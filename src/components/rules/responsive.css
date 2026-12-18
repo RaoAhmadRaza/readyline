@@ -12,13 +12,6 @@
       padding: 112px 40px 80px;
     }
 
-    .rules-clouds {
-      position: absolute;
-      inset: 0;
-      height: auto;
-      margin: 0;
-    }
-
     .rules-machine {
       width: 70vw;
       grid-area: auto;
@@ -173,7 +166,6 @@
       animation: rules-fade 0.2s;
     }
 
-    .rules-cloud,
     .rules-float {
       animation: none;
     }

@@ -28,7 +28,5 @@ export function playParallax(root: HTMLElement) {
   const through = { trigger: root, start: "top bottom", end: "bottom top", scrub: true };
   const drift = (selector: string, from: number, to: number) =>
     gsap.fromTo(root.querySelector(selector), { y: from }, { y: to, ease: "none", scrollTrigger: through });
-  drift("[data-mock-cloud='top']", 0, -20);
-  drift("[data-mock-cloud='bottom']", 0, -50);
   drift("[data-panel-scroll]", 30, -30);
 }

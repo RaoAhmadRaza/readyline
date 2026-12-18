@@ -1,7 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { FINE_POINTER, gsap, MOTION_OK, useGSAP } from "@/lib/motion";
 import { useIsNear } from "@/lib/useIsNear";
-import { driftCloud } from "../hero/motion/idle";
 import { bindEntrances, scrubPhones } from "./motion/entrance";
 import { bindPointer } from "./motion/pointer";
 import { createTicker } from "./motion/ticker";
@@ -24,7 +23,7 @@ export function useExplainedMotion(scope: RefObject<HTMLElement | null>, isLive:
       const media = gsap.matchMedia();
       media.add(MOTION_OK, () => {
         const ticker = createTicker(root);
-        loops.current = [ticker.loop, ...gsap.utils.toArray<Element>(root.querySelectorAll("[data-cloud]")).map(driftCloud)];
+        loops.current = [ticker.loop];
         loops.current.forEach((loop) => loop.paused(!live.current));
         bindEntrances(root);
         return () => {

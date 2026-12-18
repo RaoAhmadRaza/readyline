@@ -43,41 +43,6 @@
     cursor: pointer;
   }
 
-  /* ---------- Clouds ---------- */
-
-  .faq-clouds {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: -1;
-    height: calc(941 * var(--u)); /* so opening the other four does not move them */
-    color: var(--color-white);
-    opacity: 0.35;
-    pointer-events: none;
-  }
-
-  .faq-cloud {
-    position: absolute;
-    inset: 0;
-    animation: faq-drift 60s ease-in-out infinite;
-  }
-
-  .faq-cloud:nth-child(2) {
-    animation-direction: reverse;
-  }
-
-  .faq:not([data-live]) .faq-cloud {
-    animation-play-state: paused;
-  }
-
-  @keyframes faq-drift {
-    25% {
-      transform: translateX(30px);
-    }
-    75% {
-      transform: translateX(-30px);
-    }
-  }
-
   /* ---------- Text column ---------- */
 
   /* Stays beside the cards when all eight are open, so the ask box keeps its results in view. */

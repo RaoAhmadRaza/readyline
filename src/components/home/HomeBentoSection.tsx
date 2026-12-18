@@ -6,22 +6,16 @@ import "./responsive.css";
 import { useRef, useState } from "react";
 import { announce, attemptedWith, doneCount, homeDemo, toggleTask, type Task } from "@/data/homeDemo";
 import { useIsLive } from "@/lib/useIsLive";
-import { CloudShape } from "../hero/Clouds";
 import { UnderlineScribble } from "../hero/CloudScribble";
 import { Grain } from "../hero/Grain";
 import { monoBold } from "../reading/font";
+import { Sky } from "../sky/Sky";
 import { AttemptedCard } from "./AttemptedCard";
 import { ReadyDotsCard } from "./ReadyDotsCard";
 import { TodayCard } from "./TodayCard";
 import { useHomeMotion } from "./useHomeMotion";
 import { WeakCard } from "./WeakCard";
 import { WeekCard } from "./WeekCard";
-
-const CLOUDS = [
-  { left: "85.7%", top: "2.700%", width: "11.1%" },
-  { left: "0.3%", top: "20%", width: "6.8%" },
-  { left: "40.4%", top: "90%", width: "10.6%" },
-];
 
 const CARD_ORDER = ["today", "ready", "weak", "attempted", "week"];
 
@@ -51,12 +45,8 @@ export function HomeBentoSection() {
 
   return (
     <section ref={root} id="home-screen" aria-labelledby="home-title" data-live={isLive || undefined} className={`home ${monoBold.variable}`}>
+      <Sky tone="navy" />
       <div data-stage className="home-stage">
-        <div aria-hidden="true" className="home-sky">
-          {CLOUDS.map((cloud) => (
-            <CloudShape key={cloud.left} {...cloud} />
-          ))}
-        </div>
         <div data-heading className="home-heading">
           <p data-eyebrow className="home-eyebrow">
             YOUR HOME SCREEN

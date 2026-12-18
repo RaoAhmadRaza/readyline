@@ -35,37 +35,6 @@
     column-gap: calc(36 * var(--u));
   }
 
-  /* ---------- Clouds ---------- */
-
-  /* Sticky instead of pinned: moving them into the pinned box would restart their drift. */
-  .rules-clouds {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    margin-bottom: -100svh;
-    color: color-mix(in srgb, var(--color-white) 13%, var(--color-sky));
-    pointer-events: none;
-  }
-
-  .rules-cloud {
-    position: absolute;
-    inset: 0;
-    animation: rules-drift 60s ease-in-out infinite;
-  }
-
-  .rules-cloud:nth-child(even) {
-    animation-direction: reverse;
-  }
-
-  @keyframes rules-drift {
-    25% {
-      transform: translateX(30px);
-    }
-    75% {
-      transform: translateX(-30px);
-    }
-  }
-
   /* ---------- Title ---------- */
 
   .rules-title-block {
@@ -171,7 +140,7 @@
   }
 
   /* Loops run only while the section is on screen. */
-  .rules:not([data-live]) :is(.rules-cloud, .rules-float) {
+  .rules:not([data-live]) .rules-float {
     animation-play-state: paused;
   }
 

@@ -35,18 +35,6 @@
       font-size: 19px;
     }
 
-    .mock-cloud {
-      top: 64px;
-      left: 66%;
-      width: 200px;
-    }
-
-    .mock-cloud[data-mock-cloud="bottom"] {
-      bottom: 10px;
-      left: -40px;
-      width: 220px;
-    }
-
     .mock-square {
       height: max(44px, calc(60 * var(--u)));
     }
@@ -83,12 +71,6 @@
 
     .mock-drop {
       font-size: 17px;
-    }
-
-    .mock-cloud {
-      top: 24px;
-      left: 62%;
-      width: 130px;
     }
 
     .mock-body {
