@@ -1,0 +1,148 @@
+/* Section 11: the two buttons and the line under them. */
+
+@layer components {
+  .final-ctas {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    gap: 28px;
+    margin-top: calc(44 * var(--u));
+  }
+
+  .final-cta-slot > div {
+    position: relative;
+  }
+
+  .final .final-cta {
+    height: calc(96 * var(--u));
+    padding-inline: calc(50 * var(--u));
+    cursor: pointer;
+    font-size: calc(42 * var(--u));
+    letter-spacing: -0.035em;
+  }
+
+  .final-tip {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    z-index: 5;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: var(--color-white);
+    color: var(--color-navy);
+    font-size: 16px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 6px);
+    transition: opacity 0.15s, transform 0.15s;
+    white-space: nowrap;
+  }
+
+  .final .final-try:focus-visible + .final-tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (hover: hover) {
+    .final .final-try:hover + .final-tip {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .final .final-try:hover .pill-arrow {
+      animation-name: final-arrow;
+    }
+  }
+
+  @keyframes final-arrow {
+    35%,
+    100% {
+      transform: translateX(8px);
+    }
+    65% {
+      transform: none;
+    }
+  }
+
+  /* ---------- Outlined button ---------- */
+
+  .final .final-buy {
+    background: transparent;
+    box-shadow: inset 0 0 0 3px var(--color-white);
+    color: var(--color-white);
+    transition: color 0.2s, scale 0.1s;
+  }
+
+  .final .final-buy:focus-visible {
+    box-shadow: inset 0 0 0 3px var(--color-white), 0 0 0 2px var(--color-white);
+  }
+
+  .final .final-buy::before {
+    background: var(--color-white);
+    clip-path: inset(0 100% 0 0);
+    transform: none;
+    transition: clip-path 0.35s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .final .final-buy:hover {
+      color: var(--color-navy);
+    }
+
+    .final .final-buy:hover::before {
+      clip-path: inset(0);
+    }
+  }
+
+  .final-labels {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .final-labels > span {
+    grid-area: 1 / 1;
+    transition: opacity 0.2s, transform 0.35s var(--ease), visibility 0.2s;
+  }
+
+  .final .final-buy:not([data-in]) .final-labels > :last-child {
+    opacity: 0;
+    transform: translateY(60%);
+    visibility: hidden;
+  }
+
+  .final .final-buy[data-in] .final-labels > :first-child {
+    opacity: 0;
+    transform: translateY(-60%);
+    visibility: hidden;
+  }
+
+  .final-cover {
+    position: absolute;
+    top: calc(50% - 32px);
+    left: calc(50% - 32px);
+    color: var(--color-navy);
+    pointer-events: none;
+  }
+
+  .final-cover:not(.cart-flyer) {
+    visibility: hidden;
+  }
+
+  /* ---------- Trust line ---------- */
+
+  .final-trust {
+    margin-top: calc(22 * var(--u));
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: max(18px, 30 * var(--u));
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .final-trust > span {
+    display: inline-block;
+  }
+}

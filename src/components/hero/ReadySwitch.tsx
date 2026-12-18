@@ -54,7 +54,7 @@ const Layer = ({ src, sizes, loading = "eager" }: LayerProps) => (
 const Lamp = ({ name, at }: { name: "notyet" | "ready"; at: { x: number; y: number; size: number } }) => (
   <span className="switch-lamp" style={lampStyle(at)}>
     <span data-lamp={name} className={`lamp lamp-${name}`}>
-      <span data-near={name === "notyet" || undefined} className="absolute inset-0">
+      <span data-near className="absolute inset-0">
         <span data-glow className="lamp-spill" />
       </span>
       <span className="lamp-lens">
@@ -88,11 +88,11 @@ type Props = Pick<SwitchState, "lcd" | "message"> &
 
 const HERO_SIZES: NonNullable<Props["sizes"]> = ["(max-width: 767px) 280px, 372px", "32px"];
 
-export function ReadySwitch({ lcd, message, position = 0, refusedLcd = FAILED_RULES, tip, sizes = HERO_SIZES, loading, isDebug = false }: Props) {
+export function ReadySwitch({ lcd, message, position = 0, refusedLcd = FAILED_RULES, stillReady, tip, sizes = HERO_SIZES, loading, isDebug = false }: Props) {
   const scope = useRef<HTMLDivElement>(null);
   const [config, setConfig] = useState(switchConfig);
   const [first] = useState({ lcd, position }); // GSAP moves the lever and writes the digits after this
-  const state = { lcd, message, position, refusedLcd };
+  const state = { lcd, message, position, refusedLcd, stillReady };
   const { announcement, attempt, closeTip, holdTip, isTipOpen, releaseTip } = useReadySwitch(scope, config, state, isDebug);
   const { x, y } = config.leverPivot;
 

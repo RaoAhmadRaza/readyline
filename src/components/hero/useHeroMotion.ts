@@ -5,6 +5,7 @@ import { createIdle } from "./motion/idle";
 import { playIntro } from "./motion/intro";
 import { bindPointer } from "./motion/pointer";
 import { scrubHero, trackNav } from "./motion/scroll";
+import { wiggleOnReturn } from "./motion/wiggle";
 
 type Options = { exam: Exam; isLive: boolean; isDebug: boolean };
 
@@ -40,7 +41,9 @@ export function useHeroMotion(scope: RefObject<HTMLDivElement | null>, { exam, i
           isIdleReady.current = true;
           idle.current?.setPlaying(live.current);
         });
+        const stopListening = wiggleOnReturn(root);
         return () => {
+          stopListening();
           intro.current?.stop(score.current);
           isIdleReady.current = false;
         };

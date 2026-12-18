@@ -3,8 +3,8 @@
 import "./hero.css";
 import "./fan.css";
 import "./responsive.css";
-import { useRef, useState, useSyncExternalStore } from "react";
-import { exams, type Exam } from "@/data/exams";
+import { useRef, useSyncExternalStore } from "react";
+import { selectExam, useSelectedExam } from "@/lib/examStore";
 import { useIsLive } from "@/lib/useIsLive";
 import { Clouds } from "./Clouds";
 import { CtaRow } from "./CtaRow";
@@ -22,7 +22,7 @@ const readDebugFlag = () => new URLSearchParams(window.location.search).get("deb
 export function Hero() {
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
-  const [exam, setExam] = useState<Exam>(exams[0]);
+  const exam = useSelectedExam();
   const isLive = useIsLive(hero);
   const isDebug = useSyncExternalStore(noSubscription, readDebugFlag, () => false);
   const startHref = `/exams/${exam.slug}#q1`;
@@ -36,7 +36,7 @@ export function Hero() {
         <Clouds />
         <div className="hero-content">
           <Headline />
-          <ExamPicker selected={exam} onSelect={setExam} />
+          <ExamPicker selected={exam} onSelect={selectExam} />
           <CtaRow href={startHref} />
         </div>
         <ProductFan exam={exam} isLive={isLive} isDebug={isDebug} />

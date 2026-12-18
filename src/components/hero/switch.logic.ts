@@ -14,6 +14,8 @@ export type SwitchConfig = {
 
 export const REFUSE_AT = 0.55;
 export const ATTEMPT_TO = 0.7;
+/** Letting go of a READY lever at or below this point counts as trying to switch it back. */
+export const REFUSE_BACK_AT = 0.5;
 
 type LeverAngle = SwitchConfig["leverAngle"];
 
