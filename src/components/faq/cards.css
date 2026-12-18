@@ -1,0 +1,286 @@
+/* Section 10: the cards, the sticker and the "Show 4 more" button. */
+
+@layer components {
+  .faq-cards {
+    position: relative;
+    scroll-margin-top: calc(110 * var(--u));
+  }
+
+  .faq-grid {
+    position: relative;
+    display: grid;
+    gap: calc(32 * var(--u));
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* `--on` is 1 while the card is hovered, holds the keyboard focus or was tapped. The parts below read it. */
+  .faq-slot {
+    --on: 0;
+    min-width: 0;
+    transition:
+      opacity 0.3s,
+      scale 0.3s var(--ease);
+  }
+
+  .faq-slot:is([data-tapped], :has(:focus-visible)) {
+    --on: 1;
+  }
+
+  @media (hover: hover) {
+    .faq-slot:hover {
+      --on: 1;
+    }
+
+    .faq-cards:has(.faq-slot:hover) .faq-slot:not(:hover, [data-match="no"]) {
+      opacity: 0.9;
+    }
+  }
+
+  .faq-cards .faq-slot[data-match="no"] {
+    opacity: 0.35;
+    scale: 0.97;
+  }
+
+  .faq-fill {
+    height: 100%;
+  }
+
+  .faq-card {
+    position: relative;
+    display: grid;
+    height: 100%;
+    min-height: calc(338 * var(--u));
+    padding: calc(37 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u)) calc(37 * var(--u));
+    border-radius: 32px;
+    background: var(--color-cloud);
+    box-shadow: 0 calc(10px + 16px * var(--on)) calc(22px + 20px * var(--on)) -8px rgb(3 45 96 / calc(0.2 + 0.14 * var(--on)));
+    column-gap: calc(22 * var(--u));
+    grid-template: minmax(calc(90 * var(--u)), auto) 1fr auto / auto minmax(0, 1fr); /* two lines, so answers line up */
+    transform: translateY(calc(-8px * var(--on)));
+    transition:
+      transform 0.4s var(--ease),
+      box-shadow 0.4s;
+  }
+
+  .faq-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--color-chartreuse);
+    border-radius: inherit;
+    opacity: var(--on);
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .faq-slot[data-match="best"] .faq-card::after {
+    animation: faq-pulse 0.9s ease-out;
+  }
+
+  @keyframes faq-pulse {
+    30% {
+      box-shadow: 0 0 0 6px var(--color-chartreuse);
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Badge ---------- */
+
+  .faq-badge {
+    width: calc(66 * var(--u));
+    height: calc(66 * var(--u));
+    font-family: var(--font-display);
+    font-size: calc(42 * var(--u));
+    font-weight: 800;
+    line-height: 1;
+    perspective: 400px;
+  }
+
+  .faq-badge-sides {
+    display: grid;
+    height: 100%;
+    transform: rotateY(calc(180deg * var(--on)));
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  }
+
+  .faq-slot[data-idle] .faq-badge-sides {
+    transform: rotateY(180deg);
+    transition-duration: 0.9s;
+  }
+
+  .faq-badge-sides > span {
+    display: grid;
+    border-radius: 24%;
+    background: var(--color-chartreuse);
+    backface-visibility: hidden;
+    grid-area: 1 / 1;
+    place-items: center;
+  }
+
+  .faq-badge-sides > span:last-child {
+    transform: rotateY(180deg);
+  }
+
+  /* ---------- Text ---------- */
+
+  .faq-question {
+    min-height: calc(66 * var(--u)); /* one line sits level with the badge */
+    align-content: center;
+    align-self: start;
+    font-family: var(--font-display);
+    font-size: calc(45 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .faq-answer {
+    margin-top: calc(22 * var(--u));
+    padding-left: calc(8 * var(--u));
+    color: var(--color-slate);
+    font-size: max(16px, calc(31 * var(--u)));
+    grid-column: 1 / -1;
+    letter-spacing: -0.015em;
+    line-height: 1.22;
+    text-wrap: pretty;
+  }
+
+  /* A highlighter line low behind the words. GSAP sweeps its width. */
+  .faq-key {
+    background: linear-gradient(var(--color-chartreuse), var(--color-chartreuse)) no-repeat 0 86% / 100% 30%;
+  }
+
+  .faq-link {
+    display: grid;
+    min-height: 44px;
+    align-content: center;
+    align-self: end;
+    margin-top: 6px; /* keeps the focus ring off the answer */
+    padding-inline: calc(8 * var(--u));
+    justify-self: start;
+    border-radius: 8px;
+    font-size: max(15px, calc(24 * var(--u)));
+    font-weight: 700;
+    grid-column: 1 / -1;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    opacity: var(--on);
+    text-decoration: underline 2px;
+    text-underline-offset: 0.25em;
+    transform: translateY(calc(8px * (1 - var(--on))));
+    transition:
+      opacity 0.2s,
+      transform 0.35s var(--ease);
+  }
+
+  /* ---------- The other four ---------- */
+
+  .faq-more {
+    height: 0;
+    visibility: hidden;
+  }
+
+  .faq-more[data-open] {
+    height: auto;
+    visibility: visible;
+  }
+
+  .faq-more .faq-grid {
+    padding-top: calc(32 * var(--u));
+  }
+
+  .faq-show {
+    display: flex;
+    justify-content: center;
+    margin-top: calc(40 * var(--u));
+  }
+
+  .faq-toggle {
+    display: flex;
+    min-height: max(48px, calc(68 * var(--u)));
+    align-items: center;
+    justify-content: center;
+    padding-inline: calc(36 * var(--u));
+    border: 3px solid var(--color-navy);
+    border-radius: 999px;
+    font-size: max(16px, calc(26 * var(--u)));
+    font-weight: 700;
+    gap: 0.6em;
+    transition:
+      background-color 0.2s,
+      scale 0.1s;
+  }
+
+  .faq-toggle:active {
+    scale: 0.97;
+  }
+
+  @media (hover: hover) {
+    .faq-toggle:hover {
+      background: rgb(255 255 255 / 0.35);
+    }
+  }
+
+  .faq-roll {
+    display: grid;
+    overflow: clip;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .faq-roll > span {
+    grid-area: 1 / 1;
+    transition:
+      transform 0.4s var(--ease),
+      opacity 0.2s;
+  }
+
+  .faq-roll:not([data-open]) > span:last-child {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  .faq-roll[data-open] > span:first-child {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  .faq-arrow {
+    width: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.8;
+    transition: rotate 0.4s var(--ease);
+  }
+
+  .faq-arrow[data-open] {
+    rotate: 180deg;
+  }
+
+  /* ---------- Sticker ---------- */
+
+  .faq-slap {
+    position: absolute;
+    top: calc(-128 * var(--u));
+    right: calc(-12 * var(--u));
+    z-index: 2;
+    width: calc(284 * var(--u));
+  }
+
+  .sticker.faq-sticker {
+    position: static;
+    width: 100%;
+  }
+
+  .faq-sticker-text {
+    font-family: var(--font-display);
+    font-size: calc(45 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+}
