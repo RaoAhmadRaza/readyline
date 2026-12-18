@@ -1,0 +1,193 @@
+/* The site footer. Its frame and colours are set with section 11's in final.css. */
+
+@layer components {
+  .footer {
+    padding: 0 calc(30 * var(--u)) calc(22 * var(--u));
+  }
+
+  .footer-main,
+  .footer-end {
+    display: flex;
+    max-width: 1600px;
+    align-items: center;
+    justify-content: space-between;
+    margin-inline: auto;
+    padding-inline: calc(22 * var(--u));
+  }
+
+  .footer-main {
+    gap: 24px;
+    padding-block: calc(22 * var(--u)) calc(10 * var(--u));
+    border-top: 1px solid rgb(227 239 255 / 0.25);
+  }
+
+  .footer :is(a, button) {
+    border-radius: 8px;
+  }
+
+  .footer-wordmark {
+    min-height: 44px;
+    padding-block: 4px;
+    align-content: center;
+    font-family: var(--font-display);
+    font-size: calc(40 * var(--u));
+    font-weight: 800;
+    font-kerning: none;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .footer-wordmark > span {
+    display: inline-block;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: calc(34 * var(--u));
+  }
+
+  .footer-link {
+    position: relative;
+    padding-block: 10px;
+    color: var(--color-cyan);
+    font-size: max(18px, 24 * var(--u));
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .footer-link::after {
+    position: absolute;
+    inset: auto 0 6px;
+    height: 2px;
+    background: var(--color-chartreuse);
+    content: "";
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .footer-link:focus-visible::after {
+    transform: none;
+    transform-origin: left;
+  }
+
+  .footer-note {
+    color: var(--color-pale-blue);
+    font-family: var(--font-mono);
+    font-size: max(15px, 20 * var(--u));
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .footer-end {
+    color: rgb(227 239 255 / 0.7);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .footer-top {
+    min-height: 44px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .footer-arrow {
+    display: inline-block;
+  }
+
+  @media (hover: hover) {
+    .footer-link:hover::after {
+      transform: none;
+      transform-origin: left;
+    }
+
+    .footer-top:hover {
+      color: var(--color-white);
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .footer-wordmark:hover > span {
+      animation: footer-hop 0.45s ease-in-out calc(var(--letter) * 0.03s);
+    }
+
+    .footer-top:hover .footer-arrow {
+      animation: footer-hop 0.4s ease-in-out;
+    }
+  }
+
+  @keyframes footer-hop {
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  /* ---------- Smaller screens ---------- */
+
+  @media (max-width: 1279px) {
+    .footer-main {
+      gap: 16px;
+    }
+
+    .footer-links {
+      column-gap: 20px;
+    }
+
+    .footer-note {
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .footer-note {
+      font-size: 16px;
+    }
+
+    .footer-main {
+      flex-wrap: wrap;
+      row-gap: 4px;
+      padding-top: 24px;
+    }
+
+    .footer-links {
+      order: 3;
+      width: 100%;
+      column-gap: 30px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .footer {
+      padding: 0 20px 20px;
+    }
+
+    .footer-main {
+      display: grid;
+      gap: 14px;
+      padding: 28px 0 8px;
+    }
+
+    .footer-links {
+      display: grid;
+      order: 0;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .footer-link {
+      justify-self: start;
+      font-size: 20px;
+    }
+
+    .footer-note {
+      font-size: min(3.5vw, 15px);
+    }
+
+    .footer-end {
+      padding-inline: 0;
+    }
+  }
+}

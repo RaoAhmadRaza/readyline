@@ -84,6 +84,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 | 6. Home screen | `docs/sections/06-home-bento.md` | `references/readyline/06-home-bento.png` | `src/components/home/` |
 | 7. Full mock | `docs/sections/07-full-mock.md` | `references/readyline/07-full-mock.png` | `src/components/mock/` |
 | 8. Trust | `docs/sections/08-trust.md` | `references/readyline/08-trust.png` | `src/components/trust/` |
+| 9. Shop and cart | `docs/sections/09-shop.md` | `references/readyline/09-shop.png` | `src/components/shop/`, `src/components/cart/` |
+| 10. FAQ | `docs/sections/10-faq.md` | `references/readyline/10-faq.png` | `src/components/faq/` |
+| 11. Final CTA and footer | `docs/sections/11-final-cta.md` | `references/readyline/11-final-cta.png` | `src/components/final/` |
 
 **Landing page motion rules**
 

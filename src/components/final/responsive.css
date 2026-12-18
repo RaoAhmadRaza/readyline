@@ -1,0 +1,133 @@
+/* Smaller screens and reduced motion. Import last: it overrides the files above. */
+
+@layer components {
+  @media (max-width: 1279px) {
+    .final {
+      --switch: min(600px, 80svh);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .final,
+    .footer {
+      --u: 0.8px;
+    }
+
+    .final {
+      --switch: 72vw;
+      padding-block: 72px 48px;
+    }
+
+    .final-title {
+      font-size: 9.2vw;
+    }
+
+    .final-switch {
+      margin-top: 68px;
+    }
+
+    .final-sticker-slot {
+      top: -11%;
+      left: 76%;
+    }
+
+    .final .final-cta {
+      height: 80px;
+      padding-inline: 34px;
+      font-size: 32px;
+    }
+
+    .final-ctas {
+      gap: 20px;
+      margin-top: 52px;
+    }
+
+    .final-trust {
+      margin-top: 24px;
+      font-size: 24px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .final {
+      --switch: 88vw;
+      padding: 64px 20px 40px;
+    }
+
+    .final-title {
+      font-size: min(14.4vw, 72px);
+    }
+
+    .final-so {
+      display: table; /* a line of its own, as wide as its text */
+      margin-inline: auto;
+    }
+
+    .final-switch {
+      margin-top: 74px;
+    }
+
+    .final .switch-tip {
+      bottom: calc(100% + 34px);
+      font-size: 18px;
+    }
+
+    .final-sticker-slot {
+      top: -16%;
+      left: 64%;
+    }
+
+    .final-sticker {
+      padding: 5px 10px 6px;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .final-sparks line:nth-child(even) {
+      display: none;
+    }
+
+    .final-ctas {
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 44px;
+    }
+
+    .final .final-cta {
+      width: 100%;
+      height: 68px;
+      padding-inline: 0;
+      font-size: min(7.6vw, 32px);
+    }
+
+    .final-trust {
+      margin-top: 20px;
+      font-size: min(3.8vw, 18px);
+      letter-spacing: -0.04em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.final-cloud, .final-float) {
+      animation: none;
+    }
+
+    .final,
+    .footer,
+    :is(.final, .footer) *,
+    :is(.final, .footer) *::before,
+    :is(.final, .footer) *::after {
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+    }
+
+    .final .switch-tip,
+    .final-tip {
+      transition: opacity 0.15s !important;
+    }
+
+    .final-try:hover .pill-arrow {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,210 @@
+/* Section 11: frame, title, switch and sticker. Colours and fonts come from the theme in globals.css. */
+
+@layer components {
+  .final,
+  .footer {
+    /* One design pixel. It shrinks on short windows, so the switch and the buttons share one screen. */
+    --u: clamp(0.72px, min(100vw / 1440, 100svh / 960), 1.2px);
+    --lit: #0a3b78;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: var(--lit);
+    color: var(--color-white);
+    transition: background-color 0.6s;
+  }
+
+  /* Before the switch flips. The footer is dark and lights up together with the section. */
+  .final[data-waiting],
+  main:has(> .final[data-waiting]) + .footer {
+    background: var(--color-navy);
+  }
+
+  .final {
+    --switch: calc(720 * var(--u));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: calc(58 * var(--u)) 24px calc(36 * var(--u));
+  }
+
+  /* Plain instead of blended: otherwise every step of the clouds redraws the section. */
+  :is(.final, .footer) .hero-grain {
+    z-index: -1;
+    mix-blend-mode: normal;
+  }
+
+  .final :focus-visible,
+  .footer :focus-visible {
+    box-shadow: 0 0 0 2px var(--color-white);
+  }
+
+  /* ---------- Clouds ---------- */
+
+  .final-clouds {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: #1a4a86;
+    pointer-events: none;
+  }
+
+  .final-cloud {
+    position: absolute;
+    inset: 0;
+    opacity: 0.7;
+    animation: final-drift 60s ease-in-out infinite;
+  }
+
+  .final-cloud[data-faint] {
+    opacity: 0.3;
+  }
+
+  .final-cloud:nth-child(even) {
+    animation-direction: reverse;
+  }
+
+  @keyframes final-drift {
+    25% {
+      transform: translateX(30px);
+    }
+    75% {
+      transform: translateX(-30px);
+    }
+  }
+
+  /* ---------- Title ---------- */
+
+  .final-title {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: clamp(64px, min(7.6vw, 12.4svh), 124px);
+    font-weight: 800;
+    font-kerning: none; /* so splitting into characters never shifts the text */
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .final-so {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .final-scribble {
+    position: absolute;
+    top: 93%;
+    left: -1%;
+    width: 102%;
+    overflow: visible;
+    stroke: var(--color-chartreuse);
+    stroke-linecap: round;
+    stroke-width: 12;
+  }
+
+  /* ---------- Switch ---------- */
+
+  .final-switch {
+    position: relative;
+    z-index: 2;
+    width: var(--switch);
+    margin-top: calc(50 * var(--u)); /* the lever stands taller than its box */
+  }
+
+  .final-float {
+    position: relative;
+    animation: final-float 9s ease-in-out infinite;
+  }
+
+  @keyframes final-float {
+    25% {
+      transform: translateY(-3px);
+    }
+    75% {
+      transform: translateY(3px);
+    }
+  }
+
+  /* Loops run only on screen, and the float waits for the switch to flip. */
+  .final:not([data-live]) :is(.final-cloud, .final-float),
+  .final[data-waiting] .final-float {
+    animation-play-state: paused;
+  }
+
+  /* The switch is a toy once it has flipped. Before that, a touch on it only scrolls. */
+  .final[data-waiting] .final-float {
+    pointer-events: none;
+  }
+
+  .final .switch {
+    touch-action: pan-y;
+  }
+
+  /* At rest the READY lamp is the lit one. */
+  .final .lamp-ready {
+    opacity: 1;
+  }
+
+  .final .lamp-notyet {
+    opacity: 0;
+  }
+
+  /* The hero's navy shadow would not show on navy. */
+  .final .switch-shadow {
+    background: radial-gradient(closest-side, rgb(0 12 34 / 0.75) 60%, transparent);
+  }
+
+  .final .switch-tip {
+    bottom: calc(100% + 76 * var(--u));
+    z-index: 6;
+    max-width: 86vw;
+    padding: 16px 24px;
+    background: var(--color-white);
+    color: var(--color-navy);
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .final-lamp {
+    position: absolute;
+    width: max(44px, 9%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+    cursor: pointer;
+  }
+
+  .final-sparks {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* ---------- Sticker ---------- */
+
+  .final-sticker-slot {
+    position: absolute;
+    top: -3%;
+    left: 87%;
+    z-index: 4;
+  }
+
+  .final-sticker {
+    padding: calc(9 * var(--u)) calc(26 * var(--u)) calc(11 * var(--u));
+    border-radius: calc(16 * var(--u));
+    background: var(--color-chartreuse);
+    box-shadow: 0 10px 22px -8px rgb(0 12 34 / 0.6);
+    color: var(--color-navy);
+    cursor: default;
+    font-family: var(--font-mono-bold), var(--font-mono);
+    font-size: calc(34 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.3;
+    transform: rotate(8deg);
+    user-select: none;
+    white-space: nowrap;
+  }
+}

@@ -1,9 +1,10 @@
 import { useRef, useState, type RefObject } from "react";
 import { Draggable, EASE, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { countLcd, writeLcd } from "./lcdMotion";
-import { ATTEMPT_TO, frameOpacities, leverProgress, leverRotation, pastRest, REFUSE_AT, type SwitchConfig } from "./switch.logic";
+import { ATTEMPT_TO, frameOpacities, leverProgress, leverRotation, pastRest, REFUSE_AT, REFUSE_BACK_AT, type SwitchConfig } from "./switch.logic";
 
 const TIP_MS = 3000;
+const STAY_TIP_MS = 2500;
 
 export type SwitchState = {
   lcd: string;
@@ -12,13 +13,15 @@ export type SwitchState = {
   message: string;
   /** On the display for a moment after a refusal. */
   refusedLcd: string;
+  /** Set it and a lever at READY refuses to go back: `message` shows in the bubble and this is read out. */
+  stillReady?: string;
 };
 
 /** Lever, lamps, display and tooltip. `scope` is the switch wrapper. */
 export function useReadySwitch(
   scope: RefObject<HTMLDivElement | null>,
   config: SwitchConfig,
-  { lcd, position, message, refusedLcd }: SwitchState,
+  { lcd, position, message, refusedLcd, stillReady }: SwitchState,
   isDebug: boolean,
 ) {
   const [isTipOpen, setIsTipOpen] = useState(false);
@@ -40,7 +43,7 @@ export function useReadySwitch(
       const hasLink = scope.current?.querySelector(".switch-tip a") !== null;
       const isWaiting = hasLink && isKeyboardAttempt.current && scope.current?.contains(document.activeElement);
       if (!isWaiting) setIsTipOpen(false);
-    }, TIP_MS);
+    }, stillReady ? STAY_TIP_MS : TIP_MS);
   };
   const closeTip = () => {
     holdTip();
@@ -72,7 +75,7 @@ export function useReadySwitch(
   const announce = () => {
     // Clearing first makes screen readers announce the same sentence on every attempt.
     setAnnouncement("");
-    requestAnimationFrame(() => setAnnouncement(message));
+    requestAnimationFrame(() => setAnnouncement(stillReady ?? message));
   };
 
   const playRefusal = () => {
@@ -112,9 +115,37 @@ export function useReadySwitch(
     announce();
   };
 
+  const playStay = () => {
+    const isReduced = prefersReducedMotion();
+    attemptMotion.current?.kill();
+    restLamps();
+    attemptMotion.current = gsap
+      .timeline()
+      .to(part("lever"), { rotation: restAngle, duration: isReduced ? 0 : 1.1, ease: EASE.spring, onUpdate: showFrames, overwrite: true }, 0);
+    if (isReduced) return;
+    attemptMotion.current.fromTo(part("lamp='ready'"), { opacity: 1 }, { keyframes: { opacity: [1, 0.1, 1, 0.1, 1] }, duration: 0.5, ease: "none" }, 0.15);
+  };
+
+  const refuseBack = () => {
+    contextSafe(playStay)();
+    setIsTipOpen(true);
+    releaseTip();
+    announce();
+  };
+
   const playAttempt = () => {
     const isReduced = prefersReducedMotion();
     attemptMotion.current?.kill();
+    if (isReady && stillReady) {
+      attemptMotion.current = gsap.timeline({ onComplete: refuseBack }).to(part("lever"), {
+        rotation: leverRotation(1 - ATTEMPT_TO, config.leverAngle),
+        duration: isReduced ? 0 : 0.26,
+        ease: "power2.in",
+        onUpdate: showFrames,
+        overwrite: true,
+      });
+      return;
+    }
     if (isReady) {
       // Already there: the lever rocks in place.
       announce();
@@ -177,6 +208,7 @@ export function useReadySwitch(
 
       const settle = (rotation: number) => {
         if (!isReady && leverProgress(rotation, config.leverAngle) >= pastRest(position, REFUSE_AT)) return refuse();
+        if (isReady && stillReady && leverProgress(rotation, config.leverAngle) <= REFUSE_BACK_AT) return refuseBack();
         gsap.to(part("lever"), { rotation: restAngle, duration: prefersReducedMotion() ? 0 : 0.6, ease: EASE.soft, onUpdate: showFrames });
       };
 
@@ -218,7 +250,7 @@ export function useReadySwitch(
         drag.kill();
       };
     },
-    { dependencies: [config, isDebug, lcd, message, position], scope, revertOnUpdate: true },
+    { dependencies: [config, isDebug, lcd, message, position, stillReady], scope, revertOnUpdate: true },
   );
 
   return { announcement, attempt, closeTip, holdTip, isTipOpen, releaseTip };

@@ -1,6 +1,8 @@
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Explained } from "@/components/explained/Explained";
 import { FaqSection } from "@/components/faq/FaqSection";
+import { FinalCtaSection } from "@/components/final/FinalCtaSection";
+import { Footer } from "@/components/final/Footer";
 import { Hero } from "@/components/hero/Hero";
 import { HomeBentoSection } from "@/components/home/HomeBentoSection";
 import { MockSection } from "@/components/mock/MockSection";
@@ -25,7 +27,9 @@ export default function Home() {
         <TrustSection />
         <ShopSection />
         <FaqSection />
+        <FinalCtaSection />
       </main>
+      <Footer />
       <CartDrawer />
     </SmoothScroll>
   );
