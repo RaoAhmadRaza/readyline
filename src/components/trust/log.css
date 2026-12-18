@@ -1,0 +1,400 @@
+/* Section 8, right column: changelog card, sticker and release watch. */
+
+@layer components {
+  .trust-public {
+    padding-top: calc(70 * var(--u));
+  }
+
+  .trust-log {
+    position: relative;
+  }
+
+  .trust-card {
+    padding: calc(38 * var(--u)) calc(40 * var(--u)) calc(34 * var(--u)) calc(46 * var(--u));
+    border-radius: calc(42 * var(--u));
+    background: var(--color-cloud);
+    box-shadow:
+      0 calc(18 * var(--u)) calc(40 * var(--u)) calc(-8 * var(--u)) rgb(3 45 96 / 0.18),
+      0 4px 10px rgb(3 45 96 / 0.08);
+  }
+
+  .trust-card-head {
+    display: flex;
+    align-items: center;
+    gap: calc(18 * var(--u));
+  }
+
+  .trust-card-title {
+    font-family: var(--font-display);
+    font-size: calc(60 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .trust-public-chip {
+    position: relative;
+    display: grid;
+    height: calc(48 * var(--u));
+    place-items: center;
+    padding-inline: calc(28 * var(--u));
+    border-radius: 999px;
+    background: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: calc(26 * var(--u));
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .trust-public-chip::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+
+  /* ---------- Entries ---------- */
+
+  .trust-entries {
+    margin-top: calc(30 * var(--u));
+    border-bottom: 2px solid color-mix(in srgb, var(--color-slate) 40%, transparent);
+  }
+
+  .trust-entry {
+    border-top: 2px solid color-mix(in srgb, var(--color-slate) 40%, transparent);
+  }
+
+  .trust-entry-head {
+    display: grid;
+    width: 100%;
+    min-height: calc(74 * var(--u));
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: calc(26.5 * var(--u));
+    grid-template-columns: calc(152 * var(--u)) minmax(0, 1fr) calc(24 * var(--u));
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  .trust-date {
+    font-family: var(--mono-bold);
+    font-size: calc(29 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .trust-chevron {
+    width: 100%;
+    fill: none;
+    stroke: var(--color-navy);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.8;
+    transition: transform 0.35s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .trust-entry:not([data-open]) .trust-entry-head:hover .trust-chevron {
+      transform: translateX(4px);
+    }
+  }
+
+  .trust-entry[data-open] .trust-chevron {
+    transform: rotate(90deg);
+  }
+
+  .trust-entry-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.35s var(--ease),
+      opacity 0.25s;
+  }
+
+  .trust-entry[data-open] .trust-entry-body {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .trust-entry-body > div {
+    overflow: hidden;
+    padding-inline: calc(152 * var(--u)) 4px;
+    font-family: var(--font-mono);
+    font-size: max(15px, calc(20.5 * var(--u)));
+    letter-spacing: -0.03em;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .trust-entry-body > div > :last-child {
+    padding-bottom: calc(22 * var(--u));
+  }
+
+  .trust-diff {
+    display: grid;
+    margin-bottom: calc(9 * var(--u));
+    column-gap: calc(12 * var(--u));
+    grid-template-columns: 1.35em minmax(0, 1fr);
+  }
+
+  .trust-mark {
+    display: grid;
+    height: 1.35em;
+    border-radius: 0.3em;
+    background: var(--color-tangerine);
+    font-family: var(--mono-bold);
+    font-weight: 700;
+    line-height: 1;
+    place-items: center;
+  }
+
+  .trust-mark[data-mark="after"] {
+    background: var(--color-chartreuse);
+  }
+
+  /* The strike is a background, so it can draw from left to right and follow a line break. */
+  .trust-diff del {
+    background: linear-gradient(var(--color-navy), var(--color-navy)) 0 58% / 0 2px no-repeat;
+    color: var(--color-slate);
+    text-decoration: none;
+    transition: background-size 0.4s 0.15s var(--ease);
+  }
+
+  .trust-entry[data-open] del {
+    background-size: 100% 2px;
+  }
+
+  .trust-diff ins {
+    text-decoration: none;
+  }
+
+  .trust-affected {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-slate);
+    column-gap: calc(20 * var(--u));
+  }
+
+  .trust-question-link {
+    padding-block: 4px;
+    border-radius: 6px;
+    color: var(--color-navy);
+    text-decoration: underline 2px;
+    text-underline-offset: 0.3em;
+    white-space: nowrap;
+  }
+
+  /* Inside a clipped box, so the ring is drawn inward. */
+  .trust .trust-question-link:focus-visible {
+    box-shadow: none;
+    outline-offset: -3px;
+  }
+
+  /* ---------- Link ---------- */
+
+  .trust-all {
+    display: flex;
+    width: fit-content;
+    min-height: 44px;
+    align-items: center;
+    margin-top: calc(16 * var(--u));
+    border-radius: 6px;
+    font-size: calc(34 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+  }
+
+  /* --trust-line draws the underline in. */
+  .trust-all-text {
+    padding-bottom: 4px;
+    background: linear-gradient(var(--color-navy), var(--color-navy)) 0 100% / calc(var(--trust-line, 1) * 100%) 3px no-repeat;
+  }
+
+  .trust-all-arrow {
+    display: inline-block;
+    transition: transform 0.35s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .trust-all:hover .trust-all-text {
+      animation: trust-redraw 0.7s var(--ease);
+    }
+
+    .trust-all:hover .trust-all-arrow {
+      transform: translateX(6px);
+    }
+  }
+
+  /* Leaves to the right, then comes back from the left. */
+  @keyframes trust-redraw {
+    0% {
+      background-position: 100% 100%;
+      background-size: 100% 3px;
+    }
+    45% {
+      background-position: 100% 100%;
+      background-size: 0 3px;
+    }
+    46% {
+      background-position: 0 100%;
+      background-size: 0 3px;
+    }
+  }
+
+  /* ---------- Sticker ---------- */
+
+  .trust-sticker-slot {
+    position: absolute;
+    top: calc(-84 * var(--u));
+    right: calc(-12 * var(--u));
+    z-index: 2;
+    width: calc(290 * var(--u));
+  }
+
+  .trust-sticker.sticker {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    width: 100%;
+  }
+
+  .trust-sticker .sticker-body {
+    filter: drop-shadow(0 5px 7px rgb(3 45 96 / 0.25));
+  }
+
+  @media (hover: hover) {
+    .trust-sticker .sticker-body:hover {
+      filter: drop-shadow(0 14px 14px rgb(3 45 96 / 0.35));
+    }
+  }
+
+  .trust-sticker-text {
+    display: block;
+    padding-top: calc(16 * var(--u));
+    font-family: var(--font-display);
+    font-size: calc(39 * var(--u));
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    user-select: none;
+  }
+
+  /* ---------- Release watch ---------- */
+
+  .trust-releases {
+    margin-top: calc(50 * var(--u));
+  }
+
+  .trust-releases-title {
+    font-family: var(--font-mono);
+    font-size: calc(34 * var(--u));
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .trust-release-list {
+    position: relative;
+    display: flex;
+    margin-top: calc(24 * var(--u));
+    justify-content: space-between;
+  }
+
+  /* The timeline runs behind the pills. */
+  .trust-release-list::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    right: 12px;
+    height: 3px;
+    margin-top: -1.5px;
+    background: var(--color-navy);
+    transform: scaleX(var(--trust-line, 1));
+    transform-origin: left;
+  }
+
+  .trust-release {
+    position: relative;
+    display: flex;
+    height: calc(66 * var(--u));
+    min-height: 44px;
+    align-items: center;
+    padding-inline: calc(24 * var(--u));
+    border-radius: 999px;
+    background: var(--color-navy);
+    box-shadow: 0 6px 12px -5px rgb(3 45 96 / 0.4);
+    color: var(--color-white);
+    font-size: calc(27 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    white-space: pre;
+  }
+
+  .trust-release[data-release="review"] {
+    padding-inline: calc(18 * var(--u));
+    background: var(--color-white);
+    color: var(--color-navy);
+  }
+
+  /* `translate`, because GSAP owns `transform` here. */
+  .trust-release {
+    transition:
+      translate 0.3s var(--ease),
+      box-shadow 0.3s;
+  }
+
+  @media (hover: hover) {
+    .trust-release:hover {
+      box-shadow: 0 12px 18px -7px rgb(3 45 96 / 0.5);
+      translate: 0 -3px;
+    }
+  }
+
+  .trust-release:focus-visible {
+    translate: 0 -3px;
+  }
+
+  .trust-check {
+    width: calc(27 * var(--u));
+    margin-left: calc(10 * var(--u));
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 4;
+  }
+
+  .trust-dot {
+    position: relative;
+    width: calc(21 * var(--u));
+    height: calc(21 * var(--u));
+    margin-right: calc(11 * var(--u));
+    border-radius: 50%;
+    background: var(--color-tangerine);
+  }
+
+  .trust-dot > span {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-tangerine);
+    border-radius: 50%;
+    animation: trust-pulse 1.8s ease-out infinite;
+  }
+
+  @keyframes trust-pulse {
+    to {
+      opacity: 0;
+      transform: scale(2.2);
+    }
+  }
+
+  .trust:not([data-live]) .trust-dot > span {
+    animation-play-state: paused;
+  }
+}

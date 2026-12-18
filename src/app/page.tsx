@@ -6,6 +6,7 @@ import { CodeReadingSection } from "@/components/reading/CodeReadingSection";
 import { RulesSection } from "@/components/rules/RulesSection";
 import { SeeItWorkSection } from "@/components/see-it-work/SeeItWorkSection";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { TrustSection } from "@/components/trust/TrustSection";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
         <RulesSection />
         <HomeBentoSection />
         <MockSection />
+        <TrustSection />
       </main>
     </SmoothScroll>
   );

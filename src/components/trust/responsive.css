@@ -1,0 +1,385 @@
+/* Section 8 on smaller screens and with reduced motion. Import last: it overrides the files above. */
+
+@layer components {
+  /* Two narrow columns: long lines wrap, and the lifecycle takes two rows. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .trust {
+      --value: max(15.5px, calc(24 * var(--u)));
+      --row: 54px;
+    }
+
+    .trust-table-slot {
+      min-height: calc(4 * var(--row) + 70px);
+    }
+
+    .trust-label {
+      font-size: max(15px, calc(26 * var(--u)));
+    }
+
+    .trust-value {
+      padding-inline: 14px 34px;
+    }
+
+    .trust-value-button {
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+
+    .trust-stamp {
+      top: calc((var(--row) - 22px) / 2);
+      right: 5px;
+      width: 22px;
+      height: 22px;
+    }
+
+    .trust-stages {
+      max-width: 430px; /* three chips per row, never four */
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 10px 24px;
+    }
+
+    .trust-stage + .trust-stage::before {
+      width: 24px;
+    }
+
+    /* Starts the second row, so its line points in from the left. */
+    .trust-stage:nth-child(4)::before {
+      right: auto;
+      left: 0;
+    }
+
+    .trust-stage:nth-child(4) {
+      padding-left: 24px;
+    }
+
+    .trust-chip {
+      height: 34px;
+      padding-inline: 13px;
+      font-size: 15px;
+    }
+
+    .trust-caption {
+      font-size: 15px;
+    }
+
+    .trust-entry-head {
+      min-height: 54px;
+      font-size: 16px;
+      grid-template-columns: calc(130 * var(--u)) minmax(0, 1fr) 16px;
+    }
+
+    .trust-date {
+      font-size: 17px;
+    }
+
+    .trust-entry-body > div {
+      padding-left: calc(130 * var(--u));
+    }
+  }
+
+  /* One column: text and table first, then the changelog. */
+  @media (max-width: 1023px) {
+    .trust {
+      --u: calc((100vw - 80px) / 790);
+      padding-block: 88px 96px;
+    }
+
+    .trust-layout {
+      width: auto;
+      padding-inline: 40px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .trust-title {
+      font-size: calc(98 * var(--u));
+    }
+
+    .trust-public {
+      padding-top: 130px;
+    }
+
+    .trust-chip {
+      font-size: calc(19.5 * var(--u));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .trust {
+      --u: 0.62px;
+      --row: 0px;
+      padding-block: 72px 80px;
+    }
+
+    .trust-layout {
+      padding-inline: 16px;
+    }
+
+    .trust-eyebrow,
+    .trust-releases-title {
+      font-size: 20px;
+    }
+
+    /* The lines break where they fit. */
+    .trust-title {
+      margin-top: 16px;
+      font-size: clamp(38px, 12vw, 64px);
+    }
+
+    .trust-title > span {
+      display: inline;
+      white-space: normal;
+    }
+
+    .trust-table-slot {
+      min-height: 0;
+      margin-top: 28px;
+    }
+
+    /* Label above its value. */
+    .trust-row {
+      padding: 12px 8px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .trust-label {
+      padding-left: 0;
+      font-size: 17px;
+    }
+
+    .trust-value {
+      position: static;
+      padding: 4px 40px 0 0;
+    }
+
+    .trust-value::before {
+      content: none;
+    }
+
+    .trust-value-button {
+      font-size: 17px;
+    }
+
+    .trust-value-button::after {
+      inset: 0;
+    }
+
+    .trust-more p {
+      margin: 0 -32px 0 0;
+      padding-top: 6px;
+      font-size: 15px;
+    }
+
+    .trust-more p::after {
+      content: none;
+    }
+
+    .trust-stamp {
+      top: 50%;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      margin-top: -14px;
+    }
+
+    /*
+     * Scrolls sideways. The bubbles open upward, so the row reaches up over the table. It ignores touches there:
+     * only the chips take them.
+     */
+    .trust-stages {
+      justify-content: flex-start;
+      margin: -84px -16px 0;
+      padding: 112px 16px 8px;
+      overflow: auto hidden;
+      gap: 28px;
+      pointer-events: none;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+
+    .trust-stage {
+      pointer-events: auto;
+      scroll-snap-align: center;
+    }
+
+    .trust-stage + .trust-stage::before {
+      width: 28px;
+    }
+
+    .trust-chip {
+      height: 44px;
+      padding-inline: 18px;
+      font-size: 17px;
+    }
+
+    .trust-caption {
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .trust-cta {
+      margin-top: 28px;
+    }
+
+    .trust-magnet {
+      width: auto;
+    }
+
+    .pill.trust-button {
+      width: 100%;
+      height: 64px;
+      font-size: 28px;
+    }
+
+    .trust-public {
+      padding-top: 104px;
+    }
+
+    .trust-card {
+      padding: 26px 20px 20px;
+      border-radius: 28px;
+    }
+
+    .trust-card-head {
+      gap: 12px;
+    }
+
+    .trust-card-title {
+      font-size: 38px;
+    }
+
+    .trust-public-chip {
+      height: 32px;
+      padding-inline: 14px;
+      font-size: 16px;
+    }
+
+    /* The date sits above its entry. */
+    .trust-entry-head {
+      padding-block: 12px;
+      font-size: 17px;
+      grid-template-columns: minmax(0, 1fr) 18px;
+    }
+
+    .trust-date {
+      font-size: 17px;
+    }
+
+    .trust-entry-text {
+      grid-column: 1;
+    }
+
+    .trust-chevron {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+
+    .trust-entry-body > div {
+      padding-inline: 0 4px;
+      font-size: 16px;
+    }
+
+    .trust-diff {
+      column-gap: 10px;
+    }
+
+    .trust-question-link {
+      padding-block: 11px;
+    }
+
+    .trust-all {
+      font-size: 23px;
+    }
+
+    .trust-sticker-slot {
+      top: -72px;
+      right: -6px;
+      width: 164px;
+    }
+
+    .trust-sticker-text {
+      padding-top: 9px;
+      font-size: 22px;
+    }
+
+    .trust-releases {
+      margin-top: 44px;
+    }
+
+    .trust-release-list {
+      flex-wrap: wrap;
+      margin-top: 18px;
+      justify-content: flex-start;
+      gap: 12px 10px;
+    }
+
+    .trust-release-list::before {
+      content: none;
+    }
+
+    /* The pills wrap, so the bubbles need other offsets than in one row. */
+    .trust-release-list > :nth-child(2) {
+      --at: 0.62 !important;
+    }
+
+    .trust-release-list > :nth-child(3) {
+      --at: 0.36 !important;
+    }
+
+    .trust-release {
+      height: 48px;
+      font-size: 18px;
+      padding-inline: 18px;
+    }
+
+    .trust-release[data-release="review"] {
+      padding-inline: 18px;
+    }
+
+    .trust-check {
+      width: 19px;
+    }
+
+    .trust-dot {
+      width: 14px;
+      height: 14px;
+      margin-right: 9px;
+    }
+  }
+
+  /* Every pill is on its own line. */
+  @media (max-width: 359px) {
+    .trust-release-list > :nth-child(n) {
+      --at: 0.25 !important;
+    }
+  }
+
+  /* Nothing can open the rows without JavaScript, so they rest open. */
+  @media (scripting: none) {
+    .trust-more,
+    .trust-entry-body {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trust *,
+    .trust *::before,
+    .trust *::after {
+      animation: none !important;
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+    }
+
+    /* State changes keep a short fade. */
+    .trust .home-tip,
+    .trust-more,
+    .trust-entry-body {
+      transition: opacity 0.15s !important;
+    }
+
+    .trust-dot > span {
+      opacity: 0;
+    }
+  }
+}
