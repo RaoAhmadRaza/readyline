@@ -1,0 +1,33 @@
+[
+  {
+    "date": "2026-12-09",
+    "ref": "#B2C-0142",
+    "exam": "b2c",
+    "section": "Application development",
+    "wrong": "Option C's reason said dw.json sets the cartridge path.",
+    "changed": "Reason corrected; source link updated.",
+    "rescored": false,
+    "foundBy": "learner"
+  },
+  {
+    "date": "2026-12-02",
+    "ref": "#B2C-0217",
+    "exam": "b2c",
+    "section": "Setup",
+    "wrong": "The explanation described the cartridge path order from before the Winter '27 release.",
+    "changed": "Explanation and source rewritten for Winter '27.",
+    "rescored": false,
+    "foundBy": "release"
+  },
+  {
+    "date": "2026-11-26",
+    "ref": "#B2C-0325",
+    "exam": "b2c",
+    "section": "Data management using Business Manager",
+    "wrong": "Two options were both correct, but the question asked for one.",
+    "changed": "Option B reworded so only one answer is right.",
+    "rescored": true,
+    "rescoredOn": "2026-11-27",
+    "foundBy": "recheck"
+  }
+]
