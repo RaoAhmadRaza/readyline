@@ -1,0 +1,602 @@
+/* /exams/[exam]/guide: the study guide's front door. App page: CSS-only motion, none with reduced motion. */
+
+@layer components {
+  .guide-page {
+    --guide-border: #c9d3e0;
+    --guide-hair: #d9e1ec;
+    --guide-mint: var(--color-chartreuse); /* soft mint #a6e9c5 */
+    --guide-mint-hover: #93dcb4;
+    --guide-shadow: 0 18px 40px -24px rgb(3 45 96 / 0.22);
+    --guide-shadow-up: 0 28px 52px -24px rgb(3 45 96 / 0.32);
+    position: relative;
+    overflow-x: clip;
+    padding: 28px 24px 72px;
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .guide-page :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .guide-clouds {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 320px;
+    color: var(--color-cyan);
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .guide-col {
+    position: relative;
+    max-width: 1120px;
+    margin-inline: auto;
+  }
+
+  /* ---------- Top band ---------- */
+
+  .guide-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-slate);
+  }
+
+  .guide-crumbs li + li::before {
+    content: "/";
+    margin-right: 10px;
+  }
+
+  .guide-crumbs a {
+    color: var(--color-navy);
+    text-decoration: underline;
+    text-decoration-color: var(--color-slate);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 120ms ease-out;
+  }
+
+  .guide-crumbs a:hover {
+    text-decoration-color: var(--color-navy);
+  }
+
+  .guide-eyebrow {
+    margin-top: 28px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  .guide-title {
+    margin-top: 8px;
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .guide-sub {
+    margin-top: 10px;
+    font-size: 19px;
+    color: var(--color-slate);
+  }
+
+  .guide-meta {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-slate);
+  }
+
+  /* ---------- Starting point: both strips share one grid cell ---------- */
+
+  .guide-strips {
+    display: grid;
+    margin-top: 32px;
+  }
+
+  .guide-strip {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px 20px 28px;
+    border-radius: 20px;
+    background: var(--color-pale-blue);
+  }
+
+  .guide-page:not([data-rl-guide="result"]) .guide-strip[data-variant="result"],
+  .guide-page[data-rl-guide="result"] .guide-strip[data-variant="none"] {
+    visibility: hidden;
+  }
+
+  .guide-strip p {
+    flex: 1;
+    font-size: 19px;
+  }
+
+  .guide-strip strong {
+    font-weight: 700;
+  }
+
+  .guide-strip-icon {
+    flex: none;
+    width: 36px;
+    height: 36px;
+  }
+
+  .guide-pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 0 26px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+      background-color 120ms ease-out,
+      transform 120ms ease-out;
+  }
+
+  .guide-pill-mint {
+    background: var(--guide-mint);
+  }
+
+  .guide-pill-mint:hover {
+    background: var(--guide-mint-hover);
+  }
+
+  .guide-pill-mint:active {
+    transform: scale(0.98);
+  }
+
+  .guide-arrow {
+    display: inline-block;
+    transition: transform 120ms ease-out;
+  }
+
+  .guide-pill:hover .guide-arrow {
+    transform: translateX(3px);
+  }
+
+  .guide-pill-outline {
+    border: 2px solid var(--color-navy);
+  }
+
+  .guide-pill-outline:hover {
+    background: #f7faff;
+  }
+
+  /* ---------- Section cards ---------- */
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 28px;
+  }
+
+  .guide-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+    border: 1px solid var(--guide-border);
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: var(--guide-shadow);
+    transition:
+      transform 150ms ease-out,
+      box-shadow 150ms ease-out,
+      border-color 150ms ease-out;
+  }
+
+  /* The top card's 2 px border: the second pixel is an inset shadow, so the card's size never changes. */
+  .guide-card[data-top] {
+    border-color: var(--color-navy);
+    box-shadow:
+      inset 0 0 0 1px var(--color-navy),
+      var(--guide-shadow);
+  }
+
+  .guide-card[data-status="coming-soon"] {
+    border-style: dashed;
+    opacity: 0.8;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .guide-card[data-status="published"]:is(:hover, :focus-within) {
+      transform: translateY(-4px);
+      border-color: rgb(3 45 96 / 0.4);
+      box-shadow: var(--guide-shadow-up);
+    }
+
+    .guide-card[data-top]:is(:hover, :focus-within) {
+      border-color: var(--color-navy);
+      box-shadow:
+        inset 0 0 0 1px var(--color-navy),
+        var(--guide-shadow-up);
+    }
+  }
+
+  .guide-card:has(.guide-name-link:focus-visible) {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  .guide-page .guide-name-link:focus-visible {
+    outline: none;
+  }
+
+  /* A grid, not wrapping flex: the slot keeps its line whatever the fonts measure while they load. */
+  .guide-card-top {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .guide-badge {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-navy);
+    color: #fff;
+    font-family: var(--font-mono-bold), var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .guide-qs {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-slate);
+  }
+
+  /* Reserved whether or not this device has a result, so the tag never moves anything. */
+  .guide-risk-slot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-height: 32px;
+  }
+
+  .guide-risk {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .guide-risk:not([data-g-risk="some"], [data-g-risk="zero"]) {
+    visibility: hidden;
+  }
+
+  .guide-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-tangerine);
+  }
+
+  .guide-risk[data-g-risk="zero"] .guide-dot {
+    background: var(--guide-mint);
+  }
+
+  .guide-start {
+    position: relative;
+    z-index: 1;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--color-navy);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .guide-card:not([data-top]) .guide-start {
+    display: none;
+  }
+
+  .guide-updated {
+    align-self: flex-start;
+    margin-top: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .guide-name {
+    margin-top: 16px;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  .guide-name-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .guide-summary {
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--color-slate);
+  }
+
+  .guide-topics {
+    display: grid;
+    gap: 6px;
+  }
+
+  .guide-card > .guide-topics {
+    margin-top: 18px;
+  }
+
+  .guide-topic {
+    position: relative;
+    z-index: 1;
+    font-size: 16px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-thickness 120ms ease-out;
+  }
+
+  .guide-topic span {
+    display: inline-block;
+    margin-left: 6px;
+    transition: transform 120ms ease-out;
+  }
+
+  .guide-topic:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .guide-topic:hover span {
+    transform: translateX(3px);
+  }
+
+  /* The rest of the topics, in place: hidden (and out of the tab order) until the toggle opens them. */
+  .guide-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 200ms ease-out,
+      visibility 0s 200ms;
+  }
+
+  .guide-more[data-open] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 200ms ease-out;
+  }
+
+  .guide-more > ul {
+    min-height: 0;
+    overflow: hidden;
+    padding-top: 6px;
+  }
+
+  .guide-more li {
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+
+  .guide-more[data-open] li {
+    opacity: 1;
+    transition-delay: calc(var(--i) * 20ms);
+  }
+
+  .guide-toggle {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+    padding: 6px 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--color-slate);
+    cursor: pointer;
+  }
+
+  .guide-toggle:hover {
+    color: var(--color-navy);
+    text-decoration: underline;
+  }
+
+  .guide-card-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--guide-hair);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-slate);
+  }
+
+  /* Space above the footer's rule, whatever comes before it. */
+  .guide-card > :nth-last-child(2) {
+    margin-bottom: 20px;
+  }
+
+  .guide-soon {
+    margin-top: 18px;
+    font-size: 16px;
+    color: var(--color-slate);
+  }
+
+  /* ---------- How to use, notice ---------- */
+
+  .guide-how {
+    margin-top: 56px;
+  }
+
+  .guide-how h2 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+
+  .guide-how ul {
+    display: grid;
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .guide-how li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 16px;
+  }
+
+  .guide-how-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--color-pale-blue);
+  }
+
+  .guide-how-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .guide-how a,
+  .guide-notice a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .guide-notice {
+    margin-top: 40px;
+    font-size: 14px;
+    color: var(--color-slate);
+  }
+
+  .guide-notice a {
+    color: var(--color-navy);
+    white-space: nowrap;
+  }
+
+  /* ---------- Tablet ---------- */
+
+  @media (max-width: 1023.98px) {
+    .guide-card {
+      padding: 22px;
+    }
+
+    .guide-risk-slot {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+
+  /* ---------- Phone ---------- */
+
+  @media (max-width: 767.98px) {
+    .guide-page {
+      padding: 20px 16px 56px;
+    }
+
+    .guide-title {
+      font-size: 36px;
+    }
+
+    .guide-sub {
+      font-size: 17px;
+    }
+
+    .guide-strip {
+      flex-wrap: wrap;
+      padding: 20px;
+    }
+
+    .guide-strip p {
+      flex-basis: calc(100% - 52px);
+      font-size: 17px;
+    }
+
+    .guide-strip .guide-pill {
+      width: 100%;
+    }
+
+    .guide-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .guide-card {
+      padding: 20px;
+    }
+
+    .guide-name {
+      font-size: 24px;
+    }
+
+    .guide-topics {
+      gap: 0;
+    }
+
+    .guide-topic {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .guide-more > ul {
+      padding-top: 0;
+    }
+
+    .guide-toggle {
+      align-self: stretch;
+      min-height: 44px;
+      text-align: left;
+    }
+
+    .guide-card-foot {
+      flex-direction: column;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guide-page *,
+    .guide-page *::before,
+    .guide-page *::after {
+      transition: none !important;
+    }
+
+    .guide-card:is(:hover, :focus-within) {
+      transform: none !important;
+    }
+  }
+}
