@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SavedToast } from "@/components/check/SavedToast";
 import { TryQuestionOne } from "@/components/question/TryQuestionOne";
 import { q1 } from "@/mocks/questions";
 
@@ -12,6 +13,7 @@ export default function B2cExamPage() {
   return (
     <main>
       <TryQuestionOne exam="B2C Commerce Developer" question={q1} checkHref="/exams/b2c-commerce-developer/check" />
+      <SavedToast />
     </main>
   );
 }

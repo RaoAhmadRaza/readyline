@@ -1,0 +1,458 @@
+/* The 10-question check: its own slim top bar, the progress row and the card. App screen: no GSAP, no clouds. */
+
+@layer components {
+  .check-page {
+    --check-line: #d9e1ec;
+    --check-sky: #0b5fd9;
+    --check-swap-out: 150ms;
+    --check-swap-in: 200ms;
+    min-height: 100dvh;
+    background: var(--qc-page);
+    color: var(--qc-navy);
+  }
+
+  .check-page :focus-visible {
+    outline: 2px solid var(--qc-navy);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Top bar ---------- */
+
+  .check-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 56px;
+    padding-inline: 24px;
+    border-bottom: 1px solid var(--check-line);
+    background: #fff;
+  }
+
+  .check-leave {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .check-leave-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .check-context {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--qc-slate);
+  }
+
+  .check-context-narrow {
+    display: none;
+  }
+
+  .check-bar-end {
+    justify-self: end;
+  }
+
+  .check-page .check-keys {
+    margin-top: 0;
+    font-size: 16px;
+  }
+
+  .check-keys .qc-keys-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* ---------- Progress ---------- */
+
+  .check-main {
+    max-width: calc(760px + 48px);
+    margin-inline: auto;
+    padding: 36px 24px 72px;
+  }
+
+  .check-progress {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .check-segments {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+  }
+
+  /* Colour says where you are, never whether you were right. */
+  .check-segments li {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--qc-pale);
+    transition: background-color 200ms var(--ease-out);
+  }
+
+  .check-segments [data-state="answered"] {
+    background: var(--qc-navy);
+  }
+
+  .check-segments [data-state="current"] {
+    background: var(--check-sky);
+  }
+
+  .check-count {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .check-storage-note {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--qc-slate);
+  }
+
+  /* ---------- Card area ---------- */
+
+  .check-stage {
+    margin-top: 32px;
+    /* A four-option card's height, so the swap never collapses the page. */
+    min-height: 520px;
+  }
+
+  .check-stage .qc-card {
+    margin-top: 0;
+  }
+
+  .check-readonly-note {
+    margin-bottom: 12px;
+    font-size: 15px;
+    color: var(--qc-slate);
+  }
+
+  .check-card[data-animate] {
+    animation: check-in var(--check-swap-in) var(--ease-out) both;
+  }
+
+  .check-card[data-animate][data-dir="-1"] {
+    animation-name: check-in-back;
+  }
+
+  .check-card[data-leaving] {
+    animation: check-out var(--check-swap-out) cubic-bezier(0.4, 0, 1, 1) forwards;
+    pointer-events: none;
+  }
+
+  .check-card[data-leaving][data-dir="-1"] {
+    animation-name: check-out-back;
+  }
+
+  @keyframes check-in {
+    from {
+      opacity: 0;
+      translate: 24px 0;
+    }
+  }
+
+  @keyframes check-in-back {
+    from {
+      opacity: 0;
+      translate: -24px 0;
+    }
+  }
+
+  @keyframes check-out {
+    to {
+      opacity: 0;
+      translate: -24px 0;
+    }
+  }
+
+  @keyframes check-out-back {
+    to {
+      opacity: 0;
+      translate: 24px 0;
+    }
+  }
+
+  /* ---------- Skeleton: a static pale fill, the size of a real four-option card ---------- */
+
+  .check-sk-meta,
+  .check-sk-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .check-sk-meta {
+    height: 44px;
+    margin-top: -8px;
+  }
+
+  .check-sk-text {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin: 4px 0 22px;
+    padding-top: 6px;
+  }
+
+  .check-sk-line {
+    display: block;
+    height: 14px;
+    border-radius: 7px;
+    background: var(--qc-pale);
+  }
+
+  .check-sk-tall {
+    height: 18px;
+  }
+
+  .check-sk-phone {
+    display: none;
+  }
+
+  .check-sk-option {
+    height: 59px;
+    border-radius: 16px;
+    background: var(--qc-pale);
+  }
+
+  .check-sk-option + .check-sk-option {
+    margin-top: 14px;
+  }
+
+  .check-sk-actions {
+    padding-top: 26px;
+  }
+
+  .check-sk-pill {
+    width: 190px;
+    height: 52px;
+    border-radius: 999px;
+    background: var(--qc-pale);
+  }
+
+  /* ---------- Panels: retake start, two tabs, load error, result placeholder ---------- */
+
+  .check-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .check-panel-title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .check-panel-title:focus {
+    outline: none;
+  }
+
+  .check-panel-text {
+    font-size: 17px;
+    color: var(--qc-slate);
+  }
+
+  .check-panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    margin-top: 12px;
+  }
+
+  .check-notice:focus {
+    outline: none;
+  }
+
+  .check-notice,
+  .check-fade {
+    animation: qc-fade 120ms var(--ease-out);
+  }
+
+  .check-outline {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 26px;
+    border: 1.5px solid var(--qc-navy);
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .check-text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .check-error {
+    margin-top: 16px;
+    font-size: 15px;
+    color: var(--qc-slate);
+  }
+
+  .check-result {
+    padding: 64px 24px;
+  }
+
+  .check-result .check-panel {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .check-result-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--qc-slate);
+  }
+
+  /* ---------- Phone Next bar (shown below 768px only) ---------- */
+
+  .check-phone-next {
+    display: none;
+  }
+
+  /* ---------- Leave toast, on the exam page ---------- */
+
+  .check-toast-viewport {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    left: 24px;
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .check-toast {
+    padding: 14px 22px;
+    border-radius: 14px;
+    background: var(--qc-navy, #032d60);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    box-shadow: 0 16px 32px -16px rgb(3 45 96 / 0.4);
+    pointer-events: auto;
+    transition:
+      translate 150ms var(--ease-out, ease-out),
+      opacity 150ms var(--ease-out, ease-out);
+  }
+
+  .check-toast[data-starting-style],
+  .check-toast[data-ending-style] {
+    opacity: 0;
+    translate: 0 16px;
+  }
+
+  /* ---------- Phone ---------- */
+
+  @media (max-width: 767.98px) {
+    .check-bar {
+      padding-inline: 8px 16px;
+    }
+
+    .check-leave-label,
+    .check-context-wide,
+    .check-bar-end {
+      display: none;
+    }
+
+    .check-context-narrow {
+      display: inline;
+    }
+
+    .check-main {
+      padding: 0 16px 40px;
+    }
+
+    .check-progress-wrap {
+      padding-top: 16px;
+    }
+
+    /* The top bar already says 3/10; the text stays for screen readers. */
+    .check-count {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .check-stage {
+      margin-top: 20px;
+      min-height: 600px;
+    }
+
+    /* Phone questions run to three lines and options wrap: a typical phone card, not a desktop one. */
+    .check-sk-phone {
+      display: block;
+    }
+
+    .check-sk-option {
+      height: 72px;
+    }
+
+    .check-page .qc-verdict {
+      scroll-margin-top: 72px;
+    }
+
+    /* After checking, Next lives in a bar at the bottom instead of the panel. */
+    .check-stage .qc-next {
+      display: none;
+    }
+
+    .check-page[data-phone-next] {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+
+    .check-phone-next {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 5;
+      display: block;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1.5px solid var(--qc-border);
+      background: #fff;
+      animation: qc-slide-up var(--check-swap-out) var(--ease-out);
+    }
+
+    .check-phone-next .qc-primary {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .check-page *,
+    .check-toast {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
