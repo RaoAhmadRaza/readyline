@@ -1,0 +1,1285 @@
+/* Exam page (screen 2). CSS-only motion, all of it off with reduced motion. Colours from globals.css. */
+
+@layer components {
+  .exam {
+    /* Re-resolved here so it picks up this page's preloaded mono (fonts.ts), not the layout's. */
+    --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+    --exam-header: 64px;
+    --exam-mint-hover: color-mix(in srgb, var(--color-chartreuse), black 6%);
+    --exam-border: #c9d3e0;
+    color: var(--color-navy);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(.exam) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .exam [id] {
+    scroll-margin-top: calc(var(--exam-header) + 16px);
+  }
+
+  /* The site nav, solid from the start: there is no hero under it on this page. */
+  .exam .nav {
+    height: var(--exam-header);
+    background: var(--color-sky);
+    box-shadow: 0 8px 24px -8px rgb(3 45 96 / 0.25);
+  }
+
+  .exam .nav-wordmark {
+    scale: 0.8235;
+  }
+
+  .exam-col {
+    width: min(1120px, 100% - 48px);
+    margin-inline: auto;
+  }
+
+  /* ---------- Shared pieces ---------- */
+
+  .exam-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    transition:
+      text-decoration-color 120ms,
+      text-underline-offset 120ms;
+  }
+
+  .exam-link:hover {
+    text-decoration-color: currentColor;
+    text-underline-offset: 5px;
+  }
+
+  .exam-strong-link {
+    font-weight: 600;
+    text-decoration-color: currentColor;
+  }
+
+  .exam :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .exam-band :focus-visible {
+    outline-color: var(--color-white);
+  }
+
+  .exam-btn {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    color: var(--color-navy);
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color 120ms,
+      scale 100ms;
+  }
+
+  .exam-btn:hover {
+    background: var(--exam-mint-hover);
+  }
+
+  .exam-btn:active {
+    scale: 0.98;
+  }
+
+  .exam-btn-lg {
+    min-height: 60px;
+    padding-inline: 36px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 800;
+  }
+
+  .exam-btn-outline {
+    border: 1.5px solid var(--color-navy);
+    background: transparent;
+  }
+
+  .exam-btn-outline:hover {
+    background: var(--color-pale-blue);
+  }
+
+  .exam-text-button {
+    min-height: 44px;
+    padding-inline: 4px;
+    color: var(--color-navy);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .exam-card {
+    border: 1.5px solid rgb(201 211 224 / 0.6);
+    border-radius: 28px;
+    background: var(--color-white);
+    box-shadow: 0 24px 48px -28px rgb(3 45 96 / 0.25);
+  }
+
+  .exam-tag {
+    margin-left: 14px;
+    padding: 4px 10px;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    vertical-align: middle;
+  }
+
+  /* ---------- Block 1: top band ---------- */
+
+  .exam-band {
+    position: relative;
+    padding-block: calc(var(--exam-header) + 36px) 92px;
+    background: var(--color-sky);
+    color: var(--color-white);
+  }
+
+  /* One sky, but still: the clouds don't drift on this page. */
+  .exam-band > .sky.sky [data-cloud] > svg {
+    animation: none;
+  }
+
+  .exam-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: rgb(255 255 255 / 0.92); /* 80% fails 4.5:1 at 13 px on sky */
+  }
+
+  .exam-crumbs li + li::before {
+    content: "/";
+    margin-right: 8px;
+  }
+
+  .exam-eyebrow {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #d6efff; /* cyan #8ed0ff is 3.5:1 on sky; this is 4.8:1 */
+  }
+
+  .exam-h1 {
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .exam-sub {
+    margin-top: 14px;
+    max-width: 62ch;
+    font-size: 19px;
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  .exam-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .exam-chips li {
+    padding: 8px 18px;
+    border: 1.5px solid rgb(255 255 255 / 0.55);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.12);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .exam-checked {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: rgb(255 255 255 / 0.92);
+  }
+
+  .exam-retired {
+    padding: 14px 24px;
+    padding-top: calc(var(--exam-header) + 14px);
+    background: var(--color-navy);
+    color: var(--color-white);
+    text-align: center;
+  }
+
+  .exam-retired + .exam-band {
+    padding-top: 36px;
+  }
+
+  /* ---------- Blocks 2 and 3: continue banner and question 1 ---------- */
+
+  .exam-q1 {
+    position: relative;
+    z-index: 1;
+  }
+
+  .exam-q1-col {
+    width: min(760px, 100% - 32px);
+    margin: -48px auto 0;
+  }
+
+  /* Screen 5. Hidden unless the pre-paint script set a saved state and the guest hasn't hidden it this visit. */
+  .exam-banner-wrap {
+    display: none;
+    grid-template-rows: 1fr;
+    margin-bottom: 72px;
+    transition:
+      opacity 150ms ease-in,
+      grid-template-rows 200ms ease-out 150ms,
+      margin-bottom 200ms ease-out 150ms;
+  }
+
+  .exam:is([data-rl-state="check-progress"], [data-rl-state="check-finished"], [data-rl-state="plan"]):not(
+      [data-rl-dismissed]
+    )
+    .exam-banner-wrap {
+    display: grid;
+  }
+
+  .exam-banner-clip {
+    min-height: 0;
+  }
+
+  .exam-banner-wrap[data-leaving] {
+    grid-template-rows: 0fr;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+
+  .exam-banner-wrap[data-leaving] .exam-banner-clip {
+    overflow: hidden;
+  }
+
+  .exam-banner {
+    position: relative;
+    padding: 24px;
+    border: 1.5px solid rgb(3 45 96 / 0.2);
+    border-radius: 20px;
+    background: var(--color-white);
+    box-shadow: 0 16px 32px -20px rgb(3 45 96 / 0.35);
+  }
+
+  .exam-banner-label {
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .exam-banner-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 999px;
+    color: var(--color-slate);
+  }
+
+  .exam-banner-close::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: inherit;
+    background: #eef2f8;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  .exam-banner-close:hover::before {
+    opacity: 1;
+  }
+
+  .exam-banner-close svg {
+    position: relative;
+    width: 14px;
+    height: 14px;
+  }
+
+  .exam-banner-row {
+    display: none;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-top: 12px;
+  }
+
+  .exam[data-rl-state="check-progress"] [data-variant="check-progress"],
+  .exam[data-rl-state="check-finished"] [data-variant="check-finished"],
+  .exam[data-rl-state="plan"] [data-variant="plan"] {
+    display: flex;
+  }
+
+  /* The text wraps before the buttons do. */
+  .exam-banner-text {
+    flex: 1 1 220px;
+  }
+
+  .exam-banner-text-icon {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .exam-banner-icon {
+    flex: none;
+    width: 40px;
+    height: 40px;
+  }
+
+  .exam-minibar {
+    display: flex;
+    width: 180px;
+    gap: 3px;
+    margin-bottom: 14px;
+  }
+
+  .exam-minibar > span {
+    flex: 1;
+    height: 4px;
+    border-radius: 3px;
+    background: var(--color-pale-blue);
+  }
+
+  .exam-minibar > [data-s="done"] {
+    background: var(--color-navy);
+  }
+
+  .exam-minibar > [data-s="next"] {
+    background: var(--color-sky);
+  }
+
+  .exam-banner-line {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .exam-banner-line strong {
+    font-weight: 800;
+  }
+
+  .exam-banner-sub {
+    margin-top: 2px;
+    color: var(--color-slate);
+    font-size: 15px;
+  }
+
+  .exam-banner-ago {
+    border-radius: 4px;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+    text-underline-offset: 4px;
+    cursor: help;
+  }
+
+  .exam-tooltip {
+    transition:
+      opacity 120ms ease-out,
+      scale 120ms ease-out;
+  }
+
+  .exam-tooltip[data-starting-style],
+  .exam-tooltip[data-ending-style] {
+    scale: 0.96;
+  }
+
+  .exam-banner-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-left: auto;
+  }
+
+  .exam-banner-btn {
+    min-height: 48px;
+    padding-inline: 24px;
+    font-size: 17px;
+  }
+
+  .exam-banner-btn.exam-btn-outline:hover {
+    background: #f7faff;
+  }
+
+  .exam-arrow {
+    display: inline-block;
+    transition: translate 120ms;
+  }
+
+  .exam-banner-btn:hover .exam-arrow {
+    translate: 3px 0;
+  }
+
+  [data-variant="check-finished"] .exam-banner-btn {
+    padding-inline: 18px;
+    font-size: 16px;
+  }
+
+  .exam-banner-retake {
+    max-width: 120px;
+    font-size: 15px;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  /* Both labels share one grid cell, so the button keeps its size and they crossfade. */
+  .exam-start-over {
+    position: relative;
+    display: grid;
+    min-height: 44px;
+    justify-items: end;
+    padding: 0 16px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px rgb(3 45 96 / 0);
+    color: var(--color-navy);
+    font-weight: 600;
+    transition: box-shadow 120ms;
+  }
+
+  .exam-start-over > span {
+    grid-area: 1 / 1;
+    align-self: center;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  .exam-start-over > span[data-shown] {
+    opacity: 1;
+  }
+
+  .exam-start-over > span:first-child {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  .exam-start-over[data-asking] {
+    justify-items: center;
+    box-shadow: inset 0 0 0 1.5px var(--color-navy);
+  }
+
+  .exam-start-over[data-asking]::after {
+    content: "";
+    position: absolute;
+    right: 22px;
+    bottom: 7px;
+    left: 22px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--color-navy);
+    transform-origin: left;
+    animation: exam-deplete 4000ms linear forwards;
+  }
+
+  @keyframes exam-deplete {
+    to {
+      scale: 0 1;
+    }
+  }
+
+  .exam-start-over:hover {
+    background: #f7faff;
+  }
+
+  .exam-banner-note {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--color-pale-blue);
+    font-size: 15px;
+  }
+
+  .exam-banner-note[hidden] {
+    display: none;
+  }
+
+  .exam-banner-note-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .exam-q1-card {
+    position: relative;
+    margin-top: 58px; /* the tab sits in this space */
+  }
+
+  .exam-q1-card .qc-card {
+    margin-top: 0;
+    border-top-left-radius: 0;
+  }
+
+  .exam-q1-tab {
+    position: absolute;
+    bottom: calc(100% - 1.5px);
+    left: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 28px 8px;
+    border: 1.5px solid rgb(201 211 224 / 0.6);
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    background: var(--color-white);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .exam-sticker {
+    margin-top: -14px;
+    padding: 4px 12px;
+    border: 1.5px solid var(--color-navy);
+    border-radius: 10px;
+    background: var(--color-white);
+    box-shadow: 0 4px 10px -4px rgb(3 45 96 / 0.35);
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+    rotate: -4deg;
+  }
+
+  .exam-q1-keys {
+    display: flex;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  .exam-again {
+    display: block;
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  /* Without JavaScript: a plain form in the card's place. */
+  .exam-nojs {
+    padding: 32px 44px 36px;
+    border: 1.5px solid rgb(201 211 224 / 0.6);
+    border-radius: 0 28px 28px;
+    background: var(--color-white);
+  }
+
+  .exam-nojs-text {
+    margin-bottom: 20px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .exam-nojs-option {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+    padding: 12px 20px;
+    border: 1.5px solid var(--exam-border);
+    border-radius: 16px;
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  .exam-nojs-option:has(:checked) {
+    border-color: var(--color-navy);
+    background: var(--color-pale-blue);
+  }
+
+  .exam-nojs-letter {
+    font-weight: 700;
+  }
+
+  .exam-nojs-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24px;
+  }
+
+  /* ---------- Blocks 4 to 12 ---------- */
+
+  .exam-block {
+    width: min(1120px, 100% - 48px);
+    margin: 96px auto 0;
+  }
+
+  .exam-h2 {
+    margin-bottom: 24px;
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .exam-h3 {
+    margin-top: 20px;
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .exam-body {
+    margin-top: 6px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-slate);
+  }
+
+  .exam-lede {
+    max-width: 62ch;
+    margin: -8px 0 20px;
+    font-size: 18px;
+    color: var(--color-slate);
+  }
+
+  .exam-note,
+  .exam-after {
+    font-size: 16px;
+    color: var(--color-slate);
+  }
+
+  .exam-after {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 28px;
+    margin-top: 20px;
+    color: var(--color-navy);
+  }
+
+  .exam-label {
+    margin-top: 24px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  .exam-mono-note,
+  .exam-source {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--color-slate);
+  }
+
+  .exam-source {
+    margin-top: 14px;
+  }
+
+  .exam-source .exam-link {
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+
+  /* Block 4 */
+  .exam-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .exam-step {
+    padding: 24px 28px 28px;
+  }
+
+  .exam-lcd {
+    position: relative;
+    display: inline-grid;
+    width: 64px;
+    height: 48px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--color-lcd-bg);
+    box-shadow: inset 0 2px 6px rgb(31 42 20 / 0.25);
+    font-family: var(--font-lcd);
+    font-size: 30px;
+    color: var(--color-lcd-ink);
+  }
+
+  .exam-lcd > * {
+    grid-area: 1 / 1;
+  }
+
+  .exam-lcd-ghost {
+    opacity: 0.1;
+  }
+
+  .exam-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 32px;
+  }
+
+  /* Block 5 */
+  .exam-table-card {
+    padding: 12px 28px;
+  }
+
+  .exam-facts {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .exam-facts tr + tr :is(th, td) {
+    border-top: 1px solid var(--exam-border);
+  }
+
+  .exam-facts th {
+    width: 30%;
+    padding: 14px 24px 14px 4px;
+    border-right: 1.5px solid var(--exam-border);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  .exam-facts td {
+    padding: 14px 4px 14px 32px;
+    font-size: 18px;
+  }
+
+  /* Block 6 */
+  .exam-weights {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .exam-weights tr + tr > * {
+    border-top: 1px solid var(--exam-border);
+  }
+
+  .exam-weights th,
+  .exam-weights td {
+    padding: 16px 4px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .exam-weights th {
+    width: 30%;
+    padding-right: 32px;
+  }
+
+  .exam-weight-name {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .exam-weight-cell {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .exam-weight-track {
+    position: relative;
+    flex: 1;
+    height: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-pale-blue);
+  }
+
+  .exam-weight-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background: var(--color-sky);
+    transform-origin: left;
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .exam-grow:not([data-grown]) .exam-weight-fill {
+      transform: scaleX(0);
+    }
+
+    .exam-weight-fill {
+      transition: transform 300ms ease-out;
+    }
+  }
+
+  .exam-weight-pct {
+    width: 4ch;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .exam-weight-approx {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-slate);
+    white-space: nowrap;
+  }
+
+  .exam-weights .exam-weight-approx-lg {
+    width: 1%;
+    padding-left: 28px;
+  }
+
+  .exam-weight-approx-sm {
+    display: none;
+  }
+
+  .exam-callout {
+    margin: 8px 0 16px;
+    padding: 16px 24px;
+    border-radius: 18px;
+    background: var(--color-pale-blue);
+    font-size: 17px;
+  }
+
+  /* Block 7 */
+  .exam-rules {
+    padding: 8px 28px;
+    counter-reset: rule;
+  }
+
+  .exam-rules li {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 0;
+    font-size: 18px;
+    counter-increment: rule;
+  }
+
+  .exam-rules li + li {
+    border-top: 1px solid var(--exam-border);
+  }
+
+  .exam-rules li::before {
+    content: counter(rule);
+    display: grid;
+    width: 44px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-pale-blue);
+    font-weight: 700;
+  }
+
+  /* Block 8 */
+  .exam-guide-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .exam-guide-chip {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 18px;
+    border: 1.5px solid var(--color-navy);
+    border-radius: 999px;
+    background: var(--color-white);
+    font-weight: 600;
+    transition: background-color 120ms;
+  }
+
+  .exam-guide-chip:hover {
+    background: var(--color-pale-blue);
+  }
+
+  /* Block 9 */
+  .exam-method {
+    padding: 8px 28px;
+  }
+
+  .exam-method li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    font-size: 18px;
+  }
+
+  .exam-method li + li {
+    border-top: 1px solid var(--exam-border);
+  }
+
+  .exam-mark {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    font-weight: 700;
+  }
+
+  .exam-mark[data-ok="false"] {
+    background: var(--color-tangerine);
+    color: var(--color-white);
+  }
+
+  /* Block 10 */
+  .exam-price {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 56px;
+    padding: 32px 40px 36px;
+  }
+
+  .exam-price-amount {
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .exam-price-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 24px;
+  }
+
+  .exam-cart-btn :is(svg) {
+    width: 22px;
+    height: 22px;
+  }
+
+  .exam-cart-labels {
+    display: grid;
+  }
+
+  .exam-cart-labels > * {
+    grid-area: 1 / 1;
+    transition: opacity 120ms;
+  }
+
+  .exam-cart-btn[data-in] .exam-cart-labels > :first-child,
+  .exam-cart-btn:not([data-in]) .exam-cart-labels > :last-child {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cart-badge[data-exam-bump] {
+      animation: exam-bump 200ms ease-out;
+    }
+  }
+
+  @keyframes exam-bump {
+    50% {
+      scale: 1.2;
+    }
+  }
+
+  /* Block 11 */
+  .exam-faq {
+    padding: 4px 28px;
+  }
+
+  .exam-faq-item + .exam-faq-item {
+    border-top: 1px solid var(--exam-border);
+  }
+
+  .exam-faq-trigger {
+    display: flex;
+    width: 100%;
+    min-height: 60px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    font-size: 19px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .exam-faq-chevron {
+    flex: none;
+    transition: rotate 150ms;
+  }
+
+  [data-panel-open] > .exam-faq-chevron {
+    rotate: 180deg;
+  }
+
+  .exam-faq-panel {
+    height: var(--accordion-panel-height);
+    overflow: hidden;
+    transition: height 200ms ease-out;
+  }
+
+  .exam-faq-panel:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+  }
+
+  .exam-faq-panel p {
+    max-width: 70ch;
+    padding-bottom: 20px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--color-slate);
+  }
+
+  /* Block 12 */
+  .exam-about {
+    margin-block: 64px 96px;
+    font-size: 15px;
+    color: var(--color-slate);
+  }
+
+  /* ---------- Phone bottom bar ---------- */
+
+  .exam-dock {
+    display: none;
+  }
+
+  /* ---------- Phones ---------- */
+
+  @media (max-width: 767px) {
+    .exam-col,
+    .exam-block {
+      width: calc(100% - 32px);
+    }
+
+    /* At 375 × 740 option A must clear the card's sticky action row. */
+    .exam-band {
+      padding-block: calc(var(--exam-header) + 12px) 52px;
+    }
+
+    .exam-eyebrow {
+      margin-top: 4px;
+    }
+
+    .exam-h1 {
+      font-size: 32px;
+    }
+
+    .exam-sub {
+      margin-top: 8px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .exam-chips {
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .exam-chips li {
+      padding: 5px 12px;
+      font-size: 13px;
+    }
+
+    .exam-checked {
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .exam-q1-col {
+      width: calc(100% - 32px);
+      margin-top: -40px;
+    }
+
+    .exam-q1-card {
+      margin-top: 44px;
+    }
+
+    .exam-banner {
+      padding: 18px 16px 16px;
+    }
+
+    .exam-banner-close {
+      top: 4px;
+      right: 4px;
+    }
+
+    /* Full width, so it starts below the × */
+    .exam-minibar {
+      width: 100%;
+    }
+
+    .exam-banner-row {
+      margin-top: 18px;
+    }
+
+    /* Stacked full width, primary first: the DOM keeps the desktop order (text button, outline, mint). */
+    .exam-banner-actions {
+      flex: 1 1 100%;
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .exam-start-over,
+    .exam-start-over[data-asking] {
+      justify-items: center;
+    }
+
+    .exam-banner-retake {
+      max-width: none;
+      text-align: center;
+    }
+
+    .exam-banner-text-icon {
+      align-items: flex-start;
+      padding-right: 32px;
+    }
+
+    .exam-q1-tab {
+      padding: 12px 18px 6px;
+      font-size: 15px;
+    }
+
+    .exam-sticker {
+      font-size: 13px;
+    }
+
+    .exam-nojs {
+      padding: 24px 18px;
+    }
+
+    .exam-block {
+      margin-top: 72px;
+    }
+
+    .exam-h2 {
+      font-size: 30px;
+    }
+
+    .exam-steps,
+    .exam-price {
+      grid-template-columns: 1fr;
+    }
+
+    .exam-price {
+      padding: 24px;
+    }
+
+    .exam-table-card,
+    .exam-rules,
+    .exam-method,
+    .exam-faq {
+      padding-inline: 18px;
+    }
+
+    .exam-facts th {
+      font-size: 12px;
+      padding-right: 12px;
+    }
+
+    .exam-facts td {
+      padding-left: 14px;
+      font-size: 16px;
+    }
+
+    .exam-weights th {
+      width: 45%;
+      padding-right: 14px;
+    }
+
+    .exam-weight-name {
+      font-size: 16px;
+    }
+
+    .exam-weight-cell {
+      gap: 12px;
+    }
+
+    .exam-weight-approx-sm {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+    }
+
+    .exam-weights .exam-weight-approx-lg {
+      display: none;
+    }
+
+    .exam-dock {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 40;
+      display: block;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--exam-border);
+      background: var(--color-white);
+      translate: 0 100%;
+      visibility: hidden;
+      transition:
+        translate 120ms ease-in,
+        visibility 0s 120ms;
+    }
+
+    .exam-dock[data-shown] {
+      translate: 0 0;
+      visibility: visible;
+      transition: translate 150ms ease-out;
+    }
+
+    .exam-dock-btn {
+      width: 100%;
+      min-height: 48px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exam *,
+    .exam *::before,
+    .exam *::after {
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+      animation-duration: 0s !important;
+    }
+
+    /* No running line: the label alone says it, for the same 4 s. */
+    .exam-start-over[data-asking]::after {
+      display: none;
+    }
+  }
+}
