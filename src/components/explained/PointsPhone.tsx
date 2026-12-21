@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useRef } from "react";
 import { prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { formula, lcdText, lossInWords, rankSections, type RankMode } from "./explained.data";
@@ -65,7 +66,7 @@ export function PointsPhone({ mode }: { mode: RankMode }) {
           </div>
           <div data-start>
             <div data-magnetic="10">
-              <a href="/exams/b2c-commerce-developer#check" aria-label={BUTTON_LABELS[mode]} className="pill explained-start">
+              <Link href="/exams/b2c-commerce-developer#check" aria-label={BUTTON_LABELS[mode]} className="pill explained-start">
                 <span aria-hidden="true" className="explained-roll">
                   <span className="explained-roll-strip" data-mode={mode}>
                     <span>{BUTTON_LABELS.points}</span>
@@ -73,7 +74,7 @@ export function PointsPhone({ mode }: { mode: RankMode }) {
                   </span>
                 </span>
                 <ArrowIcon className="explained-start-arrow" />
-              </a>
+              </Link>
             </div>
           </div>
           <p className="explained-note" data-shown={mode === "percent" || undefined}>

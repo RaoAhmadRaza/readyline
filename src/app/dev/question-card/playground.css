@@ -1,0 +1,56 @@
+@layer components {
+  .pg .qc-title,
+  .pg .qc-subline {
+    text-align: left;
+  }
+
+  .pg-input {
+    display: block;
+    margin-top: 16px;
+  }
+
+  .pg-input input {
+    margin-left: 8px;
+    padding: 6px 10px;
+    border: 1.5px solid var(--qc-border);
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .pg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 620px), 1fr));
+    gap: 40px 32px;
+    margin-top: 32px;
+  }
+
+  .pg-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--qc-slate);
+  }
+
+  .pg-note {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--qc-slate);
+  }
+
+  .pg-cell .qc-card {
+    margin-top: 12px;
+  }
+
+  /* Hover, forced on the second option. */
+  .pg-hover .qc-option:nth-child(2) {
+    border-color: rgb(3 45 96 / 0.4);
+    background: var(--qc-hover);
+  }
+
+  .pg-phone iframe {
+    margin-top: 12px;
+    border: 1.5px solid var(--qc-border);
+    border-radius: 24px;
+  }
+}
