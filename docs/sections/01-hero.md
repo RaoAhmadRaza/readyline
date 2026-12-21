@@ -31,7 +31,7 @@ The user will attach the hero image (`Readyline_Exam_Prep_Hero.png`). Match it c
 | `navy` | #032D60 | Ink on light surfaces, dark cards |
 | `cloud` | #F3F8FF | Light surfaces |
 | `cyan` | #8ED0FF | Secondary cards, chips |
-| `chartreuse` | #D6FF3D | The only button colour, "ready", correct answers. Text on it is always navy |
+| `chartreuse` | #A6E9C5 | The only button colour, "ready", correct answers. Text on it is always navy |
 | `tangerine` | #FF6A3D | "Not yet" lamp, flags. Never used as text on sky |
 | `white` | #FFFFFF | Text on sky / navy |
 | `paleBlue` | #E3EFFF | Secondary text on sky / navy |
@@ -258,4 +258,4 @@ After the build, reply with a section titled **"Asset Request: Readyline hero"**
 
 **D. Alignment steps:** open `?debug=switch`, align the lever pivot, the lamps and the LCD overlay, click "Copy config", paste the result into `switch.config.ts`, and set the Plan A/B flag.
 
-**E. Brand style reminder** to paste at the top of every prompt: sky blue #0B5FD9 page, chunky matte warm-white switch body, knurled aluminium lever, tangerine (#FF6A3D) NOT YET lamp, chartreuse (#D6FF3D) READY lamp, grey-green LCD (#B9C4A6).
+**E. Brand style reminder** to paste at the top of every prompt: sky blue #0B5FD9 page, chunky matte warm-white switch body, knurled aluminium lever, tangerine (#FF6A3D) NOT YET lamp, chartreuse (#A6E9C5) READY lamp, grey-green LCD (#B9C4A6).

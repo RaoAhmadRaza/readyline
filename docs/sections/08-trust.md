@@ -9,7 +9,7 @@ Do not generate images. Do not use stock images or external image URLs.
 1. Reuse
 Same stack (Next.js App Router, TypeScript, Tailwind, GSAP 3 + @gsap/react, ScrollTrigger, SplitText, DrawSVG, Flip, TextPlugin, Lenis).
 Same tokens, fonts, lib/motion.ts eases (out, pop, spring, soft), and the Sticker and Grain components.
-Tokens: chartreuse #D6FF3D (background) · navy #032D60 (all text, rules, dark pills) · cloud #F3F8FF (the changelog card) · cyan #8ED0FF (the "public" chip) · tangerine #FF6A3D (the in-review dot) · white · slate #4A5B78 (secondary text inside the card).
+Tokens: chartreuse #A6E9C5 (background) · navy #032D60 (all text, rules, dark pills) · cloud #F3F8FF (the changelog card) · cyan #8ED0FF (the "public" chip) · tangerine #FF6A3D (the in-review dot) · white · slate #4A5B78 (secondary text inside the card).
 On chartreuse, all text is navy. No white text on chartreuse.
 2. Layout (desktop 1440, ~920px tall)
 Background: chartreuse. Film grain at 3%. No clouds in this section except the cloud-shaped sticker.

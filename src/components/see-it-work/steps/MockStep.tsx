@@ -92,7 +92,7 @@ export const enterMock: Enter = (tl, panel, direction) => {
   tl.from(squares, { opacity: 0, scale: 0.4, duration: 0.25, stagger: 0.008, ease: EASE.soft }, 0.05)
     .from(flagged, { backgroundColor: COLOR.navy, color: "#ffffff", duration: 0.2, stagger: 0.05, ease: "none" }, 0.7)
     .from(flagged, { rotationY: 180, duration: 0.35, stagger: 0.05, ease: "power2.out" }, 0.7)
-    .from(ring, { boxShadow: "0 0 0 0px #d6ff3d", duration: 0.3, ease: EASE.pop }, 1.05);
+    .from(ring, { boxShadow: "0 0 0 0px #a6e9c5", duration: 0.3, ease: EASE.pop }, 1.05);
   rise(tl, pick(panel, "[data-warning], [data-jump]"), 0.25, direction);
   tl.fromTo(pick(panel, "[data-warning]"), { x: 0 }, { keyframes: { x: [0, 5, -5, 5, -5, 0] }, duration: 0.4, ease: "none", immediateRender: false }, 0.95);
   pop(tl, pick(panel, "[data-cta]"), 0.7);

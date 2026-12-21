@@ -10,7 +10,7 @@ Do not generate images. Do not use stock images or external image URLs.
 
 Use the same stack (Next.js App Router, TypeScript, Tailwind, GSAP 3 + @gsap/react, ScrollTrigger, SplitText, DrawSVG, Flip, Draggable, InertiaPlugin, TextPlugin, Lenis). Reuse the tokens, fonts, lib/motion.ts eases (out, pop, spring, soft) and the Lcd, Sticker, Clouds, Grain and AnswerOption components.
 
-Tokens: sky #0B5FD9 · navy #032D60 · cloud #F3F8FF · cyan #8ED0FF (the section background) · chartreuse #D6FF3D · tangerine #FF6A3D · white · paleBlue #E3EFFF · slate #4A5B78 · track grey #D9E1EC · lcdBg #B9C4A6 · lcdInk #1F2A14.
+Tokens: sky #0B5FD9 · navy #032D60 · cloud #F3F8FF · cyan #8ED0FF (the section background) · chartreuse #A6E9C5 · tangerine #FF6A3D · white · paleBlue #E3EFFF · slate #4A5B78 · track grey #D9E1EC · lcdBg #B9C4A6 · lcdInk #1F2A14.
 
 Fonts: display Cabinet Grotesk Extrabold · UI General Sans · mono JetBrains Mono · LCD DSEG7 Classic.
 

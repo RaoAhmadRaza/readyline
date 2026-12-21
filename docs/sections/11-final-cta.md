@@ -10,7 +10,7 @@ Do not generate images. Do not use stock images or external image URLs.
 Same stack (Next.js App Router, TypeScript, Tailwind, GSAP 3 + @gsap/react, ScrollTrigger, SplitText, DrawSVG, Draggable, InertiaPlugin, Lenis).
 Same tokens, fonts, lib/motion.ts eases (out, pop, spring, soft), and the Sticker, Clouds, Grain, Lcd, ReadySwitch, cartStore and FlyToCart components.
 The selected exam from the hero's ExamPicker must live in a shared store (examStore), so this section's buttons follow the visitor's choice. Default: B2C.
-Tokens: navy #032D60 (background) · navy-lift #0A3B78 (clouds and the "lights on" tint) · chartreuse #D6FF3D · tangerine #FF6A3D · white · paleBlue #E3EFFF · cyan #8ED0FF (large mono text and links on navy).
+Tokens: navy #032D60 (background) · navy-lift #0A3B78 (clouds and the "lights on" tint) · chartreuse #A6E9C5 · tangerine #FF6A3D · white · paleBlue #E3EFFF · cyan #8ED0FF (large mono text and links on navy).
 2. Layout (desktop 1440, ~940px including the footer)
 Background: navy, with 5 flat clouds in #1A4A86 at 70% (top-left, left-lower, right-upper, right-lower, and one behind the headline at 30%). Film grain at 4%.
 Headline (<h2>): centred, display clamp(64px, 7.6vw, 124px), white: "Book when it says so." with a chartreuse hand-drawn double-stroke underline scribble under "says so." (two slightly offset marker strokes, as in the reference).

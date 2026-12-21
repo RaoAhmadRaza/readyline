@@ -9,7 +9,7 @@ Do not generate images. Do not use stock images or external image URLs.
 1. Reuse
 Same stack (Next.js App Router, TypeScript, Tailwind, GSAP 3 + @gsap/react, ScrollTrigger, SplitText, DrawSVG, Flip, Lenis).
 Same tokens, fonts, lib/motion.ts eases (out, pop, spring, soft), and the Sticker, Clouds and Grain components.
-Tokens: cyan #8ED0FF (background) · cloud #F3F8FF (cards) · navy #032D60 · chartreuse #D6FF3D · slate #4A5B78 · white · sky #0B5FD9.
+Tokens: cyan #8ED0FF (background) · cloud #F3F8FF (cards) · navy #032D60 · chartreuse #A6E9C5 · slate #4A5B78 · white · sky #0B5FD9.
 On cyan, the text is navy (passes AA). The answer text on the cards is slate on cloud (passes AA).
 2. Content (data/faq.ts)
 

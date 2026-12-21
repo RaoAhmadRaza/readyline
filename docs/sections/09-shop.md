@@ -10,7 +10,7 @@ Do not generate images. Do not use stock images or external image URLs.
 Same stack (Next.js App Router, TypeScript, Tailwind, GSAP 3 + @gsap/react, ScrollTrigger, SplitText, DrawSVG, Flip, Draggable, InertiaPlugin, MotionPathPlugin, TextPlugin, Lenis).
 Same tokens, fonts, lib/motion.ts eases (out, pop, spring, soft), and the Sticker, Clouds, Grain, Lcd and ReadySwitch components (with interactive={false} and a size="mini" variant).
 Add Zustand (or React context) for the cart store.
-Tokens: cloud #F3F8FF (background) · white (cards) · sky #0B5FD9 · navy #032D60 · cyan #8ED0FF · chartreuse #D6FF3D · tangerine #FF6A3D · paleBlue #E3EFFF · slate #4A5B78.
+Tokens: cloud #F3F8FF (background) · white (cards) · sky #0B5FD9 · navy #032D60 · cyan #8ED0FF · chartreuse #A6E9C5 · tangerine #FF6A3D · paleBlue #E3EFFF · slate #4A5B78.
 2. Data (data/products.ts)
 ts
 export const products = [
@@ -190,7 +190,7 @@ Reply with a section titled "Asset Request: Section 9":
 A. Required assets: this section should need no new assets. The covers are built in code, and the mini switch reuses the hero's switch-base / switch-lever (or the Plan B frames). Confirm this.
 B. Optional assets: only if they would clearly improve the shop. For example, og-guide-{slug}.png share images (1200×630) for each product page. For each: file name · where it is used · size · background · notes, plus a ready-to-paste image prompt in its own code block. Each prompt must:
 say to attach the hero reference image (and the section 9 reference for the cover composition);
-use the brand colours (sky #0B5FD9, navy #032D60, chartreuse #D6FF3D, tangerine #FF6A3D, cloud #F3F8FF);
+use the brand colours (sky #0B5FD9, navy #032D60, chartreuse #A6E9C5, tangerine #FF6A3D, cloud #F3F8FF);
 quote any text exactly;
 end with the negatives: no Salesforce logo, no star ratings, no fake reviews, no gradients, no extra text.
 C. Placeholder check: list every placeholder in data/products.ts and the vote options (prices, badges, percentages, product names) so the user can replace them with real values before launch.

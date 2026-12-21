@@ -12,7 +12,7 @@ Use the same stack (Next.js App Router, TypeScript, Tailwind, GSAP 3 + @gsap/rea
 
 Tokens (reminder)
 
-sky #0B5FD9 · navy #032D60 · cloud #F3F8FF · cyan #8ED0FF · chartreuse #D6FF3D (buttons, correct; navy text) · tangerine #FF6A3D (weak / wrong; fills with navy text or dots, never body text on sky) · white · paleBlue #E3EFFF · slate #4A5B78 · lcdInk on navy screens = chartreuse #D6FF3D.
+sky #0B5FD9 · navy #032D60 · cloud #F3F8FF · cyan #8ED0FF · chartreuse #A6E9C5 (buttons, correct; navy text) · tangerine #FF6A3D (weak / wrong; fills with navy text or dots, never body text on sky) · white · paleBlue #E3EFFF · slate #4A5B78 · lcdInk on navy screens = chartreuse #A6E9C5.
 
 Fonts: display Cabinet Grotesk Extrabold (tracking −0.04em) · UI General Sans 500/600 · mono JetBrains Mono · LCD DSEG7 Classic.
 

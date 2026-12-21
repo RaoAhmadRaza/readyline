@@ -9,7 +9,7 @@ Do not generate images. Do not use stock images or external image URLs.
 1. Reuse
 Same stack (Next.js App Router, TypeScript, Tailwind, GSAP 3 + @gsap/react, ScrollTrigger, SplitText, DrawSVG, Flip, Lenis).
 Same tokens, fonts, lib/motion.ts eases (out, pop, spring, soft), and the Lcd, Clouds, Grain and AnswerOption components.
-Tokens: cloud #F3F8FF (background) · white (panel) · navy #032D60 · cyan #8ED0FF (clouds at 45%, dividers) · chartreuse #D6FF3D · tangerine #FF6A3D · tangerine tint #FFF1EB · slate #4A5B78 · grey outline #C9D3E0.
+Tokens: cloud #F3F8FF (background) · white (panel) · navy #032D60 · cyan #8ED0FF (clouds at 45%, dividers) · chartreuse #A6E9C5 · tangerine #FF6A3D · tangerine tint #FFF1EB · slate #4A5B78 · grey outline #C9D3E0.
 2. Fixes to the reference image (the grid must match the warning)
 
 The image shows about 33 blank squares but the warning says "3 blank · 5 flagged", and only 4 squares are flagged. Use a consistent review-before-submit moment instead:

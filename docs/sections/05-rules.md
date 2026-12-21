@@ -16,7 +16,7 @@ lcd: string
 interactive: boolean
 onAttempt(): void
 allowReady: boolean (when false, dragging to READY is refused and springs back, exactly as in the hero)
-Tokens: sky #0B5FD9 (background) · navy #032D60 · cyan #8ED0FF (large text only on sky) · chartreuse #D6FF3D · tangerine #FF6A3D · white · paleBlue #E3EFFF.
+Tokens: sky #0B5FD9 (background) · navy #032D60 · cyan #8ED0FF (large text only on sky) · chartreuse #A6E9C5 · tangerine #FF6A3D · white · paleBlue #E3EFFF.
 2. Fixes to the reference image
 The Setup tag must read "Setup 57%", not 58%. (Two mocks = 14 Setup questions; 8 of 14 = 57%; 60% needs 9 of 14. This matches section 4.)
 The sticker uses proper quote marks: We never say ‘you will pass’.

@@ -14,7 +14,7 @@ export const PIN_QUERY =
     : "not all";
 
 /** GSAP animates colours from plain values, so these repeat the theme tokens. */
-export const COLOR = { navy: "#032d60", chartreuse: "#d6ff3d", tangerine: "#ff6a3d" } as const;
+export const COLOR = { navy: "#032d60", chartreuse: "#a6e9c5", tangerine: "#ff6a3d" } as const;
 
 /** 1 when moving to a later step, -1 when moving back. */
 export type Direction = 1 | -1;

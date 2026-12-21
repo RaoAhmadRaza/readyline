@@ -10,7 +10,7 @@ Do not generate images. Do not use stock images or external image URLs.
 
 Use the same stack (Next.js App Router, TypeScript, Tailwind, GSAP 3 + @gsap/react, ScrollTrigger, SplitText, DrawSVG, Flip, TextPlugin, Lenis). Reuse the same tokens, fonts, lib/motion.ts eases (out, pop, spring, soft) and the Sticker, Clouds and Grain components. Reuse the answer-row states from section 2's QuestionPhone, and extract them into a shared AnswerOption component if you haven't already.
 
-Tokens: sky #0B5FD9 · navy #032D60 · editor navy #021F45 · cloud #F3F8FF · cyan #8ED0FF · chartreuse #D6FF3D · tangerine #FF6A3D · white · paleBlue #E3EFFF · slate #4A5B78.
+Tokens: sky #0B5FD9 · navy #032D60 · editor navy #021F45 · cloud #F3F8FF · cyan #8ED0FF · chartreuse #A6E9C5 · tangerine #FF6A3D · white · paleBlue #E3EFFF · slate #4A5B78.
 
 Fonts: display Cabinet Grotesk Extrabold · UI General Sans · code JetBrains Mono (ligatures off).
 
@@ -34,7 +34,7 @@ Question drawer (bottom): cloud #F3F8FF, bottom corners 28px. The question is se
 Sticker: chartreuse pill sticker "B2C only" (navy display 30px), rotated −12°, overlapping the editor's top-left corner.
 Syntax theme (build-time highlighting with Shiki and a custom theme)
 Token	Colour
-keywords and called functions (server.append, function, var, module, isdecorate)	chartreuse #D6FF3D
+keywords and called functions (server.append, function, var, module, isdecorate)	chartreuse #A6E9C5
 strings and attribute values	cyan #8ED0FF
 identifiers and punctuation	white
 comments	paleBlue at 60%

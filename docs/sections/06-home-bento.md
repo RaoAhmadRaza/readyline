@@ -9,7 +9,7 @@ Do not generate images. Do not use stock images or external image URLs.
 1. Reuse
 Same stack (Next.js App Router, TypeScript, Tailwind, GSAP 3 + @gsap/react, ScrollTrigger, SplitText, DrawSVG, Flip, Lenis).
 Same tokens, fonts, lib/motion.ts eases (out, pop, spring, soft), and the Lcd, Sticker, Clouds and Grain components.
-Tokens: navy #032D60 (background) · cloud #F3F8FF (cards) · cyan #8ED0FF (the "weak" card and the eyebrow, large text only on navy) · chartreuse #D6FF3D · tangerine #FF6A3D · white · paleBlue #E3EFFF · slate #4A5B78 · lcdBg #B9C4A6 · lcdInk #1F2A14.
+Tokens: navy #032D60 (background) · cloud #F3F8FF (cards) · cyan #8ED0FF (the "weak" card and the eyebrow, large text only on navy) · chartreuse #A6E9C5 · tangerine #FF6A3D · white · paleBlue #E3EFFF · slate #4A5B78 · lcdBg #B9C4A6 · lcdInk #1F2A14.
 2. Fixes to the reference image
 "Setup 58%" must read "Setup 57%", to match sections 4 and 5 (8 of 14 Setup questions over two mocks).
 Week strip logic: days after "today" can't already be studied. Set today = Sat:
