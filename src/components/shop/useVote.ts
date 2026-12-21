@@ -9,7 +9,7 @@ const TIMEOUT_MS = 6000;
 
 const noSubscription = () => () => {};
 
-const readVote = () => {
+export const readVote = () => {
   try {
     const saved = window.localStorage.getItem(KEY);
     return voteOptions.find(({ id }) => id === saved)?.id ?? null;
@@ -18,7 +18,7 @@ const readVote = () => {
   }
 };
 
-const saveVote = (id: string) => {
+export const saveVote = (id: string) => {
   try {
     window.localStorage.setItem(KEY, id);
   } catch {

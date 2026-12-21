@@ -1,0 +1,672 @@
+/* /exams: pick an exam, vote for the next. App page: CSS-only motion, short and calm; none with reduced motion. */
+
+@layer components {
+  .exams-page {
+    --exams-border: #c9d3e0;
+    --exams-mint: var(--color-chartreuse); /* soft mint #a6e9c5 */
+    --exams-mint-hover: #93dcb4;
+    --exams-shadow: 0 24px 48px -24px rgb(3 45 96 / 0.22);
+    /* The shop covers read these from their section; this page provides them. */
+    --mono-bold: var(--font-mono-bold), var(--font-mono);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --pop: cubic-bezier(0.34, 1.7, 0.6, 1);
+    position: relative;
+    overflow-x: clip;
+    padding: 40px 24px 56px;
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .exams-page :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .exams-clouds {
+    position: absolute;
+    inset: 0;
+    color: var(--color-cyan);
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .exams-col {
+    position: relative;
+    max-width: 1120px;
+    margin-inline: auto;
+  }
+
+  /* ---------- Top band ---------- */
+
+  .exams-head {
+    text-align: center;
+  }
+
+  .exams-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  .exams-title {
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: clamp(48px, 6vw, 80px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .exams-sub {
+    margin-top: 14px;
+    font-size: 20px;
+    color: var(--color-slate);
+  }
+
+  /* ---------- Exam cards ---------- */
+
+  .exams-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .exams-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid var(--exams-border);
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: var(--exams-shadow);
+  }
+
+  .exams-card:has(.exams-cta:focus-visible) {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  .exams-page .exams-cta:focus-visible {
+    outline: none;
+  }
+
+  .exams-cover .shop-cover {
+    aspect-ratio: 16 / 9;
+  }
+
+  /* The posters are drawn for 16:10; at 16:9 the code and scenario cards move up so their last line stays in. */
+  .exams-cover :is(.shop-code-layer, .shop-scenario-layer, .shop-bubble-layer) {
+    top: 15cqw;
+  }
+
+  /* The covers' idle loops belong to the landing page. Here they only move on hover (below). */
+  .exams-page .shop-cover *,
+  .exams-page .shop-cover *::after {
+    animation: none;
+  }
+
+  .exams-card[data-status="coming-soon"] .exams-cover {
+    opacity: 0.7;
+  }
+
+  .exams-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 8px 8px 0;
+  }
+
+  .exams-name {
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .exams-facts {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--color-slate);
+  }
+
+  .exams-label {
+    margin-top: 22px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  .exams-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .exams-bar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .exams-bar-name {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  .exams-bar {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-pale-blue);
+  }
+
+  .exams-bar-fill {
+    display: block;
+    width: var(--w);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-sky);
+    transform-origin: left;
+  }
+
+  .exams-bar-pct {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    text-align: right;
+  }
+
+  .exams-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--exams-border);
+  }
+
+  .exams-body > .exams-bars {
+    margin-bottom: 20px;
+  }
+
+  .exams-checked {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-slate);
+  }
+
+  /* Holds the chip's height on every card, chip or not, so nothing shifts. */
+  .exams-chip-slot {
+    position: relative;
+    height: 26px;
+    margin-top: 8px;
+  }
+
+  .exams-chip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--color-navy);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+    visibility: hidden;
+  }
+
+  .exams-card[data-rl-state="check-finished"] [data-chip="check-finished"],
+  .exams-card[data-rl-state="check-progress"] [data-chip="check-progress"] {
+    visibility: visible;
+  }
+
+  .exams-cta,
+  .exams-soon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .exams-cta {
+    background: var(--exams-mint);
+  }
+
+  /* Stretched link: the whole card is the target, and the pill stays the only tab stop. */
+  .exams-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+  }
+
+  .exams-arrow {
+    display: inline-block;
+  }
+
+  .exams-soon {
+    border: 1.5px solid var(--color-slate);
+    color: var(--color-slate);
+  }
+
+  .exams-card[data-status="coming-soon"] {
+    cursor: default;
+  }
+
+  /* ---------- Vote card ---------- */
+
+  .exams-vote {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    align-items: center;
+    gap: 32px;
+    margin-top: 40px;
+    padding: 24px;
+    border: 2.5px dashed rgb(74 91 120 / 0.4);
+    border-radius: 28px;
+    background: var(--color-cloud);
+  }
+
+  .exams-vote-cover .shop-cover {
+    aspect-ratio: 4 / 3;
+  }
+
+  .exams-vote-title {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .exams-vote-text {
+    margin-top: 6px;
+    font-size: 17px;
+    color: var(--color-slate);
+  }
+
+  .exams-vote-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .exams-vote-pill {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 12px;
+    min-width: 180px;
+    min-height: 56px;
+    padding: 8px 16px;
+    overflow: hidden;
+    border: 1.5px solid var(--color-navy);
+    border-radius: 16px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .exams-vote-pill:has(input:disabled) {
+    cursor: default;
+  }
+
+  .exams-vote-pill:has(input:focus-visible) {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  .exams-vote-radio {
+    position: relative;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--color-navy);
+    border-radius: 50%;
+    background: #fff;
+    transition:
+      background-color 120ms var(--ease),
+      box-shadow 120ms var(--ease);
+  }
+
+  .exams-vote-pill[data-picked] .exams-vote-radio {
+    background: var(--color-navy);
+    box-shadow: inset 0 0 0 4px #fff;
+  }
+
+  .exams-vote-label {
+    position: relative;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .exams-vote-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--pct);
+    background: var(--color-pale-blue);
+    transition: width 300ms var(--ease);
+
+    @starting-style {
+      width: 0;
+    }
+  }
+
+  .exams-vote-pill[data-picked] .exams-vote-bar {
+    background: var(--exams-mint);
+  }
+
+  .exams-vote-pct {
+    position: relative;
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    transition: opacity 150ms;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .exams-vote-radio {
+    z-index: 1;
+  }
+
+  .exams-vote-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 18px;
+  }
+
+  .exams-vote-button {
+    display: inline-grid;
+    place-items: center;
+    min-width: 120px;
+    min-height: 52px;
+    padding: 0 30px;
+    border-radius: 999px;
+    background: var(--color-navy);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .exams-vote-help {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-slate);
+  }
+
+  .exams-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgb(255 255 255 / 0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: exams-spin 0.8s linear infinite;
+  }
+
+  .exams-email {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 200ms var(--ease);
+
+    @starting-style {
+      grid-template-rows: 0fr;
+    }
+  }
+
+  .exams-email-inner {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+
+  .exams-email-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .exams-email-row input {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 20px;
+    border: 1.5px solid var(--exams-border);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 16px;
+  }
+
+  .exams-email-inner .exams-vote-help {
+    margin-top: 8px;
+  }
+
+  .exams-notice {
+    margin-top: 28px;
+    font-size: 15px;
+    color: var(--color-slate);
+  }
+
+  /* ---------- Motion ---------- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .exams-card {
+      transition:
+        translate 150ms var(--ease),
+        scale 100ms var(--ease),
+        box-shadow 150ms var(--ease),
+        border-color 150ms var(--ease);
+    }
+
+    .exams-cover .shop-layer {
+      transition: translate 150ms var(--ease);
+    }
+
+    .exams-card .shop-switch [data-lamp="notyet"] {
+      opacity: 0.8;
+      transition: opacity 150ms var(--ease);
+    }
+
+    .exams-cta,
+    .exams-arrow {
+      transition:
+        background-color 120ms var(--ease),
+        translate 120ms var(--ease);
+    }
+
+    .exams-card[data-status="active"]:active {
+      scale: 0.99;
+    }
+
+    /* Bars wait at zero until the cards are on screen, then grow once. Without JavaScript they are simply full. */
+    @media (scripting: enabled) {
+      .exams-bar-fill {
+        transition: scale 300ms var(--ease) calc(var(--i) * 40ms);
+      }
+
+      .exams-grid:not([data-bars-in]) .exams-bar-fill {
+        scale: 0 1;
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .exams-card[data-status="active"]:is(:hover, :focus-within) {
+        translate: 0 -6px;
+        border-color: rgb(3 45 96 / 0.4);
+        box-shadow: 0 32px 56px -24px rgb(3 45 96 / 0.34);
+      }
+
+      .exams-card[data-status="active"]:is(:hover, :focus-within) :is(.shop-code-layer, .shop-scenario-layer) {
+        translate: -4px -4px;
+      }
+
+      .exams-card[data-status="active"]:is(:hover, :focus-within) .shop-switch-layer {
+        translate: 4px -2px;
+      }
+
+      .exams-card[data-status="active"]:hover .shop-cover [data-lever-offset] {
+        animation: exams-try 260ms var(--ease);
+      }
+
+      .exams-card[data-status="active"]:hover .shop-switch [data-lamp="notyet"] {
+        opacity: 1;
+      }
+
+      .exams-card[data-status="active"]:hover .shop-cover .shop-bubble i {
+        animation: exams-type 180ms ease-in-out;
+      }
+
+      .exams-card[data-status="active"]:hover .shop-cover .shop-bubble i:nth-child(2) {
+        animation-delay: 60ms;
+      }
+
+      .exams-card[data-status="active"]:hover .shop-cover .shop-bubble i:nth-child(3) {
+        animation-delay: 120ms;
+      }
+
+      .exams-cta:hover {
+        background: var(--exams-mint-hover);
+      }
+
+      .exams-card:hover .exams-arrow {
+        translate: 3px 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exams-page *,
+    .exams-page *::before,
+    .exams-page *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  @keyframes exams-try {
+    40% {
+      rotate: 8deg;
+    }
+  }
+
+  @keyframes exams-type {
+    50% {
+      translate: 0 -45%;
+    }
+  }
+
+  @keyframes exams-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* ---------- Sizes ---------- */
+
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .exams-cover .shop-cover {
+      aspect-ratio: 16 / 10;
+    }
+
+    .exams-cover :is(.shop-code-layer, .shop-scenario-layer, .shop-bubble-layer) {
+      top: 18cqw;
+    }
+  }
+
+  @media (max-width: 1023.98px) {
+
+    .exams-bar-row {
+      grid-template-columns: minmax(0, 1fr) 44px;
+      gap: 6px 12px;
+    }
+
+    .exams-bar-name {
+      grid-column: 1 / -1;
+    }
+
+    .exams-foot {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .exams-page {
+      padding: 28px 16px 40px;
+    }
+
+    .exams-sub {
+      font-size: 17px;
+    }
+
+    .exams-grid {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 28px;
+    }
+
+    .exams-cover .shop-cover {
+      aspect-ratio: 16 / 9;
+    }
+
+    .exams-name {
+      font-size: 28px;
+    }
+
+    .exams-vote {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      padding: 16px;
+    }
+
+    .exams-vote-cover .shop-cover {
+      aspect-ratio: 16 / 9;
+    }
+
+    .exams-vote-title {
+      font-size: 30px;
+    }
+
+    .exams-vote-options {
+      flex-direction: column;
+    }
+
+    .exams-vote-pill {
+      flex: none;
+    }
+
+    .exams-vote-button {
+      width: 100%;
+    }
+
+    .exams-email-row {
+      flex-direction: column;
+    }
+  }
+}

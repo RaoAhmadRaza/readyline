@@ -7,8 +7,8 @@ const CLOUDS = [
   { left: "78%", top: "73%", width: "18%" },
 ];
 
-export const AgentforceCover = ({ cloud, badge }: Pick<Product, "cloud" | "badge">) => (
-  <CoverFrame tone="navy" clouds={CLOUDS} cloud={cloud} badge={{ ...badge, tilt: -6 }}>
+export const AgentforceCover = ({ cloud, badge }: Pick<Product, "cloud"> & { badge?: Product["badge"] }) => (
+  <CoverFrame tone="navy" clouds={CLOUDS} cloud={cloud} badge={badge && { ...badge, tilt: -6 }}>
     <CoverLayer depth={16} enter="pop" className="shop-bubble-layer">
       <div className="shop-bubble">
         <i />

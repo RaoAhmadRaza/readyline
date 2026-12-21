@@ -7,8 +7,8 @@ const CLOUDS = [
   { left: "6%", top: "83%", width: "17%" },
 ];
 
-export const B2CCover = ({ cloud, badge }: Pick<Product, "cloud" | "badge">) => (
-  <CoverFrame tone="sky" clouds={CLOUDS} cloud={cloud} badge={{ ...badge, tilt: 6 }}>
+export const B2CCover = ({ cloud, badge }: Pick<Product, "cloud"> & { badge?: Product["badge"] }) => (
+  <CoverFrame tone="sky" clouds={CLOUDS} cloud={cloud} badge={badge && { ...badge, tilt: 6 }}>
     <CoverLayer depth={10} enter="left" className="shop-code-layer">
       <div className="shop-code">
         <p>
