@@ -1023,6 +1023,14 @@
     }
   }
 
+  /* ---------- motion="none" (study guide pages): every change is instant ---------- */
+
+  .qc-card[data-motion="none"],
+  .qc-card[data-motion="none"] * {
+    transition: none !important;
+    animation: none !important;
+  }
+
   /* ---------- Reduced motion: every change is instant ---------- */
 
   @media (prefers-reduced-motion: reduce) {
