@@ -1,0 +1,890 @@
+/* /pricing: one offer, said plainly. App page: CSS-only motion, steady cards, none with reduced motion. */
+
+@layer components {
+  .pricing-page {
+    --pricing-border: #c9d3e0;
+    --pricing-hair: #d9e1ec;
+    --pricing-mint: var(--color-chartreuse); /* soft mint #a6e9c5 */
+    --pricing-mint-hover: #93dcb4;
+    --pricing-shadow: 0 18px 40px -24px rgb(3 45 96 / 0.22);
+    position: relative;
+    overflow-x: clip;
+    padding: 40px 24px 64px;
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .pricing-page :focus-visible,
+  .pricing-dialog :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .pricing-clouds {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 260px;
+    color: var(--color-cyan);
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .pricing-col {
+    position: relative;
+    max-width: 1120px;
+    margin-inline: auto;
+  }
+
+  /* ---------- Top band ---------- */
+
+  .pricing-top {
+    text-align: center;
+  }
+
+  .pricing-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  .pricing-title {
+    max-width: 16ch;
+    margin: 12px auto 0;
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .pricing-sub {
+    margin-top: 14px;
+    font-size: 19px;
+    color: var(--color-slate);
+  }
+
+  /* ---------- Cards: one grid of rows shared by all three through subgrid ---------- */
+
+  .pricing-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* header · 9 feature rows · picker · button */
+    grid-template-rows: auto repeat(9, auto) auto auto;
+    column-gap: 24px;
+    margin-top: 64px;
+  }
+
+  .pricing-card {
+    position: relative;
+    display: grid;
+    grid-row: 1 / span 12;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    padding: 28px;
+    border: 1px solid var(--pricing-border);
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: var(--pricing-shadow);
+  }
+
+  /* Raised as a whole, so its rows still sit on the shared lines. The 2 px border's second pixel is an inset shadow. */
+  .pricing-card[data-plan="full"] {
+    transform: translateY(-16px);
+    border-color: var(--color-navy);
+    box-shadow:
+      inset 0 0 0 1px var(--color-navy),
+      0 28px 56px -24px rgb(3 45 96 / 0.35);
+  }
+
+  .pricing-head {
+    position: relative;
+    padding-bottom: 20px;
+  }
+
+  .pricing-name {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .pricing-price {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .pricing-once {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-slate);
+  }
+
+  /* Development only: a reminder that the price is not confirmed. Never in production builds. */
+  .pricing-tbc {
+    margin-left: auto;
+    padding: 2px 8px;
+    border: 1.5px dashed var(--color-tangerine);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-navy);
+  }
+
+  .pricing-note {
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-slate);
+  }
+
+  .pricing-dl {
+    display: grid;
+    grid-row: 2 / span 9;
+    grid-template-rows: subgrid;
+  }
+
+  .pricing-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--pricing-hair);
+  }
+
+  .pricing-row:last-child {
+    border-bottom: 1px solid var(--pricing-hair);
+  }
+
+  .pricing-row dt {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .pricing-row dd {
+    flex: none;
+    max-width: 48%;
+    text-align: right;
+  }
+
+  .pricing-tick {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--pricing-mint);
+    vertical-align: middle;
+  }
+
+  .pricing-tick svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .pricing-dash {
+    display: inline-block;
+    min-width: 28px;
+    text-align: center;
+    color: var(--color-slate);
+  }
+
+  .pricing-pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--color-pale-blue);
+    font-family: var(--font-mono-bold), var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .pricing-text {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .pricing-text[data-strong] {
+    font-weight: 600;
+  }
+
+  .pricing-keys {
+    display: none;
+  }
+
+  /* ---------- Exam picker (Full card) ---------- */
+
+  .pricing-picker {
+    grid-row: 11;
+    padding-top: 20px;
+  }
+
+  .pricing-picker-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  .pricing-radios {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .pricing-radio {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 14px;
+    border: 1.5px solid var(--pricing-border);
+    border-radius: 14px;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 120ms ease-out,
+      background-color 120ms ease-out,
+      box-shadow 120ms ease-out;
+  }
+
+  /* 2 px when chosen: the extra half pixel is an inset shadow, so the card never changes size. */
+  .pricing-radio[data-checked] {
+    border-color: var(--color-navy);
+    background: var(--color-pale-blue);
+    box-shadow: inset 0 0 0 0.5px var(--color-navy);
+  }
+
+  .pricing-radio-dot {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--color-navy);
+    border-radius: 50%;
+    background: #fff;
+    transition: box-shadow 120ms ease-out, background-color 120ms ease-out;
+  }
+
+  .pricing-radio[data-checked] .pricing-radio-dot {
+    background: var(--color-navy);
+    box-shadow: inset 0 0 0 3px var(--color-pale-blue);
+  }
+
+  .pricing-radio-text {
+    display: grid;
+  }
+
+  .pricing-radio-cloud {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--color-slate);
+  }
+
+  .pricing-radio-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* ---------- Buttons: every state fills the same 52 px slot ---------- */
+
+  .pricing-action {
+    grid-row: 12;
+    padding-top: 24px;
+  }
+
+  .pricing-button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 52px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease-out,
+      transform 100ms ease-out;
+  }
+
+  .pricing-button:active {
+    transform: scale(0.98);
+  }
+
+  .pricing-button-outline {
+    border: 2px solid var(--color-navy);
+  }
+
+  .pricing-button-outline:hover {
+    background: #f7faff;
+  }
+
+  .pricing-button-mint {
+    background: var(--pricing-mint);
+  }
+
+  .pricing-button-mint:hover {
+    background: var(--pricing-mint-hover);
+  }
+
+  /* Both labels share one cell, so the crossfade never changes the width. */
+  .pricing-button-add,
+  .pricing-button-in {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 120ms ease-out;
+  }
+
+  .pricing-button-in,
+  .pricing-button[data-in-cart] .pricing-button-add {
+    opacity: 0;
+  }
+
+  .pricing-button[data-in-cart] .pricing-button-in {
+    opacity: 1;
+  }
+
+  .pricing-cart-icon {
+    width: 22px;
+    height: 22px;
+    transition: transform 120ms ease-out;
+  }
+
+  .pricing-button:hover .pricing-cart-icon {
+    transform: translateX(2px);
+  }
+
+  .pricing-owned,
+  .pricing-signed-in {
+    display: flex;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 14px;
+  }
+
+  .pricing-owned {
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 18px;
+    background: var(--color-pale-blue);
+  }
+
+  .pricing-owned a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .pricing-owned-short {
+    display: none;
+  }
+
+  .pricing-signed-in {
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .cart-badge[data-pricing-bump] {
+    animation: pricing-bump 200ms ease-out;
+  }
+
+  @keyframes pricing-bump {
+    50% {
+      scale: 1.2;
+    }
+  }
+
+  /* ---------- Compare all (phones only) ---------- */
+
+  .pricing-compare {
+    display: none;
+  }
+
+  /* ---------- Refund, employer ---------- */
+
+  .pricing-refund {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-top: 48px;
+    padding: 28px 32px;
+    border-radius: 20px;
+    background: var(--color-pale-blue);
+  }
+
+  .pricing-refund-icon {
+    flex: none;
+    width: 48px;
+    height: 48px;
+  }
+
+  .pricing-refund > div {
+    padding-left: 28px;
+    border-left: 1.5px solid var(--color-navy);
+  }
+
+  .pricing-refund h2 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .pricing-refund p {
+    margin-top: 4px;
+    font-size: 17px;
+  }
+
+  .pricing-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .pricing-link span {
+    display: inline-block;
+    transition: transform 120ms ease-out;
+  }
+
+  .pricing-link:hover span {
+    transform: translateX(2px);
+  }
+
+  .pricing-employer {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 28px;
+    padding: 0 12px;
+  }
+
+  .pricing-employer-icon {
+    flex: none;
+    width: 40px;
+    height: 40px;
+  }
+
+  .pricing-employer p {
+    padding-left: 20px;
+    border-left: 1.5px solid var(--pricing-border);
+    font-size: 17px;
+  }
+
+  /* ---------- Questions about price ---------- */
+
+  .pricing-faq {
+    margin-top: 56px;
+  }
+
+  .pricing-faq h2 {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .pricing-faq-list {
+    margin-top: 20px;
+    padding: 4px 28px;
+    border: 1px solid var(--pricing-border);
+    border-radius: 24px;
+    background: #fff;
+  }
+
+  .pricing-faq-item + .pricing-faq-item {
+    border-top: 1px solid var(--pricing-hair);
+  }
+
+  .pricing-faq-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 56px;
+    padding: 14px 0;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pricing-chevron {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    transition: transform 150ms ease-out;
+  }
+
+  .pricing-faq-trigger[data-panel-open] .pricing-chevron {
+    transform: rotate(180deg);
+  }
+
+  .pricing-faq-panel {
+    height: var(--accordion-panel-height);
+    overflow: hidden;
+    transition: height 200ms ease-out;
+  }
+
+  .pricing-faq-panel[data-starting-style],
+  .pricing-faq-panel[data-ending-style] {
+    height: 0;
+  }
+
+  .pricing-faq-panel p {
+    padding-bottom: 18px;
+    font-size: 17px;
+    color: var(--color-slate);
+  }
+
+  .pricing-notice {
+    margin-top: 40px;
+    font-size: 14px;
+    text-align: center;
+    color: var(--color-slate);
+  }
+
+  /* ---------- Account dialog ---------- */
+
+  .pricing-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(3 45 96 / 0.4);
+    transition: opacity 150ms ease-out;
+  }
+
+  .pricing-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 61;
+    width: min(440px, calc(100vw - 32px));
+    padding: 28px;
+    border-radius: 24px;
+    background: #fff;
+    color: var(--color-navy);
+    translate: -50% -50%;
+    transition:
+      opacity 150ms ease-out,
+      scale 150ms ease-out;
+  }
+
+  .pricing-backdrop[data-starting-style],
+  .pricing-backdrop[data-ending-style],
+  .pricing-dialog[data-starting-style],
+  .pricing-dialog[data-ending-style] {
+    opacity: 0;
+  }
+
+  .pricing-dialog[data-starting-style],
+  .pricing-dialog[data-ending-style] {
+    scale: 0.98;
+  }
+
+  .pricing-dialog-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+  }
+
+  .pricing-dialog-text {
+    margin-top: 6px;
+    color: var(--color-slate);
+  }
+
+  .pricing-dialog-list {
+    display: grid;
+    gap: 6px;
+    margin-top: 16px;
+    padding-left: 20px;
+    list-style: disc;
+  }
+
+  .pricing-dialog-form {
+    display: grid;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .pricing-dialog-form label {
+    font-weight: 600;
+  }
+
+  .pricing-dialog-form input {
+    height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--pricing-border);
+    border-radius: 12px;
+    font-size: 17px;
+  }
+
+  .pricing-dialog-note {
+    min-height: 1.4em;
+    font-size: 14px;
+    color: var(--color-slate);
+  }
+
+  .pricing-dialog-close {
+    display: block;
+    margin: 14px auto 0;
+    min-height: 44px;
+    padding: 0 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* ---------- Tablet ---------- */
+
+  @media (max-width: 1023.98px) {
+    .pricing-cards {
+      column-gap: 16px;
+    }
+
+    .pricing-card {
+      padding: 20px;
+    }
+
+    .pricing-price {
+      font-size: 40px;
+    }
+
+    .pricing-radio {
+      gap: 10px;
+      padding: 8px 10px;
+    }
+
+    /* Narrow cards: "Access until …" keeps the panel inside the 52 px slot. */
+    .pricing-owned {
+      padding: 0 12px;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .pricing-owned-long {
+      display: none;
+    }
+
+    .pricing-owned-short {
+      display: inline;
+    }
+  }
+
+  /* ---------- Phone: Full first, compact cards, then the table ---------- */
+
+  @media (max-width: 767.98px) {
+    .pricing-page {
+      padding: 28px 16px 56px;
+    }
+
+    .pricing-title {
+      font-size: 36px;
+    }
+
+    .pricing-sub {
+      font-size: 17px;
+    }
+
+    .pricing-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 36px;
+    }
+
+    .pricing-card {
+      display: flex;
+      flex-direction: column;
+      padding: 22px;
+    }
+
+    .pricing-card[data-plan="full"] {
+      order: -2;
+      transform: none;
+    }
+
+    .pricing-card[data-plan="free"] {
+      order: -1;
+    }
+
+    .pricing-dl {
+      display: none;
+    }
+
+    .pricing-keys {
+      display: grid;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--pricing-hair);
+      font-size: 15px;
+    }
+
+    .pricing-keys li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pricing-keys li::before {
+      content: "";
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-navy);
+    }
+
+    .pricing-compare {
+      display: block;
+      margin-top: 40px;
+    }
+
+    .pricing-compare h2 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .pricing-table-wrap {
+      margin-top: 14px;
+      overflow-x: auto;
+      border: 1px solid var(--pricing-border);
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .pricing-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .pricing-table caption {
+      padding: 14px 14px 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-align: left;
+      color: var(--color-slate);
+    }
+
+    .pricing-table th,
+    .pricing-table td {
+      padding: 10px 6px;
+      border-top: 1px solid var(--pricing-hair);
+      vertical-align: middle;
+    }
+
+    .pricing-table thead th {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .pricing-table th[scope="row"] {
+      position: sticky;
+      left: 0;
+      padding-left: 14px;
+      background: #fff;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .pricing-table td {
+      width: 22%;
+      text-align: center;
+    }
+
+    .pricing-table td:last-child {
+      padding-right: 12px;
+    }
+
+    .pricing-table .pricing-text {
+      font-size: 13px;
+    }
+
+    .pricing-table .pricing-pill {
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
+    .pricing-refund {
+      align-items: flex-start;
+      gap: 16px;
+      padding: 22px;
+    }
+
+    .pricing-refund-icon {
+      width: 36px;
+      height: 36px;
+    }
+
+    .pricing-refund > div {
+      padding-left: 16px;
+    }
+
+    .pricing-employer {
+      align-items: flex-start;
+      padding: 0;
+    }
+
+    .pricing-employer p {
+      font-size: 16px;
+    }
+
+    .pricing-faq h2 {
+      font-size: 30px;
+    }
+
+    .pricing-faq-list {
+      padding: 4px 18px;
+    }
+
+    .pricing-faq-trigger {
+      font-size: 17px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pricing-page *,
+    .pricing-page *::before,
+    .pricing-page *::after,
+    .pricing-backdrop,
+    .pricing-dialog {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .cart-badge[data-pricing-bump] {
+      animation: none;
+    }
+  }
+}
