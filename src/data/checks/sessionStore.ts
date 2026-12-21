@@ -8,3 +8,6 @@ const latest = new Map<string, unknown>();
 export const saveLatestSession = (guestId: string, exam: string, session: unknown) => latest.set(`${guestId}:${exam}`, session);
 
 export const latestSession = (guestId: string, exam: string) => latest.get(`${guestId}:${exam}`) ?? null;
+
+/** The sign-in calls this once the guest's check has moved into an account. */
+export const forgetLatestSession = (guestId: string, exam: string) => latest.delete(`${guestId}:${exam}`);

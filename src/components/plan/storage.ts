@@ -45,6 +45,9 @@ function write(key: string, value: unknown) {
   }
 }
 
+/** The raw finished-check mirror (`rl:check:<exam>`), sent with the plan request; the server validates it. */
+export const readCheck = (exam: string) => parse(get(checkKey(exam)));
+
 export const writeDraft = (exam: string, inputs: PlanInputs) => write(draftKey(exam), inputs);
 export const writePlan = (exam: string, plan: StoredPlan) => write(planKey(exam), plan);
 

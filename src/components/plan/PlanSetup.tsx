@@ -28,7 +28,7 @@ import {
 } from "./logic";
 import { PlanGuard } from "./PlanGuard";
 import { SubmitBar, TimeZoneLine } from "./PlanFooter";
-import { restoreFrom, useDeviceState, writeDraft, writePlan } from "./storage";
+import { readCheck, restoreFrom, useDeviceState, writeDraft, writePlan } from "./storage";
 import { TimeQuestion, type Pulse } from "./TimeQuestion";
 
 type Shown = { date: DateErrorCode | null; days: Weekday[]; allZero: boolean };
@@ -160,6 +160,8 @@ export function PlanSetup({ exam }: { exam: { slug: string } }) {
         body: JSON.stringify({
           exam: exam.slug,
           checkSessionId,
+          // The finished check this device holds; the mock server ranks the plan from it.
+          check: readCheck(exam.slug),
           examDate: inputs.noDate ? null : inputs.examDate,
           minutesByWeekday: inputs.minutes,
           timeZone: inputs.timeZone,

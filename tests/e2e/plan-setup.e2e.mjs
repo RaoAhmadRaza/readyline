@@ -78,6 +78,8 @@ test("fill in and submit: the right payload, then the plan preview", async () =>
   assert.deepEqual(body, {
     exam: SLUG,
     checkSessionId: "sess-1",
+    // Screen 8: the device's finished check, so the server can rank the plan.
+    check: check(10),
     examDate: dateIn(34),
     minutesByWeekday: WEEK,
     timeZone: ZONE,
