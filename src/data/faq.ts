@@ -1,7 +1,9 @@
 /** The FAQ: what the section shows, what it searches and what search engines read. */
 
-// Placeholders until they are confirmed: the address, the reply time here, and the refund rule below.
-export const SUPPORT_EMAIL = "support@YOURDOMAIN";
+// The address and the reply time must match src/config/support.ts (tests/contact.test.mjs fails if they drift);
+// written out here because this file has no imports, so node --test can load it. The refund rule below is still a
+// placeholder until it is confirmed.
+export const SUPPORT_EMAIL = "support@readyline.example";
 export const SUPPORT_TEXT = "Still stuck? Email us. We reply within one working day.";
 
 /** The rest wait behind "Show 4 more". */
