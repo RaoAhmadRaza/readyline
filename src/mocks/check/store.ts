@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { CheckAnswer, CheckSession } from "@/components/check/types";
 import type { CheckBody, QuestionPublic } from "@/components/question/types";
+import { forgetLatestSession, saveLatestSession } from "@/data/checks/sessionStore";
 import { score } from "@/mocks/verdict";
 import { bankItem, checkItems, drafts, SECTION_WEIGHTS, toAnswerKey, toPublic } from "./bank";
 import { answerSlots, arrangeOptions, CHECK_LENGTH, parseSessionId, pickVersion, seededRandom, sessionIdFor, topSection, type Version } from "./logic";
@@ -17,6 +18,20 @@ const draftCount = drafts().length;
 if (draftCount > 0) console.warn(`[check] ${draftCount} check questions are drafts (draft: true). Replace or approve them before launch.`);
 
 const orderFor = (exam: string, version: Version) => checkItems(exam, version)?.map((item) => item.id);
+
+/** Keeps a session, also where the result page and the plan look for this guest's latest one. */
+function save(session: CheckSession) {
+  store.sessions.set(session.id, session);
+  saveLatestSession(session.guestId, session.exam, session);
+}
+
+/** "Start over": drops an unfinished check. A finished one stays, so a retake still gets the other version. */
+export function abandon(id: string, guestId: string | null) {
+  const session = store.sessions.get(id);
+  if (!guestId || session?.guestId !== guestId || session.status === "finished") return;
+  store.sessions.delete(id);
+  forgetLatestSession(guestId, session.exam);
+}
 
 /** Resumes this guest's latest session for the exam, or makes a new one when asked to retake or start over. */
 export function startSession(exam: string, guestId: string, mode: "resume" | "retake" | "restart"): CheckSession | null {
@@ -77,7 +92,9 @@ export function answer(session: CheckSession, input: AnswerInput): CheckAnswer |
   if (stored) return stored;
 
   const question = questionAt(session, index)!;
-  const result = score(question, toAnswerKey(bankItem(input.questionId)!), input);
+  const scored = score(question, toAnswerKey(bankItem(input.questionId)!), input);
+  // In the order this learner saw the options: the review page letters them by it.
+  const result = { ...scored, reasons: Object.fromEntries(question.options.map(({ id }) => [id, scored.reasons[id]])) };
   const saved: CheckAnswer = {
     selected: input.dontKnow ? [] : input.selected,
     dontKnow: input.dontKnow,
@@ -87,14 +104,14 @@ export function answer(session: CheckSession, input: AnswerInput): CheckAnswer |
     at: new Date().toISOString(),
   };
   const answered = { ...session.answers, [input.questionId]: saved };
-  store.sessions.set(session.id, { ...session, answers: answered, current: Math.max(session.current, Object.keys(answered).length - 1) });
+  save({ ...session, answers: answered, current: Math.max(session.current, Object.keys(answered).length - 1) });
   return saved;
 }
 
 export function finish(session: CheckSession) {
   const answers = session.order.map((id) => session.answers[id]);
   if (answers.some((entry) => !entry) || answers.length !== CHECK_LENGTH) return null;
-  store.sessions.set(session.id, { ...session, status: "finished", current: CHECK_LENGTH - 1 });
+  save({ ...session, status: "finished", current: CHECK_LENGTH - 1 });
   const marks = session.order.map((id) => ({ section: bankItem(id)!.sectionName, correct: session.answers[id].correct }));
   return {
     resultUrl: `/exams/${session.exam}/check/result?session=${encodeURIComponent(session.id)}`,

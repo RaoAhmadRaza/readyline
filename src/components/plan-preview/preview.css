@@ -1,0 +1,1032 @@
+/* Screen 8: plan preview and the free account offer. CSS-only motion; all of it off with reduced motion. */
+
+@layer components {
+  .pp {
+    /* Re-resolved here so they pick up this page's preloaded fonts, not the layout's. */
+    --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+    --font-lcd: var(--font-dseg7), monospace;
+    --pp-header: 64px;
+    --pp-border: #c9d3e0;
+    --pp-lift: #0a3b78;
+    --pp-hover: #f7faff;
+    --pp-mint: var(--color-chartreuse);
+    --pp-mint-hover: color-mix(in srgb, var(--color-chartreuse), black 7%);
+    --pp-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  /* The site nav, solid: there is no hero under it here. */
+  .pp .nav {
+    height: var(--pp-header);
+    background: var(--color-sky);
+    box-shadow: 0 8px 24px -8px rgb(3 45 96 / 0.25);
+  }
+
+  .pp .nav-wordmark {
+    scale: 0.8235;
+  }
+
+  .pp :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  .pp-summary :focus-visible {
+    outline-color: var(--color-white);
+  }
+
+  /* The popover renders in a portal, outside .pp: no page variables here. */
+  .pp-pop :focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: 2px;
+  }
+
+  .pp-main {
+    min-height: 100vh;
+    padding: calc(var(--pp-header) + 40px) 0 96px;
+  }
+
+  .pp .qc-spinner {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    animation: pp-spin 700ms linear infinite;
+  }
+
+  /* ---------- Layout: one column on phones, main + sticky offer from 1024 px ---------- */
+
+  .pp-layout,
+  .pp-skeleton,
+  .pp-failed {
+    width: min(1240px, 100% - 32px);
+    margin-inline: auto;
+  }
+
+  .pp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-layout > * {
+    margin-bottom: 28px;
+  }
+
+  .pp-layout > .pp-check-wrap {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .pp-layout,
+    .pp-skeleton,
+    .pp-failed {
+      width: min(1240px, 100% - 48px);
+    }
+
+    .pp-layout,
+    .pp-skeleton {
+      grid-template-columns: minmax(0, 860px) 340px;
+      grid-template-rows: auto auto auto auto auto 1fr;
+      grid-template-areas:
+        "stale offer"
+        "summary offer"
+        "check offer"
+        "week offer"
+        "rest offer"
+        "links offer";
+      column-gap: 40px;
+      justify-content: center;
+    }
+
+    .pp-skeleton {
+      display: grid;
+    }
+
+    .pp-stale {
+      grid-area: stale;
+    }
+    .pp-summary {
+      grid-area: summary;
+    }
+    .pp-check-wrap {
+      grid-area: check;
+    }
+    .pp-week {
+      grid-area: week;
+    }
+    .pp-rest {
+      grid-area: rest;
+    }
+    .pp-links {
+      grid-area: links;
+    }
+
+    /* The column fills the grid area; the card sticks inside it. */
+    .pp-offer-col {
+      grid-area: offer;
+    }
+
+    /* Beats the base .pp-offer rule below, which sets relative for the pulse ring. */
+    .pp-offer-col > .pp-offer {
+      position: sticky;
+      top: calc(var(--pp-header) + 32px);
+    }
+  }
+
+  /* Rebuild: the old plan fades out (120 ms), the new one in (150 ms). */
+  .pp-layout :is(.pp-summary, .pp-week, .pp-rest) {
+    transition: opacity 150ms var(--pp-ease);
+  }
+
+  .pp-layout[data-swapping] :is(.pp-summary, .pp-week, .pp-rest) {
+    opacity: 0;
+    transition-duration: 120ms;
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .pp-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 22px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      transform 120ms ease;
+  }
+
+  .pp-pill:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .pp-pill:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Global tokens: the popover's pill sits outside .pp. */
+  .pp-pill-mint {
+    background: var(--color-chartreuse);
+    color: var(--color-navy);
+  }
+
+  .pp-pill-mint:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-chartreuse), black 7%);
+  }
+
+  .pp-pill-outline {
+    border-color: var(--color-navy);
+    background: var(--color-white);
+    color: var(--color-navy);
+  }
+
+  .pp-pill-outline:hover:not(:disabled) {
+    background: var(--pp-hover);
+  }
+
+  .pp-pill-outline:disabled {
+    border-color: var(--pp-border);
+    color: var(--color-slate);
+  }
+
+  .pp-pill-sm {
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 15px;
+  }
+
+  .pp-arrow {
+    display: inline-block;
+    transition: transform 150ms var(--pp-ease);
+  }
+
+  .pp-pill:hover .pp-arrow,
+  .pp-links a:hover [aria-hidden] {
+    transform: translateX(3px);
+  }
+
+  /* ---------- Stale plan ---------- */
+
+  .pp-stale {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+    padding: 16px 20px;
+    border: 1.5px solid rgb(3 45 96 / 0.2);
+    border-radius: 20px;
+    background: var(--color-white);
+  }
+
+  .pp-icon-lg {
+    width: 28px;
+    height: 28px;
+    flex: none;
+  }
+
+  .pp-stale-text {
+    flex: 1 1 240px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  /* ---------- Summary card ---------- */
+
+  .pp-summary {
+    padding: 36px;
+    border-radius: 28px;
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .pp-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-cyan);
+  }
+
+  .pp-h1 {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+
+  /* Focused by script on arrival (for screen readers), so no ring. */
+  .pp .pp-h1:focus-visible {
+    outline: none;
+  }
+
+  .pp-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .pp-fact {
+    padding: 14px 18px 16px;
+    border: 1px solid rgb(142 208 255 / 0.16);
+    border-radius: 16px;
+    background: var(--pp-lift);
+  }
+
+  .pp-fact-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #c9dcf5;
+  }
+
+  .pp-fact-value {
+    margin-top: 8px;
+    font-size: 38px;
+    color: var(--pp-mint);
+  }
+
+  .pp-summary-foot {
+    margin-top: 22px;
+    font-size: 15px;
+  }
+
+  .pp-on-navy-link {
+    color: var(--color-cyan);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Seven-segment text over its unlit segments. */
+  .pp-lcd {
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-lcd);
+    line-height: 1;
+    white-space: pre;
+  }
+
+  .pp-lcd-ghost {
+    opacity: 0.09;
+  }
+
+  .pp-lcd-ink {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ---------- Time check ---------- */
+
+  .pp-check-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows 200ms var(--pp-ease),
+      margin-bottom 200ms var(--pp-ease);
+  }
+
+  .pp-check-wrap[data-open] {
+    grid-template-rows: 1fr;
+    margin-bottom: 28px;
+  }
+
+  .pp-check-wrap > .pp-check {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pp-check {
+    border-left: 6px solid var(--color-tangerine);
+    border-radius: 20px;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 1.5px var(--pp-border);
+  }
+
+  .pp-check-row {
+    display: flex;
+    gap: 14px;
+    padding: 20px 24px;
+  }
+
+  .pp-check-row + .pp-check-row {
+    border-top: 1px solid var(--pp-border);
+  }
+
+  .pp-alert {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  .pp-check-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .pp-check-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  /* ---------- Week 1 ---------- */
+
+  .pp-week-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .pp-h2 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .pp-week-range {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--color-slate);
+  }
+
+  .pp-days {
+    /* Positioned, so the cards' absolutely placed screen-reader text stays inside the scroll strip. */
+    position: relative;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .pp-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 16px 12px;
+    border: 1.5px solid var(--pp-border);
+    border-radius: 18px;
+    background: var(--color-white);
+    animation: pp-rise 160ms var(--pp-ease) both;
+    animation-delay: calc(var(--pp-i, 0) * 40ms);
+  }
+
+  .pp-day[data-today] {
+    border: 2px solid var(--color-navy);
+  }
+
+  .pp-day[data-state="rest"] {
+    border-color: transparent;
+    background: var(--color-pale-blue);
+  }
+
+  .pp-day[data-state="exam"] {
+    border-color: var(--color-navy);
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .pp-today {
+    align-self: flex-start;
+    margin-bottom: 8px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--color-navy);
+    color: var(--color-white);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .pp-day-date {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-slate);
+  }
+
+  .pp-day[data-state="exam"] .pp-day-date {
+    color: var(--color-cyan);
+  }
+
+  .pp-day-min {
+    margin-top: 6px;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+
+  .pp-day-unit {
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  .pp-day-rest {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 10px;
+  }
+
+  .pp-day-rest b {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  .pp-day-rest span {
+    font-size: 13px;
+    color: var(--color-slate);
+  }
+
+  .pp-day[data-state="exam"] .pp-day-rest span {
+    color: var(--color-white);
+  }
+
+  .pp-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .pp-task {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+    width: 100%;
+    min-height: 44px;
+    margin-inline: -4px;
+    padding: 6px 4px;
+    border-radius: 8px;
+    color: var(--color-navy);
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: left;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .pp-task:hover,
+  .pp-task[data-popup-open] {
+    background: var(--pp-hover);
+  }
+
+  .pp-icon {
+    margin-top: 1px;
+  }
+
+  .pp-task-text b {
+    font-weight: 600;
+  }
+
+  .pp-read-label {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .pp-strip-nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .pp-strip-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--pp-border);
+    border-radius: 999px;
+    background: var(--color-white);
+    color: var(--color-navy);
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .pp-strip-btn:hover {
+    background: var(--pp-hover);
+  }
+
+  @media (min-width: 1024px) {
+    .pp-strip-nav {
+      display: none;
+    }
+  }
+
+  /* Phones and tablets: a snapping strip with the next card's edge showing. */
+  @media (max-width: 1023px) {
+    .pp-days {
+      display: flex;
+      gap: 12px;
+      margin-inline: -16px;
+      padding: 4px 16px 8px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 16px;
+      scrollbar-width: none;
+    }
+
+    .pp-day {
+      flex: 0 0 min(72vw, 300px);
+      scroll-snap-align: start;
+    }
+
+    .pp-task {
+      font-size: 15px;
+    }
+  }
+
+  /* ---------- "Needs a free account" popover ---------- */
+
+  .pp-pop {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 260px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--color-navy);
+    color: var(--color-white);
+    box-shadow: 0 16px 32px -12px rgb(3 45 96 / 0.45);
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .pp-pop[data-starting-style],
+  .pp-pop[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .pp-pop-title {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .pp-pop-arrow {
+    width: 16px;
+    height: 8px;
+    background: var(--color-navy);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .pp-pop-arrow[data-side="bottom"] {
+    top: -8px;
+  }
+
+  .pp-pop-arrow[data-side="top"] {
+    bottom: -8px;
+    rotate: 180deg;
+  }
+
+  /* ---------- Account offer ---------- */
+
+  .pp-offer {
+    position: relative;
+    padding: 28px;
+    border-left: 6px solid var(--pp-mint);
+    border-radius: 28px;
+    background: var(--color-white);
+    box-shadow: 0 24px 48px -24px rgb(3 45 96 / 0.3);
+    animation: pp-offer-in 200ms var(--pp-ease) 300ms both;
+  }
+
+  /* "Keep this plan free" points here: one mint ring pulse. */
+  .pp-offer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .pp-offer[data-pulse]::after {
+    animation: pp-pulse 300ms ease-out;
+  }
+
+  .pp-offer-face {
+    animation: pp-fade 150ms ease-out;
+  }
+
+  .pp-offer-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.1;
+    outline: none;
+  }
+
+  .pp-benefits {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 20px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .pp-benefits li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .pp-form {
+    display: flex;
+    flex-direction: column;
+    margin-top: 24px;
+  }
+
+  .pp-label {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .pp-input {
+    height: 52px;
+    margin-top: 8px;
+    padding: 0 16px;
+    border: 1.5px solid var(--pp-border);
+    border-radius: 12px;
+    background: var(--color-white);
+    color: var(--color-navy);
+    font-size: 16px;
+    transition: border-color 120ms ease;
+  }
+
+  .pp-input::placeholder {
+    color: #7d8aa1;
+  }
+
+  .pp-input[aria-invalid="true"] {
+    border: 2px solid var(--color-tangerine);
+  }
+
+  .pp-input[readonly] {
+    background: var(--pp-hover);
+  }
+
+  .pp-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.35;
+    animation: pp-error-in 150ms ease-out;
+  }
+
+  .pp-error .pp-alert {
+    width: 18px;
+    height: 17px;
+    margin-top: 0;
+  }
+
+  .pp-send {
+    width: 100%;
+    min-height: 56px;
+    margin-top: 16px;
+    font-size: 19px;
+  }
+
+  .pp-sent-text {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .pp-text-link {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    color: var(--color-navy);
+    font-size: 16px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .pp-resend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .pp-resend-wait {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-slate);
+  }
+
+  .pp-fine {
+    margin-top: 18px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-slate);
+  }
+
+  .pp-fine a {
+    color: var(--color-navy);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---------- Weeks 2–N and links ---------- */
+
+  .pp-rest-list {
+    margin-top: 14px;
+    padding: 4px 24px;
+    border: 1.5px solid var(--pp-border);
+    border-radius: 20px;
+    background: var(--color-white);
+  }
+
+  .pp-rest-list li {
+    padding: 16px 0;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .pp-rest-list li + li {
+    border-top: 1px solid var(--pp-border);
+  }
+
+  .pp-rest-list b {
+    font-weight: 700;
+  }
+
+  .pp-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .pp-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .pp-links a [aria-hidden] {
+    transition: transform 150ms var(--pp-ease);
+  }
+
+  .pp-failed {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    font-size: 17px;
+  }
+
+  /* ---------- Loading: the summary card and 7 day outlines at their final sizes ---------- */
+
+  .pp-skel-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 330px;
+    padding: 36px;
+    border-radius: 28px;
+    background: var(--color-navy);
+  }
+
+  .pp-skel-bar {
+    height: 14px;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .pp-skel-bar-lg {
+    height: 38px;
+  }
+
+  .pp-skel-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .pp-skel-tiles span {
+    height: 92px;
+    border-radius: 16px;
+    background: var(--pp-lift);
+  }
+
+  .pp-skel-days {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 12px;
+    margin-top: 72px;
+  }
+
+  .pp-skel-days span {
+    height: 240px;
+    border: 1.5px solid var(--pp-border);
+    border-radius: 18px;
+  }
+
+  @media (max-width: 1023px) {
+    .pp-skel-days {
+      display: flex;
+      overflow: hidden;
+    }
+
+    .pp-skel-days span {
+      flex: 0 0 min(72vw, 300px);
+    }
+  }
+
+  /* ---------- Phone ---------- */
+
+  @media (max-width: 639px) {
+    .pp-summary {
+      padding: 24px 20px;
+      border-radius: 24px;
+    }
+
+    .pp-eyebrow {
+      font-size: 12px;
+    }
+
+    .pp-h1 {
+      font-size: 32px;
+    }
+
+    .pp-facts {
+      gap: 8px;
+    }
+
+    .pp-fact {
+      padding: 10px 10px 12px;
+      border-radius: 12px;
+    }
+
+    .pp-fact-label {
+      font-size: 11px;
+    }
+
+    .pp-fact-value {
+      font-size: 20px;
+    }
+
+    .pp-offer {
+      padding: 24px 20px;
+    }
+
+    .pp-check-row {
+      padding: 18px;
+    }
+
+    .pp-check-actions .pp-pill {
+      width: 100%;
+    }
+
+    .pp-rest-list {
+      padding: 4px 18px;
+    }
+
+    .pp-links {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      font-size: 16px;
+    }
+
+    .pp-links > span {
+      display: none;
+    }
+  }
+
+  @keyframes pp-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes pp-offer-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes pp-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pp-error-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes pp-pulse {
+    from {
+      box-shadow: 0 0 0 0 var(--pp-mint);
+    }
+    to {
+      box-shadow: 0 0 0 10px rgb(166 233 197 / 0);
+    }
+  }
+
+  @keyframes pp-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp *,
+    .pp *::after,
+    .pp-pop {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .pp .qc-spinner {
+      animation: pp-spin 1.4s linear infinite !important;
+    }
+  }
+}

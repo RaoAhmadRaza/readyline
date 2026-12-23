@@ -1,21 +1,42 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CheckResultPlaceholder } from "@/components/check/CheckResultPlaceholder";
-import { exams } from "@/data/exams";
+import { ResultShell } from "@/components/result/ResultShell";
+import { ResultView } from "@/components/result/ResultView";
+import { checkQuestions } from "@/data/checks";
+import { examPages, getExamPage } from "@/data/exams/pages";
 
 export const ensureStatic = "navigation";
+// The whole page depends on the exam and is prerendered per exam: there is no shared shell to stream into.
 export const instant = false;
 
 export function generateStaticParams() {
-  return exams.map(({ slug }) => ({ slug }));
+  // Prints what must be written or checked before launch.
+  for (const { slug } of examPages) {
+    const drafts = checkQuestions(slug).filter(({ draft }) => draft);
+    if (drafts.length) console.warn(`[check] ${slug}: ${drafts.length} draft check questions (${drafts.map(({ ref }) => ref).join(", ")})`);
+  }
+  return examPages.map(({ slug }) => ({ slug }));
 }
 
-export const metadata: Metadata = { title: "Your check result · Readyline", robots: { index: false } };
+export async function generateMetadata({ params }: PageProps<"/exams/[slug]/check/result">): Promise<Metadata> {
+  const exam = getExamPage((await params).slug);
+  // A personal page: never indexed.
+  return { title: `Your check result · ${exam?.shortName ?? "Check"} · Readyline`, robots: { index: false, follow: false } };
+}
 
-/** Placeholder until screen 6: proves the flow ends on a finished session. */
 export default async function Page({ params }: PageProps<"/exams/[slug]/check/result">) {
-  const { slug } = await params;
-  const exam = exams.find((entry) => entry.slug === slug);
+  const exam = getExamPage((await params).slug);
   if (!exam) notFound();
-  return <CheckResultPlaceholder exam={{ slug: exam.slug, name: exam.name }} />;
+  return (
+    <ResultShell slug={exam.slug}>
+      <ResultView
+        slug={exam.slug}
+        shortName={exam.shortName}
+        sections={exam.sections.map(({ name, approx, weight, guideHref }) => ({ section: name, examQuestions: approx, weightPct: weight, guideHref }))}
+        passScore={exam.passScore}
+        guideHref={exam.guideHref}
+        questions={checkQuestions(exam.slug).map(({ id, ref, section, summary }) => ({ id, ref, section, summary }))}
+      />
+    </ResultShell>
+  );
 }

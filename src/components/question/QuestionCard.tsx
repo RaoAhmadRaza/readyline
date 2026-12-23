@@ -14,7 +14,7 @@ import {
   INITIAL_STATE,
   isValidAnswer,
   letterOf,
-  nextLabel,
+  nextLabel as defaultNextLabel,
   optionResult,
   reducer,
   type CardState,
@@ -46,6 +46,12 @@ export type QuestionCardProps = {
   pendingOffline?: boolean;
   /** "none": every change is instant (no pop, nudge or panel height), as on the study guide's reading pages. */
   motion?: "full" | "none";
+  /** Overrides the context's Next label, e.g. "See my result" when this device already finished the check. "" hides it. */
+  nextLabel?: string;
+  /** One mono line under the Next button. */
+  nextSubline?: string;
+  /** Shows "Answer again" under the verdict; the parent resets the card. */
+  onAnswerAgain?: () => void;
 };
 
 export function QuestionCard({
@@ -59,6 +65,9 @@ export function QuestionCard({
   readOnly = false,
   pendingOffline = false,
   motion = "full",
+  nextLabel,
+  nextSubline,
+  onAnswerAgain,
 }: QuestionCardProps) {
   const [state, dispatch] = useReducer(reducer, { ...INITIAL_STATE, ...initial });
   const card = useRef<HTMLDivElement>(null);
@@ -77,7 +86,7 @@ export function QuestionCard({
   const result = rules.hasExplanation && state.phase === "done" ? state.result : undefined;
   // After "I don't know", nothing counts as the learner's answer.
   const shown = state.phase === "done" && state.dontKnow ? [] : state.selected;
-  const next = nextLabel(context, isLast);
+  const next = nextLabel ?? defaultNextLabel(context, isLast);
 
   const pick = (optionId: string) => !readOnly && dispatch({ type: "choose", id: optionId, question });
   const ruleOut = (optionId: string) => !readOnly && dispatch({ type: "ruleOut", id: optionId });
@@ -234,7 +243,15 @@ export function QuestionCard({
       )}
 
       {result && (
-        <ExplanationPanel result={result} options={question.options} nextLabel={next} onNext={onNext} verdictRef={verdictRef} />
+        <ExplanationPanel
+          result={result}
+          options={question.options}
+          nextLabel={next}
+          nextSubline={nextSubline}
+          onNext={onNext}
+          onAnswerAgain={onAnswerAgain}
+          verdictRef={verdictRef}
+        />
       )}
       <p className="sr-only" aria-live="polite">
         {result?.verdict}

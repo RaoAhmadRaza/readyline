@@ -1,0 +1,581 @@
+/* Plan setup (screen 7). App screen: no clouds, CSS-only motion. Tokens come from question.css (--qc-*). */
+@layer components {
+  .plan-page {
+    --plan-line: #d9e1ec;
+    min-height: 100dvh;
+    background: var(--qc-page);
+    color: var(--qc-navy);
+  }
+
+  .plan-page :focus-visible {
+    outline: 2px solid var(--qc-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .plan-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .plan-main {
+    padding: 56px 24px 80px;
+  }
+
+  .plan-card {
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 40px;
+    border: 1px solid var(--plan-line);
+    border-radius: var(--radius-card);
+    background: var(--color-white);
+    box-shadow: 0 16px 40px -24px rgb(3 45 96 / 0.3);
+  }
+
+  /* ---------- Questions ---------- */
+
+  .plan-label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .plan-hint {
+    margin-top: 6px;
+    font-size: 15px;
+    color: var(--qc-slate);
+  }
+
+  .plan-date-shell {
+    margin-top: 22px;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .plan-date-shell[data-disabled] {
+    opacity: 0.5;
+  }
+
+  .plan-date {
+    width: 100%;
+    height: 56px;
+    padding: 0 16px 0 24px;
+    border: 1.5px solid var(--qc-border);
+    border-radius: 12px;
+    background: var(--color-white);
+    color: var(--qc-navy);
+    font: inherit;
+    font-size: 17px;
+    scroll-margin: 80px 0 120px;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .plan-date::-webkit-calendar-picker-indicator {
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23032d60' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .plan-date:disabled {
+    cursor: not-allowed;
+  }
+
+  .plan-date[aria-invalid="true"],
+  .plan-select[aria-invalid="true"] {
+    border-color: var(--qc-tangerine);
+    box-shadow: inset 0 0 0 0.5px var(--qc-tangerine);
+  }
+
+  .plan-days-left {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    animation: plan-fade var(--dur-fast) var(--ease-out);
+  }
+
+  .plan-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--qc-navy);
+    animation: plan-drop var(--dur-base) var(--ease-out);
+  }
+
+  .plan-alert-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 0.5px;
+  }
+
+  /* Height and opacity together: rows 0fr → 1fr. */
+  .plan-reveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--dur-base) var(--ease-out),
+      opacity var(--dur-base) var(--ease-out);
+  }
+
+  .plan-reveal > div {
+    overflow: hidden;
+  }
+
+  .plan-reveal[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .plan-close-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--plan-line);
+    border-left: 4px solid var(--qc-tangerine);
+    border-radius: 8px;
+    background: var(--color-white);
+    font-size: 14px;
+  }
+
+  .plan-info-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    color: var(--qc-tangerine);
+  }
+
+  .plan-target-note {
+    padding-top: 4px;
+    font-size: 14px;
+    color: var(--qc-slate);
+  }
+
+  /* ---------- "No date yet" ---------- */
+
+  .plan-check {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+    margin-top: 8px;
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  .plan-check input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .plan-check-box {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--qc-navy);
+    border-radius: 6px;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .plan-check-box svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--color-white);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--dur-fast) var(--ease-out);
+  }
+
+  .plan-check input:checked + .plan-check-box {
+    background: var(--qc-navy);
+  }
+
+  .plan-check input:checked + .plan-check-box svg {
+    stroke-dashoffset: 0;
+  }
+
+  .plan-check input:focus-visible + .plan-check-box {
+    outline: 2px solid var(--qc-navy);
+    outline-offset: 2px;
+  }
+
+  .plan-rule {
+    margin: 28px 0 32px;
+    border: 0;
+    border-top: 1px solid var(--qc-border);
+  }
+
+  /* ---------- Time per day ---------- */
+
+  .plan-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 22px;
+  }
+
+  .plan-pill {
+    min-height: 36px;
+    padding: 0 22px;
+    border: 1.5px solid var(--qc-navy);
+    border-radius: 999px;
+    background: var(--color-white);
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .plan-pill:hover {
+    background: var(--qc-hover);
+  }
+
+  .plan-pill[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .plan-caption {
+    margin-top: 14px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--qc-slate);
+  }
+
+  .plan-days {
+    display: grid;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .plan-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 16px;
+    scroll-margin: 80px 0 120px;
+  }
+
+  .plan-row > .plan-error {
+    grid-column: 2;
+    margin-top: 6px;
+  }
+
+  .plan-day {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .plan-segs {
+    display: flex;
+    border: 1px solid var(--qc-border);
+    border-radius: 12px;
+    background: var(--color-white);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .plan-segs[aria-invalid="true"] {
+    border-color: var(--qc-tangerine);
+    box-shadow: 0 0 0 1px var(--qc-tangerine);
+  }
+
+  /* The whole day gets the ring: keyboard focus, or focus moved here by a validation error. */
+  .plan-segs:has(:focus-visible),
+  .plan-segs[data-ring] {
+    outline: 2px solid var(--qc-navy);
+    outline-offset: 2px;
+  }
+
+  .plan-seg {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 44px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .plan-seg + .plan-seg {
+    border-left: 1px solid var(--qc-border);
+  }
+
+  .plan-seg:first-child {
+    border-radius: 11px 0 0 11px;
+  }
+
+  .plan-seg:last-child {
+    border-radius: 0 11px 11px 0;
+  }
+
+  .plan-seg input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .plan-seg:hover {
+    background: var(--qc-hover);
+  }
+
+  .plan-seg:has(:checked) {
+    border-radius: 8px;
+    background: var(--qc-navy);
+    color: var(--color-white);
+  }
+
+  .plan-seg:has(:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--qc-navy);
+  }
+
+  .plan-seg:has(:checked:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--color-white), inset 0 0 0 4px var(--qc-navy);
+  }
+
+  /* Two names, so a second shortcut restarts the pulse. */
+  .plan-segs[data-pulse="a"] .plan-seg:has(:checked) {
+    animation: plan-pulse-a 300ms var(--ease-out);
+  }
+
+  .plan-segs[data-pulse="b"] .plan-seg:has(:checked) {
+    animation: plan-pulse-b 300ms var(--ease-out);
+  }
+
+  .plan-select {
+    display: none;
+  }
+
+  .plan-total {
+    margin-top: 18px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 15px;
+  }
+
+  /* ---------- Bottom ---------- */
+
+  .plan-bottom {
+    margin-top: 32px;
+    text-align: center;
+  }
+
+  .plan-server-error {
+    justify-content: center;
+    margin: 0 0 12px;
+  }
+
+  .plan-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 60px;
+    border-radius: 20px;
+    background: var(--qc-mint);
+    color: var(--qc-navy);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter var(--dur-fast) var(--ease-out);
+  }
+
+  .plan-submit:hover {
+    filter: brightness(0.97);
+  }
+
+  .plan-submit:disabled {
+    cursor: progress;
+  }
+
+  .plan-no-account {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--qc-slate);
+  }
+
+  .plan-tz {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--qc-slate);
+  }
+
+  .plan-tz-change {
+    color: var(--qc-navy);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .plan-tz-select {
+    max-width: 100%;
+    min-height: 36px;
+    padding: 0 8px;
+    border: 1.5px solid var(--qc-border);
+    border-radius: 8px;
+    background: var(--color-white);
+    color: var(--qc-navy);
+    font: inherit;
+  }
+
+  /* ---------- Guard ---------- */
+
+  .plan-guard .plan-hint {
+    margin-bottom: 28px;
+  }
+
+  /* ---------- Phone ---------- */
+
+  @media (max-width: 699px) {
+    .plan-main {
+      padding: 16px 16px calc(120px + env(safe-area-inset-bottom));
+    }
+
+    .plan-card {
+      padding: 20px;
+      border-radius: 20px;
+    }
+
+    .plan-label {
+      font-size: 24px;
+    }
+
+    .plan-pill {
+      min-height: 44px;
+    }
+
+    .plan-caption,
+    .plan-segs {
+      display: none;
+    }
+
+    .plan-row {
+      grid-template-columns: 1fr;
+      row-gap: 8px;
+    }
+
+    .plan-row > .plan-error {
+      grid-column: 1;
+      margin-top: 0;
+    }
+
+    .plan-day {
+      font-size: 18px;
+    }
+
+    .plan-select {
+      display: block;
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 1.5px solid var(--qc-border);
+      border-radius: 12px;
+      background: var(--color-white);
+      color: var(--qc-navy);
+      font: inherit;
+      font-size: 16px;
+    }
+
+    .plan-total {
+      text-align: left;
+    }
+
+    .plan-tz-change {
+      padding-block: 12px;
+    }
+
+    .plan-submit-bar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 20;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--plan-line);
+      background: var(--color-white);
+      animation: plan-rise var(--dur-base) var(--ease-out);
+    }
+
+    .plan-submit-bar[data-keyboard] {
+      display: none;
+    }
+
+    .plan-guard .plan-submit {
+      font-size: 19px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plan-page *,
+    .plan-page *::before,
+    .plan-page *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  @keyframes plan-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes plan-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes plan-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes plan-pulse-a {
+    50% {
+      box-shadow: 0 0 0 3px var(--qc-pale);
+    }
+  }
+
+  @keyframes plan-pulse-b {
+    50% {
+      box-shadow: 0 0 0 3px var(--qc-pale);
+    }
+  }
+}

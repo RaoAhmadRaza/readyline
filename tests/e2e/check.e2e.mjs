@@ -52,6 +52,13 @@ async function goNext(page) {
   await page.locator(`.check-stage [data-phase="answering"] .qc-option-hit`).first().waitFor();
 }
 
+/** The score on the result page (screen 6), from its screen-reader line "Score: 6 of 10". */
+async function rawScore(page) {
+  const line = page.getByText(/^Score: \d+ of 10$/).first();
+  await line.waitFor({ state: "attached" });
+  return Number((await line.textContent()).match(/\d+/)[0]);
+}
+
 async function runWholeCheck(page, onStep = async () => {}) {
   for (let i = 1; i <= 10; i++) {
     await onStep(i);
@@ -60,7 +67,7 @@ async function runWholeCheck(page, onStep = async () => {}) {
   }
   await page.getByRole("button", { name: "See my result →" }).click();
   await page.waitForURL(/\/check\/result\?session=/);
-  await page.getByTestId("raw-score").waitFor();
+  await rawScore(page);
 }
 
 test("a full run of 10 lands on the result, and progress is never green or red", async () => {
@@ -75,7 +82,7 @@ test("a full run of 10 lands on the result, and progress is never green or red",
     assert.equal(await page.title(), `Question ${step} of 10 · Check · Readyline`);
     assert.equal(await page.locator(".check-count").textContent(), `Question ${step} of 10`);
   });
-  const score = Number(await page.getByTestId("raw-score").textContent());
+  const score = await rawScore(page);
   assert.ok(score >= 0 && score <= 10);
   const summary = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).check, `rl:exam:${B2C}`);
   assert.equal(summary.status, "finished");
@@ -84,7 +91,7 @@ test("a full run of 10 lands on the result, and progress is never green or red",
   // Back into the finished check: it sends you to the result and never turns the record back to "in progress".
   await page.goBack();
   await page.waitForURL(/\/check\/result/);
-  await page.getByTestId("raw-score").waitFor();
+  await rawScore(page);
   const after = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).check, `rl:exam:${B2C}`);
   assert.equal(after.status, "finished");
   await context.close();
@@ -196,7 +203,7 @@ test("storage blocked: a warning line, and the check still completes", async () 
   const page = await openCheck(context);
   await page.getByText("This browser won't keep your progress if you close it.").waitFor();
   await runWholeCheck(page);
-  assert.match(await page.getByRole("status").textContent(), /Your check: \d+ of 10\./);
+  await rawScore(page); // the result comes from the server: nothing was kept here
   await context.close();
 });
 

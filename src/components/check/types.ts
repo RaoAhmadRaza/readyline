@@ -23,6 +23,8 @@ export interface CheckSession {
   current: number;
   answers: Record<string, CheckAnswer>;
   status: "in_progress" | "finished";
+  /** Set on finishing: the section losing the most, for the exam page's banner. */
+  topSection?: string;
   /** Set when a retake repeats version A. */
   repeatOfVersion?: "A";
 }

@@ -862,7 +862,25 @@
   }
 
   .qc-next {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
     margin-left: auto;
+  }
+
+  .qc-next-subline {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--qc-slate);
+  }
+
+  .qc-again {
+    margin-top: 6px;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   /* ---------- Popups (portalled to the body) ---------- */
@@ -1030,8 +1048,17 @@
       margin-left: 4px;
     }
 
-    .qc-next {
+    .qc-next,
+    .qc-next > .qc-primary {
       width: 100%;
+    }
+
+    .qc-next {
+      align-items: stretch;
+    }
+
+    .qc-next-subline {
+      text-align: center;
     }
 
     /* While the card is on screen the action row stays in thumb reach; it lets go at the card's end. */

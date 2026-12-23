@@ -1,0 +1,298 @@
+// Screen 8: builds a dated study plan from the check result and the learner's weekly minutes.
+// Pure and import-free at runtime (type imports only), so the server, the browser and `node --test` share it.
+import type { Weekday } from "@/components/plan/logic";
+import type { ExamPageData } from "@/data/exams/types";
+import type { GuideTopic } from "@/data/guideTopics";
+import type { PlanConfig } from "./planConfig";
+import type { SectionResult } from "./pointsAtRisk";
+
+export type PlanMode = "normal" | "focus";
+
+export type BuildInput = {
+  id: string;
+  version?: number;
+  exam: Pick<ExamPageData, "slug" | "sections">;
+  /** Ranked by points at risk; empty when the check is unknown (sections then follow the exam's weights). */
+  result: Pick<SectionResult, "section" | "atRisk">[];
+  /** Wrong and "I don't know" answers from the check. */
+  missed: { questionId: string; checkedAt: string }[];
+  /** null = "No date yet". */
+  examDate: string | null;
+  /** 120 means "120 or more". */
+  minutes: Record<Weekday, number>;
+  timeZone: string;
+  today: string;
+  mode?: PlanMode;
+  config: PlanConfig;
+  /** Guide topics per section name, in reading order. */
+  topics: Record<string, GuideTopic[]>;
+};
+
+export type Task = {
+  type: "read" | "drill" | "reviews" | "mock";
+  section?: string;
+  topic?: string;
+  href?: string;
+  questions?: number;
+  dueCount?: number;
+  /** Mock number, 1-based. */
+  n?: number;
+  minutes: number;
+};
+
+export type PlanDay = { date: string; minutes: number; rest: boolean; isToday: boolean; isExam: boolean; tasks: Task[] };
+
+export type Plan = {
+  id: string;
+  version: number;
+  exam: string;
+  examDate: string;
+  isTarget: boolean;
+  mode: PlanMode;
+  daysToGo: number;
+  weeklyMinutes: number;
+  topSection: string;
+  mocks: { n: number; date: string }[];
+  /** Today up to and including the exam (or target) day. */
+  days: PlanDay[];
+  /** Weeks 2..N as plain lines, without the "Week n" prefix. Empty when the exam is 7 days away or less. */
+  weekSummaries: { week: number; label: string }[];
+  timeShort?: { coveragePct: number; suggestedDate: string };
+  mockShortfall?: { needed: number; scheduled: number; reason: string };
+  builtOn: string;
+};
+
+const DAY_MS = 86400000;
+const YEAR_DAYS = 365;
+const WEEK = 7;
+const ROUND_TO = 5;
+const WEEKDAY_OF_UTC: Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as Weekday[];
+
+const toUtc = (iso: string) => {
+  const [year, month, day] = iso.split("-").map(Number);
+  return Date.UTC(year, month - 1, day);
+};
+const fromUtc = (time: number) => new Date(time).toISOString().slice(0, 10);
+export const addDays = (iso: string, days: number) => fromUtc(toUtc(iso) + days * DAY_MS);
+const daysBetween = (from: string, to: string) => Math.round((toUtc(to) - toUtc(from)) / DAY_MS);
+const weekdayOf = (iso: string) => WEEKDAY_OF_UTC[new Date(toUtc(iso)).getUTCDay()];
+
+/** The calendar date of an instant in `timeZone`. */
+const dateIn = (instant: string, timeZone: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(instant));
+
+/** "Sun 10 Jan". */
+export const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(toUtc(iso));
+
+/** "6 h 45", "6 h", "45 min". */
+export function hoursLabel(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest} min`;
+  return rest ? `${hours} h ${rest}` : `${hours} h`;
+}
+
+/** "No day", "Only 1 day", "Only 2 days". */
+export const daysWithMinutes = (n: number) => (n === 0 ? "No day" : `Only ${n} ${n === 1 ? "day" : "days"}`);
+
+const roundTo5 = (value: number) => Math.max(ROUND_TO, Math.round(value / ROUND_TO) * ROUND_TO);
+
+/** Study minutes from `from` up to (not including) `to`. */
+const minutesBetween = (from: string, to: string, minutes: Record<Weekday, number>) => {
+  let total = 0;
+  for (let date = from; date < to; date = addDays(date, 1)) total += minutes[weekdayOf(date)];
+  return total;
+};
+
+/** Evenly spread picks: always the first and last candidate, the rest in between. */
+function spread<T>(items: T[], count: number): T[] {
+  if (items.length <= count) return items;
+  if (count === 1) return [items[items.length - 1]];
+  return Array.from({ length: count }, (_, i) => items[Math.round((i * (items.length - 1)) / (count - 1))]);
+}
+
+/** Sections in points-at-risk order, then any the check didn't ask, by exam weight. */
+function rankedSections(input: BuildInput) {
+  const risk = new Map(input.result.map(({ section, atRisk }) => [section, atRisk]));
+  const asked = input.result.map(({ section }) => section).filter((name) => input.exam.sections.some((s) => s.name === name));
+  const rest = input.exam.sections.map(({ name }) => name).filter((name) => !risk.has(name));
+  // No check: every section weighs its share of the exam.
+  const weightOf = (name: string) =>
+    risk.size ? Math.max(risk.get(name) ?? 0, 1) : (input.exam.sections.find((s) => s.name === name)?.approx ?? 1);
+  return [...asked, ...rest].map((name) => ({ name, weight: weightOf(name) }));
+}
+
+/** Each missed question's review dates, moved off rest days; past dates come back on the first study day. */
+function reviewsByDate(input: BuildInput, end: string) {
+  const isStudyDay = (date: string) => input.minutes[weekdayOf(date)] > 0;
+  const due = new Map<string, Set<string>>();
+  for (const { questionId, checkedAt } of input.missed) {
+    const base = dateIn(checkedAt, input.timeZone);
+    for (const offset of input.config.reviewOffsets) {
+      let date = addDays(base, offset);
+      if (date < input.today) date = input.today;
+      while (date < end && !isStudyDay(date)) date = addDays(date, 1);
+      if (date >= end) continue;
+      due.set(date, (due.get(date) ?? new Set()).add(questionId));
+    }
+  }
+  return new Map([...due].map(([date, ids]) => [date, ids.size]));
+}
+
+function pickMocks(input: BuildInput, end: string) {
+  const { mockMinutes, mockWindowDays, mocks } = input.config;
+  const dayBefore = addDays(end, -1);
+  const windowStart = addDays(end, -mockWindowDays) > input.today ? addDays(end, -mockWindowDays) : input.today;
+  const candidates: string[] = [];
+  for (let date = windowStart; date < dayBefore; date = addDays(date, 1)) {
+    if (input.minutes[weekdayOf(date)] >= mockMinutes) candidates.push(date);
+  }
+  const dates = spread(candidates, mocks);
+  return dates.map((date, i) => ({ n: i + 1, date }));
+}
+
+/** Weak sections first: each slot goes to the section furthest behind its risk-weighted share. */
+function makeAllocator(input: BuildInput) {
+  const sections = rankedSections(input);
+  const focus = input.mode === "focus" ? new Set(sections.slice(0, input.config.focusSections).map(({ name }) => name)) : null;
+  const totalWeight = sections.reduce((sum, { weight }) => sum + weight, 0);
+  const assigned = new Map(sections.map(({ name }) => [name, 0]));
+  const reads = new Map(sections.map(({ name }) => [name, 0]));
+  const drills = new Map(sections.map(({ name }) => [name, 0]));
+  let total = 0;
+
+  return (slotMinutes: number, usedToday: Set<string>): Task | null => {
+    // In focus mode the smaller sections still get their one Read.
+    const open = sections.filter(({ name }) => !usedToday.has(name) && (!focus || focus.has(name) || reads.get(name) === 0));
+    if (!open.length) return null;
+    const behind = ({ name, weight }: { name: string; weight: number }) =>
+      (weight / totalWeight) * (total + slotMinutes) - (assigned.get(name) ?? 0);
+    const pick = open.reduce((best, candidate) => (behind(candidate) > behind(best) ? candidate : best));
+    const name = pick.name;
+    const topics = input.topics[name] ?? [];
+    const readCount = reads.get(name) ?? 0;
+    const drillCount = drills.get(name) ?? 0;
+    const isFocusOnly = focus !== null && !focus.has(name);
+    const shouldRead = readCount < topics.length && (isFocusOnly || readCount <= drillCount / 2);
+
+    assigned.set(name, (assigned.get(name) ?? 0) + slotMinutes);
+    total += slotMinutes;
+    usedToday.add(name);
+    if (shouldRead) {
+      reads.set(name, readCount + 1);
+      const topic = topics[readCount];
+      const section = input.exam.sections.find((s) => s.name === name);
+      return { type: "read", section: name, topic: topic.title, href: `${section?.guideHref ?? ""}#${topic.slug}`, minutes: slotMinutes };
+    }
+    drills.set(name, drillCount + 1);
+    return { type: "drill", section: name, questions: roundTo5(slotMinutes / input.config.drillMinutesPerQuestion), minutes: slotMinutes };
+  };
+}
+
+function weekLabel(days: PlanDay[], end: string, isTarget: boolean, mocks: Plan["mocks"]) {
+  const inWeek = (date: string) => days.some((day) => day.date === date);
+  if (inWeek(end)) {
+    return ["Light review", `${shortDate(addDays(end, -1))} reviews only`, `${isTarget ? "Target" : "Exam"} on ${shortDate(end)}`].join(" · ");
+  }
+  const bySection = new Map<string, number>();
+  for (const task of days.flatMap(({ tasks }) => tasks)) {
+    if (task.section) bySection.set(task.section, (bySection.get(task.section) ?? 0) + task.minutes);
+  }
+  const main = [...bySection].toSorted((a, b) => b[1] - a[1]).slice(0, 2).map(([name]) => name).join(" and ");
+  const weekMocks = mocks.filter(({ date }) => inWeek(date)).map(({ n, date }) => `Mock ${n} on ${shortDate(date)}`);
+  if (weekMocks.length) return [main, ...weekMocks].filter(Boolean).join(" · ");
+  const reviewDays = days.filter(({ tasks }) => tasks.some(({ type }) => type === "reviews")).length;
+  const minutes = days.reduce((sum, day) => sum + (day.isExam ? 0 : day.minutes), 0);
+  const reviews = reviewDays ? `reviews on ${reviewDays} ${reviewDays === 1 ? "day" : "days"}` : "";
+  return [main, hoursLabel(minutes), reviews].filter(Boolean).join(" · ");
+}
+
+function timeCheck(input: BuildInput, end: string): Plan["timeShort"] {
+  const needed = input.config.minutesNeeded[input.exam.slug] ?? Math.max(...Object.values(input.config.minutesNeeded));
+  const coverage = minutesBetween(input.today, end, input.minutes) / needed;
+  if (coverage >= input.config.shortThreshold || input.mode === "focus") return undefined;
+  const limit = addDays(input.today, YEAR_DAYS);
+  let total = minutesBetween(input.today, end, input.minutes);
+  let date = end;
+  while (total < needed && date < limit) {
+    total += input.minutes[weekdayOf(date)];
+    date = addDays(date, 1);
+  }
+  return { coveragePct: Math.round(coverage * 100), suggestedDate: date };
+}
+
+export function buildPlan(input: BuildInput): Plan {
+  const { config, today } = input;
+  const isTarget = input.examDate === null;
+  const end = input.examDate ?? addDays(today, config.targetWeeksNoDate * WEEK);
+  const dayBefore = addDays(end, -1);
+  const reviews = reviewsByDate(input, end);
+  const mocks = pickMocks(input, end);
+  const allocate = makeAllocator(input);
+
+  const days: PlanDay[] = [];
+  for (let date = today; date <= end; date = addDays(date, 1)) {
+    const minutes = date === end ? 0 : input.minutes[weekdayOf(date)];
+    const day: PlanDay = { date, minutes, rest: date !== end && minutes === 0, isToday: date === today, isExam: date === end, tasks: [] };
+    days.push(day);
+    if (day.rest || day.isExam) continue;
+
+    const dueCount = reviews.get(date) ?? 0;
+    const reviewMinutes = Math.ceil(dueCount * config.reviewMinutesPerQuestion);
+    if (date === dayBefore) {
+      day.tasks.push({ type: "reviews", dueCount, minutes });
+      continue;
+    }
+    if (dueCount) day.tasks.push({ type: "reviews", dueCount, minutes: reviewMinutes });
+    const mock = mocks.find((m) => m.date === date);
+    if (mock) {
+      day.tasks.push({ type: "mock", n: mock.n, minutes: config.mockMinutes });
+      continue;
+    }
+    const free = minutes - (dueCount ? reviewMinutes : 0);
+    const slots = Math.min(minutes >= config.twoTaskMinutes ? 2 : 1, 2 - day.tasks.length);
+    const usedToday = new Set<string>();
+    for (let slot = 0; slot < slots; slot++) {
+      const task = allocate(Math.floor(free / slots), usedToday);
+      if (task) day.tasks.push(task);
+    }
+  }
+
+  const daysToGo = daysBetween(today, end);
+  const weekSummaries: Plan["weekSummaries"] = [];
+  if (daysToGo > WEEK) {
+    for (let week = 2; (week - 1) * WEEK < days.length; week++) {
+      weekSummaries.push({ week, label: weekLabel(days.slice((week - 1) * WEEK, week * WEEK), end, isTarget, mocks) });
+    }
+  }
+
+  const ranked = rankedSections(input);
+  const shortfall =
+    mocks.length < config.mocks
+      ? {
+          needed: config.mocks,
+          scheduled: mocks.length,
+          reason: `${daysWithMinutes(mocks.length)} in your last two weeks ${mocks.length === 1 || mocks.length === 0 ? "has" : "have"} ${config.mockMinutes} minutes`,
+        }
+      : undefined;
+  const timeShort = timeCheck(input, end);
+
+  return {
+    id: input.id,
+    version: input.version ?? 1,
+    exam: input.exam.slug,
+    examDate: end,
+    isTarget,
+    mode: input.mode ?? "normal",
+    daysToGo,
+    weeklyMinutes: Object.values(input.minutes).reduce((sum, value) => sum + value, 0),
+    topSection: ranked[0]?.name ?? "",
+    mocks,
+    days,
+    weekSummaries,
+    ...(timeShort ? { timeShort } : {}),
+    ...(shortfall ? { mockShortfall: shortfall } : {}),
+    builtOn: today,
+  };
+}

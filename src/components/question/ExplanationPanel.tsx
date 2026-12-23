@@ -9,7 +9,9 @@ type Props = {
   result: CheckResult;
   options: QuestionOption[];
   nextLabel: string | null;
+  nextSubline?: string;
   onNext: () => void;
+  onAnswerAgain?: () => void;
   verdictRef: RefObject<HTMLParagraphElement | null>;
 };
 
@@ -23,7 +25,7 @@ function VerdictIcon({ result }: { result: CheckResult }) {
 }
 
 /** Opens below the options and pushes the page down; it never covers an answer. */
-export function ExplanationPanel({ result, options, nextLabel, onNext, verdictRef }: Props) {
+export function ExplanationPanel({ result, options, nextLabel, nextSubline, onNext, onAnswerAgain, verdictRef }: Props) {
   return (
     <div className="qc-panel">
       <div className="qc-panel-clip">
@@ -32,6 +34,11 @@ export function ExplanationPanel({ result, options, nextLabel, onNext, verdictRe
             <VerdictIcon result={result} />
             {result.verdict}
           </p>
+          {onAnswerAgain && (
+            <button type="button" className="qc-again" onClick={onAnswerAgain}>
+              Answer again
+            </button>
+          )}
 
           <ul className="qc-reasons">
             {options.map((option, i) => {
@@ -74,9 +81,12 @@ export function ExplanationPanel({ result, options, nextLabel, onNext, verdictRe
               Read: {result.guide.title} →
             </Link>
             {nextLabel && (
-              <button type="button" className="qc-primary qc-next" onClick={onNext}>
-                {nextLabel}
-              </button>
+              <div className="qc-next">
+                <button type="button" className="qc-primary" onClick={onNext}>
+                  {nextLabel}
+                </button>
+                {nextSubline && <p className="qc-next-subline">{nextSubline}</p>}
+              </div>
             )}
           </div>
         </div>

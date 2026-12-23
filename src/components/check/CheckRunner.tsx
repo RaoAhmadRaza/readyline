@@ -183,7 +183,7 @@ export function CheckRunner({ exam }: Props) {
     setFinishError(false);
     try {
       const done = await finishCheck(session.id);
-      const finished: CheckSession = { ...session, status: "finished" };
+      const finished: CheckSession = { ...session, status: "finished", topSection: done.topSection };
       writeMirror(finished);
       writeSummary(exam.slug, summaryOf(finished, done.score, done.topSection));
       router.push(done.resultUrl);

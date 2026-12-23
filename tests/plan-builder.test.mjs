@@ -1,0 +1,189 @@
+// Screen 8: the plan builder (src/lib/planBuilder.ts) against the brief's reference fixture and its six rules.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { b2cCommerceDeveloper as exam } from "../src/data/exams/b2c-commerce-developer.ts";
+import { guideTopics } from "../src/data/guideTopics.ts";
+import { addDays, buildPlan } from "../src/lib/planBuilder.ts";
+import { PLAN_CONFIG } from "../src/lib/planConfig.ts";
+
+const APP = "Application development";
+const DATA = "Data management using Business Manager";
+const SITE = "Work with a B2C site";
+// The check from the result build: App dev 13, Setup 7, Data 5, Site 0; 4 missed on 21 Dec.
+const RESULT = [
+  { section: APP, atRisk: 12.8 },
+  { section: "Setup", atRisk: 7 },
+  { section: DATA, atRisk: 14 / 3 },
+  { section: SITE, atRisk: 0 },
+];
+const MISSED = ["a2", "a5", "a8", "a9"].map((questionId) => ({ questionId, checkedAt: "2026-12-21T09:00:00Z" }));
+const WEEK = { mon: 45, tue: 45, wed: 0, thu: 45, fri: 30, sat: 120, sun: 120 };
+
+const build = (overrides = {}) =>
+  buildPlan({
+    id: "plan-1",
+    exam,
+    result: RESULT,
+    missed: MISSED,
+    examDate: "2027-01-24",
+    minutes: WEEK,
+    timeZone: "Asia/Karachi",
+    today: "2026-12-21",
+    config: PLAN_CONFIG,
+    topics: guideTopics[exam.slug],
+    ...overrides,
+  });
+
+const day = (plan, date) => plan.days.find((d) => d.date === date);
+const types = (d) => d.tasks.map(({ type }) => type);
+const studyDays = (plan) => plan.days.filter((d) => !d.isExam);
+
+test("the reference fixture: 34 days, 6 h 45 a week, the image's reviews, mocks and light last day", () => {
+  const plan = build();
+  assert.equal(plan.daysToGo, 34);
+  assert.equal(plan.weeklyMinutes, 405);
+  assert.equal(plan.topSection, APP);
+  assert.equal(plan.isTarget, false);
+  assert.deepEqual(day(plan, "2026-12-21").tasks[0], {
+    type: "read",
+    section: APP,
+    topic: "Controllers and routes",
+    href: `${exam.sections[0].guideHref}#controllers-and-routes`,
+    minutes: 45,
+  });
+  assert.ok(day(plan, "2026-12-21").isToday);
+  assert.ok(day(plan, "2026-12-23").rest);
+  for (const date of ["2026-12-22", "2026-12-24"]) {
+    assert.deepEqual(day(plan, date).tasks[0], { type: "reviews", dueCount: 4, minutes: 6 });
+    assert.equal(day(plan, date).tasks.length, 2);
+  }
+  assert.deepEqual(plan.mocks, [
+    { n: 1, date: "2027-01-10" },
+    { n: 2, date: "2027-01-16" },
+    { n: 3, date: "2027-01-17" },
+  ]);
+  assert.deepEqual(types(day(plan, "2027-01-23")), ["reviews"]);
+  assert.ok(day(plan, "2027-01-24").isExam);
+  assert.deepEqual(plan.weekSummaries.map(({ week }) => week), [2, 3, 4, 5]);
+  assert.equal(plan.weekSummaries[0].label, `${APP} and Setup · 6 h 45 · reviews on 1 day`);
+  assert.match(plan.weekSummaries[1].label, /Mock 1 on Sun 10 Jan$/);
+  assert.match(plan.weekSummaries[2].label, /Mock 2 on Sat 16 Jan · Mock 3 on Sun 17 Jan$/);
+  assert.equal(plan.weekSummaries[3].label, "Light review · Sat 23 Jan reviews only · Exam on Sun 24 Jan");
+  assert.equal(plan.timeShort, undefined);
+  assert.equal(plan.mockShortfall, undefined);
+});
+
+test("weak sections first: the riskiest section gets the most time and every section appears", () => {
+  const plan = build();
+  const bySection = new Map();
+  for (const task of plan.days.flatMap(({ tasks }) => tasks)) {
+    if (task.section) bySection.set(task.section, (bySection.get(task.section) ?? 0) + task.minutes);
+  }
+  const ranked = [...bySection].toSorted((a, b) => b[1] - a[1]).map(([name]) => name);
+  assert.equal(ranked[0], APP);
+  assert.deepEqual(new Set(bySection.keys()), new Set(exam.sections.map(({ name }) => name)));
+  assert.ok(bySection.get("Setup") > bySection.get(SITE));
+});
+
+test("drills ask minutes ÷ 1.5 questions, rounded to 5, and days hold one or two tasks", () => {
+  const plan = build();
+  for (const task of plan.days.flatMap(({ tasks }) => tasks).filter(({ type }) => type === "drill")) {
+    assert.equal(task.questions % 5, 0);
+    assert.ok(Math.abs(task.questions - task.minutes / 1.5) <= 2.5, `${task.questions} q for ${task.minutes} min`);
+  }
+  for (const d of plan.days) assert.ok(d.tasks.length <= 2, d.date);
+});
+
+test("rest days are never scheduled", () => {
+  for (const minutes of [WEEK, { ...WEEK, mon: 0, sat: 0 }, { mon: 0, tue: 120, wed: 0, thu: 120, fri: 0, sat: 0, sun: 0 }]) {
+    const plan = build({ minutes });
+    for (const d of studyDays(plan).filter((d) => d.minutes === 0)) {
+      assert.ok(d.rest, d.date);
+      assert.deepEqual(d.tasks, [], d.date);
+    }
+  }
+});
+
+test("a review due on a rest day moves to the next study day", () => {
+  // Missed on Tue 22 Dec: day 1 is Wed 23 (rest), so it moves to Thu 24; day 3 is Fri 25; day 7 is Tue 29.
+  const plan = build({ missed: [{ questionId: "q1", checkedAt: "2026-12-22T10:00:00Z" }] });
+  const reviewDates = plan.days.filter((d) => d.tasks.some(({ type }) => type === "reviews") && d.date !== "2027-01-23").map(({ date }) => date);
+  assert.deepEqual(reviewDates, ["2026-12-24", "2026-12-25", "2026-12-29"]);
+  assert.ok(!day(plan, "2026-12-23").tasks.length);
+});
+
+test("mocks: only in the final two weeks, on days of 105 minutes or more, never the day before", () => {
+  for (const minutes of [WEEK, { ...WEEK, sat: 0, mon: 120, wed: 120 }, { mon: 120, tue: 120, wed: 120, thu: 120, fri: 120, sat: 120, sun: 120 }]) {
+    const plan = build({ minutes });
+    assert.equal(plan.mocks.length, 3);
+    for (const { date } of plan.mocks) {
+      assert.ok(date >= addDays("2027-01-24", -14) && date < "2027-01-23", date);
+      assert.ok(day(plan, date).minutes >= 105, date);
+      assert.ok(types(day(plan, date)).includes("mock"));
+    }
+  }
+});
+
+test("no long days: no mocks, and the plan says why", () => {
+  const plan = build({ minutes: { ...WEEK, sat: 60, sun: 15 } });
+  assert.deepEqual(plan.mocks, []);
+  assert.deepEqual(plan.mockShortfall, { needed: 3, scheduled: 0, reason: "No day in your last two weeks has 105 minutes" });
+});
+
+test("time short: coverage under 85% gives the percentage and the earliest date that covers the plan", () => {
+  const minutes = { mon: 15, tue: 15, wed: 15, thu: 15, fri: 15, sat: 120, sun: 120 };
+  const plan = build({ minutes });
+  // 34 days hold 1455 of the 1800 minutes needed.
+  assert.deepEqual(plan.timeShort, { coveragePct: 81, suggestedDate: plan.timeShort.suggestedDate });
+  const total = (to) => build({ minutes, examDate: to }).days.reduce((sum, d) => sum + (d.isExam ? 0 : d.minutes), 0);
+  assert.ok(total(plan.timeShort.suggestedDate) >= 1800);
+  assert.ok(total(addDays(plan.timeShort.suggestedDate, -1)) < 1800);
+});
+
+test("focus mode keeps the date, drills only the two riskiest sections and drops the time check", () => {
+  const minutes = { mon: 15, tue: 15, wed: 15, thu: 15, fri: 15, sat: 120, sun: 120 };
+  const plan = build({ minutes, mode: "focus" });
+  assert.equal(plan.examDate, "2027-01-24");
+  assert.equal(plan.timeShort, undefined);
+  const tasks = plan.days.flatMap(({ tasks }) => tasks);
+  for (const name of [DATA, SITE]) {
+    assert.equal(tasks.filter((t) => t.section === name && t.type === "drill").length, 0, name);
+    assert.equal(tasks.filter((t) => t.section === name && t.type === "read").length, 1, name);
+  }
+});
+
+test("no date: a target six weeks out, labelled as a target", () => {
+  const plan = build({ examDate: null });
+  assert.equal(plan.isTarget, true);
+  assert.equal(plan.examDate, "2027-02-01");
+  assert.equal(plan.daysToGo, 42);
+  assert.match(plan.weekSummaries.at(-1).label, /Target on Mon 1 Feb$/);
+});
+
+test("an exam 7 days away or less: only the days left, ending on the exam, and no summary", () => {
+  const plan = build({ examDate: "2026-12-26" });
+  assert.equal(plan.days.length, 6);
+  assert.ok(plan.days.at(-1).isExam);
+  assert.deepEqual(plan.weekSummaries, []);
+});
+
+test("without a check the sections follow the exam's weights", () => {
+  const plan = build({ result: [], missed: [] });
+  assert.equal(plan.topSection, APP);
+  assert.ok(plan.days.every((d) => !d.tasks.some(({ type }) => type === "reviews") || d.date === "2027-01-23"));
+});
+
+test("the week strip's spoken names follow the brief word for word", async () => {
+  const { dayLabel, gatedTaskLabel, lcdDate, lcdHours, rangeLabel } = await import("../src/components/plan-preview/format.ts");
+  const read = { date: "2026-12-21", minutes: 45, rest: false, isToday: true, isExam: false, tasks: [{ type: "read", topic: "Controllers and routes", minutes: 45 }] };
+  assert.equal(dayLabel(read, "B2C Commerce Developer"), "Monday 21 December, today, 45 minutes: read Controllers and routes.");
+  const rest = { date: "2026-12-23", minutes: 0, rest: true, isToday: false, isExam: false, tasks: [] };
+  assert.equal(dayLabel(rest, "x"), "Wednesday 23 December: rest day.");
+  const drill = { type: "drill", section: APP, questions: 15, minutes: 22 };
+  const tue = { date: "2026-12-22", minutes: 45, rest: false, isToday: false, isExam: false, tasks: [{ type: "reviews", dueCount: 4, minutes: 6 }, drill] };
+  assert.equal(dayLabel(tue, "x"), "Tuesday 22 December, 45 minutes: reviews, 4 due; drill, Application development, 15 questions.");
+  assert.equal(gatedTaskLabel(drill), "Drill, Application development, 15 questions. Needs a free account.");
+  assert.equal(lcdDate("2027-01-24"), "24 JAN");
+  assert.equal(lcdHours(405), "6 H 45");
+  assert.equal(rangeLabel([read, rest, { ...rest, date: "2026-12-27" }]), "21–27 Dec");
+});
