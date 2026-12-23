@@ -1,0 +1,582 @@
+/* The report dialog: beside the card, centred, or a sheet on phones. Its fields are the contact form's (contact.css).
+   CSS motion only, 200 ms at most, none with reduced motion. */
+
+@layer components {
+  .report-popup,
+  .report-backdrop {
+    --contact-border: #c9d3e0;
+    --contact-line: #7d8da6; /* field borders and radio rings */
+    --contact-error: #e5532a; /* borders and icons only; error text stays navy */
+    --contact-mint: var(--color-chartreuse); /* soft mint #a6e9c5, as on every app screen */
+    --contact-mint-hover: #93dcb4;
+  }
+
+  .report-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(3 45 96 / 0.12);
+    animation: report-fade 160ms ease-out;
+    transition: opacity 140ms ease-in;
+  }
+
+  .report-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 61;
+    display: flex;
+    flex-direction: column;
+    width: min(560px, calc(100vw - 48px));
+    max-height: calc(100dvh - 48px);
+    overflow: hidden;
+    translate: -50% -50%;
+    border: 1px solid var(--contact-border);
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 24px 60px -20px rgb(3 45 96 / 0.35);
+    color: var(--color-navy);
+    animation: report-scale-in 160ms ease-out;
+    transition:
+      opacity 140ms ease-in,
+      transform 140ms ease-in;
+  }
+
+  .report-popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  .report-backdrop[data-ending-style] {
+    opacity: 0;
+  }
+
+  .report-popup:focus {
+    outline: none;
+  }
+
+  .report-popup :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .report-popup:is([data-side="left"], [data-side="right"]) {
+    top: var(--report-top);
+    left: var(--report-left);
+    max-height: calc(100dvh - var(--report-top) - 24px);
+    translate: none;
+  }
+
+  .report-popup[data-side="right"] {
+    --report-from: -8px;
+  }
+
+  .report-popup[data-side="left"] {
+    --report-from: 8px;
+  }
+
+  .report-popup:is([data-side="left"], [data-side="right"]) {
+    animation-name: report-slide-in;
+  }
+
+  .report-popup:is([data-side="left"], [data-side="right"])[data-ending-style] {
+    transform: translateX(var(--report-from));
+  }
+
+  /* ---------- Head ---------- */
+
+  .report-head {
+    flex: none;
+    padding: 30px 32px 0;
+  }
+
+  .report-handle {
+    display: none;
+  }
+
+  .report-title,
+  .report-thanks {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .report-code {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .report-stem {
+    min-height: 22px;
+    margin-top: 6px;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-slate);
+  }
+
+  /* ---------- Body and buttons ---------- */
+
+  .report-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .report-body {
+    position: relative; /* keeps the hidden status text inside the scroller */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    min-height: 0;
+    padding: 20px 32px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .report-foot {
+    flex: none;
+    margin-inline: 32px;
+    padding-block: 18px 24px;
+    border-top: 1px solid var(--contact-border);
+  }
+
+  .report-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    animation: report-fade 120ms ease-out;
+  }
+
+  .report-primary,
+  .report-cancel,
+  .report-outline {
+    min-height: 48px;
+    padding-inline: 24px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .report-primary {
+    background: var(--contact-mint);
+    transition:
+      background-color 120ms ease-out,
+      transform 100ms ease-out;
+  }
+
+  .report-primary:hover {
+    background: var(--contact-mint-hover);
+  }
+
+  .report-primary:active {
+    transform: scale(0.98);
+  }
+
+  .report-primary[aria-disabled="true"] {
+    background: var(--contact-mint);
+    opacity: 0.4;
+    transform: none;
+    cursor: not-allowed;
+  }
+
+  .report-cancel:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .report-outline {
+    border: 2px solid var(--color-navy);
+    background: transparent;
+  }
+
+  .report-blocked {
+    border-radius: 12px;
+  }
+
+  .report-blocked:first-child {
+    margin-bottom: 16px;
+  }
+
+  .report-blocked .contact-error {
+    justify-content: flex-end;
+  }
+
+  .report-discard {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 10px 12px 10px 16px;
+    border-radius: 16px;
+    background: var(--color-pale-blue);
+    animation: report-fade 120ms ease-out;
+  }
+
+  .report-discard p {
+    flex: 1 0 auto;
+    font-weight: 600;
+  }
+
+  .report-discard button {
+    min-height: 44px;
+    padding-inline: 18px;
+    font-size: 16px;
+  }
+
+  /* ---------- Fields ---------- */
+
+  .report-reasons {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .report-legend,
+  .report-popup .contact-field label {
+    margin-bottom: 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .report-reasons[aria-invalid="true"] {
+    margin-left: -12px;
+    padding-left: 10px;
+    border-left: 2px solid var(--contact-error);
+  }
+
+  .report-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    padding: 6px 16px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--contact-border);
+    font-size: 16px;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease-out,
+      box-shadow 120ms ease-out;
+  }
+
+  .report-row:hover {
+    background: #f7faff;
+  }
+
+  .report-row:has(:checked) {
+    background: var(--color-pale-blue);
+    box-shadow: inset 0 0 0 2px var(--color-navy);
+  }
+
+  .report-row:has(:focus-visible) {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  .report-radio {
+    appearance: none;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--contact-line);
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .report-radio:checked {
+    border: 2px solid var(--color-navy);
+    background: radial-gradient(circle, var(--color-navy) 0 5.5px, #fff 6px);
+  }
+
+  .report-popup .report-radio:focus-visible {
+    outline: none; /* the row shows it */
+  }
+
+  .report-popup .contact-input {
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 16px;
+  }
+
+  .report-popup .report-text {
+    min-height: 132px;
+    padding: 12px 16px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .report-popup .contact-input:focus-visible {
+    outline: none;
+    border-color: var(--color-navy);
+    box-shadow: inset 0 0 0 0.5px var(--color-navy);
+  }
+
+  .report-popup .contact-input[aria-invalid="true"] {
+    border-color: var(--contact-error);
+    box-shadow: inset 0 0 0 0.5px var(--contact-error);
+  }
+
+  .report-popup .contact-input[aria-invalid="true"]:focus {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  .report-account {
+    font-size: 13px;
+    color: var(--color-slate);
+  }
+
+  /* ---------- Sent, queued, already reported ---------- */
+
+  .report-only {
+    padding-bottom: 32px;
+    animation: report-fade 150ms ease-out;
+  }
+
+  .report-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--contact-border);
+    border-radius: 16px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .report-info[data-tone="queued"] {
+    border-color: transparent;
+    background: var(--color-pale-blue);
+  }
+
+  .report-info p {
+    flex: 1;
+  }
+
+  .report-info .report-done {
+    min-height: 44px;
+    padding-inline: 20px;
+    font-size: 16px;
+  }
+
+  .report-info-icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+  }
+
+  .report-info[data-tone="queued"] .report-info-icon {
+    color: var(--color-slate);
+  }
+
+  .report-sent {
+    gap: 14px;
+    padding-top: 2px;
+    padding-bottom: 28px;
+    font-size: 17px;
+    line-height: 1.5;
+    animation: report-fade 150ms ease-out;
+  }
+
+  .report-sent-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .report-sent-mark {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--contact-mint);
+  }
+
+  .report-sent-mark svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .report-sent-mark path {
+    stroke-dasharray: 26;
+    animation: report-draw 200ms ease-out both;
+  }
+
+  .report-thanks {
+    font-size: 36px;
+  }
+
+  .report-popup .report-thanks:focus-visible {
+    outline: none;
+  }
+
+  .report-sent a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: var(--color-sky);
+  }
+
+  .report-reply {
+    font-weight: 600;
+  }
+
+  .report-sent .report-done {
+    justify-self: end;
+  }
+
+  /* ---------- Phones: a bottom sheet ---------- */
+
+  @media (max-width: 767.98px) {
+    .report-backdrop {
+      background: rgb(3 45 96 / 0.24);
+      animation-duration: 200ms;
+    }
+
+    /* The keyboard covers the bottom of the screen: the sheet sits on top of it. */
+    .report-popup,
+    .report-popup[data-side] {
+      top: auto;
+      bottom: var(--report-keyboard, 0px);
+      left: 0;
+      width: 100%;
+      max-height: min(92dvh, calc(var(--report-visible, 100dvh) - 8px));
+      translate: none;
+      transform: translateY(var(--report-drag, 0px));
+      border: 0;
+      border-radius: 28px 28px 0 0;
+      animation: report-rise 200ms ease-out;
+    }
+
+    .report-popup[data-dragging] {
+      transition: none;
+    }
+
+    .report-popup[data-ending-style],
+    .report-popup[data-side][data-ending-style] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+
+    .report-head {
+      padding: 10px 20px 0;
+      touch-action: none;
+    }
+
+    .report-handle {
+      display: block;
+      width: 36px;
+      height: 5px;
+      margin: 0 auto 16px;
+      border-radius: 999px;
+      background: rgb(74 91 120 / 0.4);
+    }
+
+    .report-title {
+      font-size: 28px;
+      text-wrap: wrap;
+    }
+
+    .report-body {
+      padding: 18px 20px;
+    }
+
+    .report-row {
+      min-height: 52px;
+    }
+
+    .report-foot {
+      margin-inline: 0;
+      padding: 14px 20px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .report-buttons {
+      flex-direction: column-reverse;
+      gap: 4px;
+    }
+
+    .report-buttons .report-primary {
+      min-height: 52px;
+    }
+
+    .report-cancel {
+      min-height: 44px;
+    }
+
+    .report-info {
+      flex-wrap: wrap;
+    }
+
+    .report-info p {
+      flex: 1 1 60%;
+    }
+
+    .report-info .report-done {
+      margin-left: auto;
+    }
+
+    .report-only,
+    .report-sent {
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+  }
+
+  @keyframes report-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes report-scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  @keyframes report-slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--report-from));
+    }
+  }
+
+  @keyframes report-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes report-draw {
+    from {
+      stroke-dashoffset: 26;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .report-backdrop,
+    .report-popup,
+    .report-popup[data-side],
+    .report-popup * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

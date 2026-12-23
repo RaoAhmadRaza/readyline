@@ -14,6 +14,7 @@ export const EVENTS: UsageEvent[] = [
   { name: "plan_setup_done", description: "The plan setup finished", fields: [ID, "exam", "exam date given or not"] },
   { name: "plan_preview_viewed", description: "The plan preview opened", fields: [ID, "exam"] },
   { name: "account_offer_clicked", description: "The free account offer chosen", fields: [ID, "exam"] },
-  { name: "report_sent", description: "A question reported", fields: [ID, "exam", "reason picked"] },
+  { name: "report_opened", description: "The report form opened", fields: ["question or guide topic", "where it was opened"] },
+  { name: "report_sent", description: "A question or guide topic reported", fields: ["question or guide topic", "reason picked", "where it was opened"] },
   { name: "guide_quick_check_answered", description: "A guide quick check answered", fields: [ID, "exam", "section", "right or wrong"] },
 ];

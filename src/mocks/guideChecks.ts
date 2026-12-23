@@ -7,7 +7,7 @@ import type { QuestionPublic } from "@/components/question/types";
 import type { AnswerKey } from "./verdict";
 
 type Option = { id: string; text: string; isCode?: boolean; reason: string; correct?: true };
-type Item = { section: string; text: string; options: Option[]; easyToMixUp?: string; guide: { title: string; href: string }; source: string };
+type Item = { /** "1" unless set. Raise it with every change to the text or options. */ version?: string; section: string; text: string; options: Option[]; easyToMixUp?: string; guide: { title: string; href: string }; source: string };
 
 const B2C = "/exams/b2c-commerce-developer/guide";
 const at = (section: string, id: string, title: string) => ({ title, href: `${B2C}/${section}#${id}` });
@@ -202,9 +202,10 @@ const items: Record<string, Item> = {
 
 const idOf = (ref: string) => `g_${ref.toLowerCase().replace("-", "_")}`;
 
-const questionOf = (ref: string, { section, text, options }: Item): QuestionPublic => ({
+const questionOf = (ref: string, { version, section, text, options }: Item): QuestionPublic => ({
   id: idOf(ref),
   ref: `#${ref}`,
+  version: version ?? "1",
   section: section.toUpperCase(),
   text,
   mode: options.filter(({ correct }) => correct).length > 1 ? "multi" : "single",

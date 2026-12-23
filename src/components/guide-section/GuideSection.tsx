@@ -124,7 +124,7 @@ export function GuideSection({ page }: { page: SectionPage }) {
           </div>
           <div className="gs-read">
             <SectionBody body={section.body} />
-            <SectionEnd section={section.section} title={section.title} previous={place.previous} next={place.next} isSignedIn={IS_SIGNED_IN} />
+            <SectionEnd section={section.section} title={section.title} previous={place.previous} next={place.next} lastChecked={section.lastChecked} isSignedIn={IS_SIGNED_IN} />
           </div>
         </div>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toScriptJson(jsonLd(page)) }} />

@@ -143,6 +143,25 @@
     color: var(--color-slate);
   }
 
+  /* Above the link that covers the card. */
+  .contact-report {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+    min-height: 44px;
+    margin-bottom: 14px;
+    padding: 0 18px;
+    border: 1.5px solid var(--color-navy);
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .contact-report:hover {
+    background: var(--color-pale-blue);
+  }
+
   .contact-card-link {
     margin-top: auto;
     font-size: 15px;

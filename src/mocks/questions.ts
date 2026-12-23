@@ -6,6 +6,7 @@ import { codeSamples } from "@/data/codeSamples";
 export const q1: QuestionPublic = {
   id: "q_b2c_0142",
   ref: "#B2C-0142",
+  version: "1",
   section: "APPLICATION DEVELOPMENT",
   text: "A developer adds a new controller route. Where do they set the cartridge path so the route is found?",
   mode: "single",
@@ -20,6 +21,7 @@ export const q1: QuestionPublic = {
 export const multiSample: QuestionPublic = {
   id: "q_b2c_0207",
   ref: "#B2C-0207",
+  version: "1",
   section: "APPLICATION DEVELOPMENT",
   text: "A custom cartridge must change what the `Product-Show` route returns, without editing `app_storefront_base`. Which two steps are needed?",
   mode: "multi",
@@ -40,6 +42,7 @@ export const CODE_ORDER = [1, 2, 0, 3]; // indexes into controllers.options
 export const codeSample: QuestionPublic = {
   id: "q_b2c_0311",
   ref: "#B2C-0311",
+  version: "1",
   section: "APPLICATION DEVELOPMENT",
   text: "What does `server.append` do here?",
   code: { file: controllers.file, lang: "js", source: controllers.code, tokens: tokens.controllers },

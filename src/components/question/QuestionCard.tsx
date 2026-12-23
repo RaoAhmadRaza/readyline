@@ -4,6 +4,8 @@ import "./question.css";
 import { CheckboxGroup } from "@base-ui/react/checkbox-group";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { useEffect, useEffectEvent, useId, useReducer, useRef, type PointerEvent } from "react";
+import { questionTarget } from "@/components/report/logic";
+import { openReport } from "@/components/report/ReportHost";
 import { ActionRow } from "./ActionRow";
 import { CodeBlock } from "./CodeBlock";
 import { ExplanationPanel } from "./ExplanationPanel";
@@ -32,7 +34,6 @@ export type QuestionCardProps = {
   context: QuestionContext;
   onCheck: (selected: string[], dontKnow: boolean) => Promise<CheckResult>;
   onNext: () => void;
-  onReport: (ref: string) => void;
   /** The mock has no Check button: it only saves the selection. */
   onChange?: (selected: string[]) => void;
   /** Question 10 of the check, where Next reads "See my result". */
@@ -52,7 +53,6 @@ export function QuestionCard({
   context,
   onCheck,
   onNext,
-  onReport,
   onChange,
   isLast,
   initial,
@@ -176,7 +176,11 @@ export function QuestionCard({
 
   return (
     <div ref={card} className="qc-card" data-phase={state.phase} data-context={context} data-readonly={readOnly || undefined} data-motion={motion === "none" ? "none" : undefined}>
-      <MetaRow section={question.section} questionRef={question.ref} onReport={onReport} />
+      <MetaRow
+        section={question.section}
+        questionRef={question.ref}
+        onReport={(button) => openReport(questionTarget(question, shown, context), button)}
+      />
       {/* Focusable so a page that swaps questions can move focus here. */}
       <p id={textId} className="qc-text" tabIndex={-1}>
         <RichText text={question.text} />

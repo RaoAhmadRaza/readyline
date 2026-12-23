@@ -4,6 +4,7 @@ import { Collapsible } from "@base-ui/react/collapsible";
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { FlagIcon } from "@/components/question/icons";
+import { openReport } from "@/components/report/ReportHost";
 import type { Neighbour } from "./content";
 import { useSection } from "./SectionClient";
 
@@ -103,11 +104,18 @@ type Props = {
   title: string;
   previous: Neighbour | null;
   next: Neighbour | null;
+  /** When the section was last checked: the version a report names. */
+  lastChecked: string | null;
   isSignedIn: boolean;
 };
 
-export function SectionEnd({ section, title, previous, next, isSignedIn }: Props) {
-  const { exam, current, openReport } = useSection();
+export function SectionEnd({ section, title, previous, next, lastChecked, isSignedIn }: Props) {
+  const { exam, current } = useSection();
+  const report = (button: HTMLButtonElement) =>
+    openReport(
+      { kind: "guide", topicId: current.id, topicTitle: current.title, sectionSlug: section, sectionTitle: title, version: lastChecked ?? "draft" },
+      button,
+    );
   return (
     <div className="gs-end">
       <Practise exam={exam} section={section} title={title} isSignedIn={isSignedIn} />
@@ -117,7 +125,7 @@ export function SectionEnd({ section, title, previous, next, isSignedIn }: Props
           {next && <SectionCard exam={exam} to={next} direction="next" />}
         </nav>
       )}
-      <button type="button" className="gs-link-button gs-report" onClick={() => openReport(current.id)}>
+      <button type="button" className="gs-link-button gs-report" onClick={(event) => report(event.currentTarget)}>
         <FlagIcon className="gs-report-icon" />
         Found a mistake? Report it
       </button>

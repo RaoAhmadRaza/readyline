@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { postCheck } from "@/components/question/api";
 import { KeysPopover } from "@/components/question/KeysPopover";
 import { QuestionCard, type QuestionCardProps } from "@/components/question/QuestionCard";
-import { ReportDialogStub } from "@/components/question/ReportDialogStub";
+import { ReportHost } from "@/components/report/ReportHost";
 import type { CheckResult, QuestionPublic } from "@/components/question/types";
 
 type Props = {
@@ -29,7 +29,6 @@ function Cell({ title, note, className, children }: { title: string; note?: stri
 }
 
 export function Playground({ q1, multi, code, results }: Props) {
-  const [reportRef, setReportRef] = useState<string | null>(null);
   const [saved, setSaved] = useState<string[]>([]);
   const [nextCount, setNextCount] = useState(0);
 
@@ -39,7 +38,6 @@ export function Playground({ q1, multi, code, results }: Props) {
       context="q1"
       onCheck={(selected, dontKnow) => postCheck(question.id, selected, dontKnow)}
       onNext={() => setNextCount((n) => n + 1)}
-      onReport={setReportRef}
       {...more}
     />
   );
@@ -98,7 +96,7 @@ export function Playground({ q1, multi, code, results }: Props) {
       </div>
 
       <KeysPopover />
-      <ReportDialogStub questionRef={reportRef} onClose={() => setReportRef(null)} />
+      <ReportHost />
     </main>
   );
 }

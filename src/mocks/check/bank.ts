@@ -10,6 +10,8 @@ type BankOption = { id: string; text: string; isCode?: boolean; reason: string; 
 export type BankItem = {
   id: string;
   ref: string;
+  /** "1" unless set. Raise it with every change to the text or options. */
+  version?: string;
   /** Shown on the card (uppercased by CSS). */
   section: string;
   /** The exam guide's section name: what the result and the exam page's banner use. */
@@ -535,6 +537,7 @@ export const drafts = () => [...byId.values()].filter((item) => item.draft);
 export const toPublic = (item: BankItem): QuestionPublic => ({
   id: item.id,
   ref: item.ref,
+  version: item.version ?? "1",
   section: item.section,
   text: item.text,
   mode: item.choose ? "multi" : "single",

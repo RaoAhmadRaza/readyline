@@ -1,14 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { FlagIcon } from "./icons";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { shownReported, subscribeReported } from "@/components/report/device";
+import { CheckIcon, FlagIcon } from "./icons";
 import { Tip } from "./Tip";
 
 const NOTE_MS = 1500;
 
-type Props = { section: string; questionRef: string; onReport: (ref: string) => void };
+type Props = { section: string; questionRef: string; onReport: (button: HTMLButtonElement) => void };
+
+const NONE = {};
 
 export function MetaRow({ section, questionRef, onReport }: Props) {
+  /** Reported from this device in the last 24 hours. */
+  const isReported = questionRef in useSyncExternalStore(subscribeReported, shownReported, () => NONE);
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -32,10 +37,19 @@ export function MetaRow({ section, questionRef, onReport }: Props) {
             {questionRef}
           </button>
         </Tip>
-        <button type="button" className="qc-report" onClick={() => onReport(questionRef)} aria-label="Report this question">
-          <FlagIcon className="qc-report-icon" />
-          <span className="qc-report-label">Report</span>
-        </button>
+        {isReported ? (
+          <span role="status" tabIndex={-1} className="qc-reported">
+            <span className="qc-reported-mark">
+              <CheckIcon />
+            </span>
+            <span className="qc-reported-label">Reported</span>
+          </span>
+        ) : (
+          <button type="button" className="qc-report" onClick={(event) => onReport(event.currentTarget)} aria-label="Report this question">
+            <FlagIcon className="qc-report-icon" />
+            <span className="qc-report-label">Report</span>
+          </button>
+        )}
       </div>
     </div>
   );

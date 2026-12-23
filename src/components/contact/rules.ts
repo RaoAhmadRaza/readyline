@@ -90,11 +90,11 @@ export const bandOf = (count: number, max: number): Band =>
   count > max ? "over" : count === max ? "at" : max - count <= NEAR ? "near" : "ok";
 
 /** What the live region says when the count crosses a line, or null to stay quiet. */
-export function crossing(before: number, after: number, max: number): string | null {
+export function crossing(before: number, after: number, max: number, noun = "message"): string | null {
   const from = bandOf(before, max);
   const to = bandOf(after, max);
   if (from === to) return null;
-  if (to === "over") return `Over ${max} characters. Shorten your message to send it.`;
+  if (to === "over") return `Over ${max} characters. Shorten your ${noun} to send it.`;
   if (from === "over") return `Back under ${max} characters.`;
   if (to === "at") return `You've reached ${max} characters.`;
   if (to === "near" && from === "ok") return `${max - after} characters left.`;
@@ -120,7 +120,7 @@ export function createLimiter() {
     allow(key: string, limit: number, now: number) {
       // Forget keys whose hour has passed, so made-up addresses can't pile up in memory.
       for (const [other, times] of hits) if (times.every((at) => now - at >= 3_600_000)) hits.delete(other);
-      const recent = hits.get(key) ?? [];
+      const recent = (hits.get(key) ?? []).filter((at) => now - at < 3_600_000);
       if (recent.length >= limit) return false;
       hits.set(key, [...recent, now]);
       return true;

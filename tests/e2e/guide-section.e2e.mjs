@@ -133,12 +133,12 @@ test("previous and next follow the official order and wrap around", async () => 
   await context.close();
 });
 
-test("the report link opens the report dialog with the current topic's id", async () => {
+test("the report link opens the report dialog with the current topic's title", async () => {
   const { context, page } = await open();
   await page.evaluate(() => window.scrollTo(0, document.getElementById("isml-templates").offsetTop - 100));
   await page.waitForFunction(() => document.querySelector('.gs-nav a[aria-current]')?.textContent.includes("ISML templates"));
   await page.getByRole("button", { name: "Found a mistake? Report it" }).click();
-  await page.getByRole("dialog").getByText("isml-templates").waitFor();
+  await page.getByRole("dialog", { name: "Report a problem with ISML templates" }).waitFor();
   await context.close();
 });
 

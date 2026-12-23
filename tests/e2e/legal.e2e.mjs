@@ -101,7 +101,7 @@ test("tables come from config: processors marked 'Being chosen', every storage k
   assert.equal(await processors.count(), 4);
   assert.match(await processors.nth(2).innerText(), /Payment provider\s+Being chosen/);
   const storage = page.locator("#cookies").locator("xpath=../..").locator("tbody tr");
-  assert.equal(await storage.count(), 19);
+  assert.equal(await storage.count(), 22);
   assert.match(await storage.first().innerText(), /rl_session\s+Cookie\s+Keeps you signed in\s+30 days/);
   assert.match(await page.locator("#collect").locator("xpath=../..").innerText(), /30 days after your last answer/);
   assert.match(await page.locator("#cookies").locator("xpath=../..").innerText(), /so there is no cookie banner\./);

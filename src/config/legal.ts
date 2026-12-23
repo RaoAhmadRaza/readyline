@@ -16,7 +16,7 @@ export type LegalConfig = {
   taxHandling: Open;
   /** The lawyer's wording for the Liability section. */
   liability: Open;
-  retention: { guestProgressDays: number; guestOnServer: Open; examOpeningEmails: Open; contactMessages: Open; usageEvents: Open };
+  retention: { guestProgressDays: number; guestOnServer: Open; examOpeningEmails: Open; contactMessages: Open; questionReports: Open; usageEvents: Open };
   /** Only strictly needed storage today, so no banner. The build fails if an analytics or marketing key appears. */
   cookieBanner: { required: boolean; markets: string[] };
 };
@@ -29,7 +29,7 @@ export const LEGAL: LegalConfig = {
   rightsReplyTime: null,
   taxHandling: null,
   liability: null,
-  retention: { guestProgressDays: GUEST_TTL_DAYS, guestOnServer: null, examOpeningEmails: null, contactMessages: null, usageEvents: null },
+  retention: { guestProgressDays: GUEST_TTL_DAYS, guestOnServer: null, examOpeningEmails: null, contactMessages: null, questionReports: null, usageEvents: null },
   cookieBanner: { required: false, markets: [] },
 };
 
@@ -47,5 +47,6 @@ export const LEGAL_NAMES: Record<string, string> = {
   "retention.guestOnServer": "Guest data on our server",
   "retention.examOpeningEmails": "Exam opening email retention",
   "retention.contactMessages": "Contact message retention",
+  "retention.questionReports": "Question report retention",
   "retention.usageEvents": "Usage event retention",
 };

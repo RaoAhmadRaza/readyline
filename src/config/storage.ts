@@ -21,7 +21,7 @@ const TAB = "Until you close the tab";
 
 export const STORAGE: StorageEntry[] = [
   { key: "rl_session", where: "Cookie", purpose: "necessary", why: "Keeps you signed in", lifetime: "30 days" },
-  { key: "rl_guest", where: "Cookie", purpose: "necessary", why: "An anonymous id that links a guest's check to our server", lifetime: "1 year" },
+  { key: "rl_guest", where: "Cookie", purpose: "necessary", why: "An anonymous id that links a guest's check to our server and spots repeat reports", lifetime: "1 year" },
   { key: "rl:check:{exam}", where: "localStorage", purpose: "necessary", why: "Your check, so you can continue it", lifetime: progress },
   { key: "rl:check:abandon-queue", where: "localStorage", purpose: "necessary", why: "Checks you left while offline, to close them on our server", lifetime: "Until sent" },
   { key: "rl:check-lock:{exam}", where: "localStorage", purpose: "necessary", why: "Stops one check running in two tabs", lifetime: UNTIL_CLEARED },
@@ -33,6 +33,9 @@ export const STORAGE: StorageEntry[] = [
   { key: "rl:guide-checks:{exam}", where: "localStorage", purpose: "functional", why: "Which guide quick checks you got right", lifetime: UNTIL_CLEARED },
   { key: "rl:guide-answers:{exam}", where: "localStorage", purpose: "functional", why: "Your answers to guide quick checks", lifetime: UNTIL_CLEARED },
   { key: "rl:contact-sends", where: "localStorage", purpose: "necessary", why: "Limits contact messages from this device", lifetime: "1 hour" },
+  { key: "rl:report-queue", where: "localStorage", purpose: "necessary", why: "Reports waiting to be sent", lifetime: "Until sent" },
+  { key: "rl:reported", where: "localStorage", purpose: "functional", why: "Marks what you've already reported", lifetime: "30 days" },
+  { key: "rl:report-sends", where: "localStorage", purpose: "necessary", why: "Limits reports from this device", lifetime: "1 hour" },
   { key: "rl:mock-session", where: "localStorage", purpose: "necessary", why: "Test stand-in for sign-in, removed before launch", lifetime: UNTIL_CLEARED, isDevOnly: true },
   { key: "readyline:cart", where: "localStorage", purpose: "functional", why: "Your cart", lifetime: UNTIL_CLEARED },
   { key: "readyline:vote", where: "localStorage", purpose: "functional", why: "Your vote for the next exam", lifetime: UNTIL_CLEARED },

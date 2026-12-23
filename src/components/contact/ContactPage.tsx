@@ -9,6 +9,7 @@ import { SITE_URL } from "@/data/examCards";
 import { ContactForm } from "./ContactForm";
 import { CopyEmail } from "./CopyEmail";
 import { CheckIcon, FlagIcon, ReturnIcon, ShieldIcon } from "./icons";
+import { ReportQuestion } from "./ReportQuestion";
 import { replyPromiseProblem } from "./rules";
 
 // Checked when the page is built: the promise can't sound faster than we can keep, and the address must be real.
@@ -32,13 +33,14 @@ const CLOUDS = [
   { left: "91%", top: "150px", width: "5%", flip: true },
 ];
 
-const QUICK: { icon: ReactNode; title: string; text: string; link: string; href: string }[] = [
+const QUICK: { icon: ReactNode; title: string; text: string; link: string; href: string; action?: ReactNode }[] = [
   {
     icon: <FlagIcon />,
     title: "Found a mistake in a question?",
     text: "Use Report on the question. It goes straight to the person who checks it.",
     link: "How questions are checked",
     href: "/method#steps",
+    action: <ReportQuestion />,
   },
   {
     icon: <ReturnIcon />,
@@ -92,6 +94,7 @@ export function ContactPage() {
                 <span className="contact-card-icon">{card.icon}</span>
                 <h3 className="contact-card-title">{card.title}</h3>
                 <p className="contact-card-text">{card.text}</p>
+                {card.action}
                 {/* The link covers the whole card (::after), so the card reads once and clicks anywhere. */}
                 <Link href={card.href} className="contact-card-link">
                   {card.link} <span aria-hidden="true">→</span>

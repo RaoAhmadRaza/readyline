@@ -1,12 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { CloudShape } from "@/components/hero/Clouds";
+import { ReportHost } from "@/components/report/ReportHost";
 import { postCheck } from "./api";
 import { KeysPopover } from "./KeysPopover";
 import { QuestionCard } from "./QuestionCard";
-import { ReportDialogStub } from "./ReportDialogStub";
 import type { QuestionPublic } from "./types";
 
 type Props = { exam: string; question: QuestionPublic; checkHref: string };
@@ -20,7 +19,6 @@ const CLOUDS = [
 /** The exam page's question 1: heading, the card and the Keys link. No header or footer here. */
 export function TryQuestionOne({ exam, question, checkHref }: Props) {
   const router = useRouter();
-  const [reportRef, setReportRef] = useState<string | null>(null);
 
   return (
     <section id="question-1" className="qc-page" aria-labelledby="question-1-title">
@@ -45,11 +43,10 @@ export function TryQuestionOne({ exam, question, checkHref }: Props) {
           context="q1"
           onCheck={(selected, dontKnow) => postCheck(question.id, selected, dontKnow)}
           onNext={() => router.push(checkHref)}
-          onReport={setReportRef}
         />
         <KeysPopover />
       </div>
-      <ReportDialogStub questionRef={reportRef} onClose={() => setReportRef(null)} />
+      <ReportHost />
     </section>
   );
 }

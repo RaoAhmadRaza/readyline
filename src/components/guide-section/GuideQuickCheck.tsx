@@ -13,7 +13,7 @@ import { useSection } from "./SectionClient";
  * is kept on this device: it marks the contents and shows the card checked on the next visit.
  */
 export function GuideQuickCheck({ question }: { question: QuestionPublic }) {
-  const { exam, openReport } = useSection();
+  const { exam } = useSection();
   const checkId = question.ref.replace(/^#/, "");
   const wrapper = useRef<HTMLDivElement>(null);
   /** A new key remounts the card, which reads `saved` only when it mounts. */
@@ -54,7 +54,6 @@ export function GuideQuickCheck({ question }: { question: QuestionPublic }) {
         motion="none"
         onCheck={check}
         onNext={() => {}}
-        onReport={openReport}
         initial={saved ? { phase: "done", selected: saved.selected, result: saved.result } : undefined}
       />
       {isChecked && (

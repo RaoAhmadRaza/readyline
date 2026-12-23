@@ -9,6 +9,8 @@ export interface QuestionPublic {
   id: string;
   /** "#B2C-0142": stable for the question's life, even when the option order changes. */
   ref: string;
+  /** Counts up from "1". Raise it with every change to the text or options, so a report names what the learner saw. */
+  version: string;
   section: string;
   /** Supports inline `code` spans. */
   text: string;

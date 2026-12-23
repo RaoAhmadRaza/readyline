@@ -5,7 +5,7 @@ import "./check.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { QuestionCard } from "@/components/question/QuestionCard";
-import { ReportDialogStub } from "@/components/question/ReportDialogStub";
+import { ReportHost } from "@/components/report/ReportHost";
 import type { CheckBody } from "@/components/question/types";
 import { finishCheck, getQuestion, getSession, postAnswer, startCheck } from "./api";
 import { CheckProgress, CheckSkeleton, CheckTopBar, RetakeCard } from "./CheckChrome";
@@ -63,7 +63,6 @@ export function CheckRunner({ exam }: Props) {
   const [boot, setBoot] = useState(0);
   const [isBlocked, setIsBlocked] = useState(false);
   const [finishError, setFinishError] = useState(false);
-  const [reportRef, setReportRef] = useState<string | null>(null);
   const { isOwner, takeOver } = useTabClaim(exam.slug);
   const watch = useRef(startWatch(0));
   const loading = useRef(new Set<number>());
@@ -327,7 +326,6 @@ export function CheckRunner({ exam }: Props) {
           initial={answer ? { phase: "done", selected: answer.selected, dontKnow: answer.dontKnow, result: answer.result } : undefined}
           onCheck={check}
           onNext={next}
-          onReport={setReportRef}
         />
       </div>
     );
@@ -360,7 +358,7 @@ export function CheckRunner({ exam }: Props) {
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
-      <ReportDialogStub questionRef={reportRef} onClose={() => setReportRef(null)} />
+      <ReportHost />
     </div>
   );
 }

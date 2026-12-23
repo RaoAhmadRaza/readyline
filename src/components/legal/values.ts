@@ -71,6 +71,13 @@ export const COLLECT: CollectRow[] = [
   { data: "Payment details", why: "Handled by the payment provider. We keep only the receipt.", howLong: "As tax law requires" },
   { data: "Contact messages", why: "To reply to you", howLong: LEGAL.retention.contactMessages, howLongName: "Contact message retention" },
   {
+    data: "Question reports",
+    dataSub: "Your email too, if you leave one",
+    why: "To check the question and tell you what we found",
+    howLong: LEGAL.retention.questionReports,
+    howLongName: "Question report retention",
+  },
+  {
     data: "Usage events",
     dataSub: "First-party only, no advertising",
     why: "To see if the product works",

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ReportDialogStub } from "@/components/question/ReportDialogStub";
+import { ReportHost } from "@/components/report/ReportHost";
 import { useMarks, type Mark } from "./device";
 
 export type TopicLink = { id: string; title: string; check: string | null };
@@ -13,7 +13,6 @@ type Section = {
   current: TopicLink;
   /** By check id. */
   marks: Record<string, Mark>;
-  openReport: (ref: string) => void;
   /** Read out politely ("Copied"). */
   announce: (text: string) => void;
 };
@@ -41,7 +40,6 @@ function arrive() {
 /** Holds the page's shared state. The topics themselves are server-rendered children. */
 export function SectionClient({ exam, topics, children }: { exam: string; topics: TopicLink[]; children: ReactNode }) {
   const [currentId, setCurrentId] = useState(topics[0].id);
-  const [reportRef, setReportRef] = useState<string | null>(null);
   const [said, setSaid] = useState("");
   const marks = useMarks(exam);
 
@@ -84,7 +82,6 @@ export function SectionClient({ exam, topics, children }: { exam: string; topics
       topics,
       current: topics.find(({ id }) => id === currentId) ?? topics[0],
       marks,
-      openReport: setReportRef,
       announce,
     }),
     [exam, topics, currentId, marks, announce],
@@ -96,7 +93,7 @@ export function SectionClient({ exam, topics, children }: { exam: string; topics
       <p className="sr-only" aria-live="polite">
         {said}
       </p>
-      <ReportDialogStub questionRef={reportRef} onClose={() => setReportRef(null)} />
+      <ReportHost />
     </SectionContext>
   );
 }
