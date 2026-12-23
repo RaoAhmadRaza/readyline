@@ -1,6 +1,6 @@
 // The check runner's rules, kept pure so node:test can load them (type-only imports through "@/").
 import type { QuestionPublic } from "@/components/question/types";
-import type { CheckAnswer, CheckSession } from "./types";
+import type { CheckAnswer, CheckSession, PendingAnswer } from "./types";
 
 export const CHECK_LENGTH = 10;
 
@@ -40,7 +40,7 @@ export type RunnerAction =
   | { type: "loadFailed" }
   | { type: "retry" }
   | { type: "check" }
-  | { type: "offline" }
+  | { type: "waiting"; isOffline: boolean }
   | { type: "checked"; questionId: string; answer: CheckAnswer }
   | { type: "checkFailed" }
   | { type: "go"; to: number }
@@ -93,8 +93,8 @@ export function runnerReducer(state: RunnerState, action: RunnerAction): RunnerS
       return state.phase === "loadError" ? { ...state, phase: "loading" } : state;
     case "check":
       return state.phase === "answering" ? { ...state, phase: "checking" } : state;
-    case "offline":
-      return state.phase === "checking" ? { ...state, isOffline: true } : state;
+    case "waiting":
+      return state.phase === "checking" ? { ...state, isOffline: action.isOffline } : state;
     case "checked": {
       if (!state.session) return state;
       const session = { ...state.session, answers: { ...state.session.answers, [action.questionId]: action.answer } };
@@ -137,13 +137,6 @@ export const pauseWatch = (watch: Watch, now: number): Watch =>
 export const resumeWatch = (watch: Watch, now: number): Watch => (watch.since === null ? { ...watch, since: now } : watch);
 export const readWatch = (watch: Watch, now: number) => watch.elapsed + (watch.since === null ? 0 : now - watch.since);
 
-// ---------- Offline queue: a check pressed while offline waits for the "online" event, then goes.
-
-export function whenOnline(isOnline: () => boolean, target: EventTarget): Promise<void> {
-  if (isOnline()) return Promise.resolve();
-  return new Promise((resolve) => target.addEventListener("online", () => resolve(), { once: true }));
-}
-
 /** What the exam page and the exams list read from `rl:exam:<slug>`. */
 export function summaryOf(session: CheckSession, score?: number, topSection?: string) {
   return {
@@ -173,4 +166,20 @@ export function parseMirror(data: unknown, exam: string): CheckSession | null {
     session.answers !== null &&
     (session.status === "in_progress" || session.status === "finished");
   return isValid ? session : null;
+}
+
+/** The unconfirmed answer kept beside the session. Untrusted too, and over once the session holds that answer. */
+export function parsePending(data: unknown, session: CheckSession): PendingAnswer | null {
+  const pending = (data as { pending?: Partial<PendingAnswer> | null } | null)?.pending;
+  const { questionId, selected, dontKnow, timeMs } = pending ?? {};
+  const isValid =
+    (data as CheckSession | null)?.id === session.id &&
+    typeof questionId === "string" &&
+    session.order.includes(questionId) &&
+    !session.answers[questionId] &&
+    Array.isArray(selected) &&
+    selected.every((id) => typeof id === "string") &&
+    typeof dontKnow === "boolean" &&
+    typeof timeMs === "number";
+  return isValid ? { questionId, selected, dontKnow, timeMs } : null;
 }

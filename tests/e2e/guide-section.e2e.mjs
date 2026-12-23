@@ -138,7 +138,8 @@ test("the report link opens the report dialog with the current topic's title", a
   await page.evaluate(() => window.scrollTo(0, document.getElementById("isml-templates").offsetTop - 100));
   await page.waitForFunction(() => document.querySelector('.gs-nav a[aria-current]')?.textContent.includes("ISML templates"));
   await page.getByRole("button", { name: "Found a mistake? Report it" }).click();
-  await page.getByRole("dialog", { name: "Report a problem with ISML templates" }).waitFor();
+  // The click can scroll the page a little, which may already make the next topic the current one.
+  await page.getByRole("dialog", { name: /^Report a problem with (ISML templates|OCAPI and SCAPI)$/ }).waitFor();
   await context.close();
 });
 

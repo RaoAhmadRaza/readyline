@@ -17,4 +17,7 @@ export const EVENTS: UsageEvent[] = [
   { name: "report_opened", description: "The report form opened", fields: ["question or guide topic", "where it was opened"] },
   { name: "report_sent", description: "A question or guide topic reported", fields: ["question or guide topic", "reason picked", "where it was opened"] },
   { name: "guide_quick_check_answered", description: "A guide quick check answered", fields: [ID, "exam", "section", "right or wrong"] },
+  { name: "not_found", description: "A page that isn't here was opened", fields: ["page pattern"] },
+  { name: "error_shown", description: "An error page shown", fields: ["reference code", "page pattern"] },
+  { name: "offline_shown", description: "The offline bar shown", fields: ["count only"] },
 ];

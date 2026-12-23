@@ -78,6 +78,13 @@ export const COLLECT: CollectRow[] = [
     howLongName: "Question report retention",
   },
   {
+    data: "Error reports",
+    dataSub: "What failed, the page and your browser type. No name, email or answers",
+    why: "To find and fix what went wrong",
+    howLong: LEGAL.retention.errorReports,
+    howLongName: "Error report retention",
+  },
+  {
     data: "Usage events",
     dataSub: "First-party only, no advertising",
     why: "To see if the product works",

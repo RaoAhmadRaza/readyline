@@ -5,7 +5,7 @@ import { validateBody } from "@/mocks/verdict";
 
 const MAX_TIME_MS = 24 * 60 * 60 * 1000;
 
-/** POST { questionId, selected, dontKnow, timeMs } → CheckResult, saved for this guest. */
+/** POST { questionId, selected, dontKnow, timeMs } → CheckResult and the stored `selected` (the first one sent counts), saved for this guest. */
 export async function POST(request: NextRequest, ctx: RouteContext<"/api/check/[session]/answer">) {
   const session = getSession((await ctx.params).session, guestFrom(request));
   if (!session) return NextResponse.json({ error: "Unknown check." }, { status: 404 });
@@ -24,5 +24,6 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/check/[
     dontKnow: body!.dontKnow as boolean,
     timeMs: Math.min(Math.round(timeMs), MAX_TIME_MS),
   });
-  return "error" in saved ? NextResponse.json({ error: saved.error }, { status: saved.status }) : NextResponse.json(saved.result);
+  if ("error" in saved) return NextResponse.json({ error: saved.error }, { status: saved.status });
+  return NextResponse.json({ ...saved.result, selected: saved.selected });
 }

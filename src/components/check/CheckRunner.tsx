@@ -5,8 +5,10 @@ import "./check.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { QuestionCard } from "@/components/question/QuestionCard";
+import { sendWhenConnected } from "@/components/offline/connection";
+import { OfflineBar } from "@/components/offline/OfflineBar";
+import { sameChoice } from "@/components/question/logic";
 import { ReportHost } from "@/components/report/ReportHost";
-import type { CheckBody } from "@/components/question/types";
 import { finishCheck, getQuestion, getSession, postAnswer, startCheck } from "./api";
 import { CheckProgress, CheckSkeleton, CheckTopBar, RetakeCard } from "./CheckChrome";
 import {
@@ -22,10 +24,9 @@ import {
   runnerReducer,
   startWatch,
   summaryOf,
-  whenOnline,
 } from "./machine";
-import { hasSummary, isStorageBlocked, readGuest, readMirror, writeGuest, writeMirror, writeSummary } from "./storage";
-import type { CheckSession } from "./types";
+import { hasSummary, isStorageBlocked, readGuest, readMirror, readPending, writeGuest, writeMirror, writeSummary } from "./storage";
+import type { CheckAnswer, CheckSession, PendingAnswer } from "./types";
 import { useTabClaim } from "./useTabClaim";
 
 const SWAP_OUT_MS = 150;
@@ -37,7 +38,22 @@ const TEXT_ENTRY = "input, textarea, select, [contenteditable]:not([contentedita
 type Props = { exam: { slug: string; name: string } };
 
 const urlFor = (index: number) => `${location.pathname}?q=${index + 1}`;
+/** Height of the check's own top bar (check.css). */
+const TOP_BAR = 56;
 const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Scores one answer on the server. If it already had one (an earlier try got through), that one comes back and counts. */
+async function send(sessionId: string, pending: PendingAnswer): Promise<CheckAnswer> {
+  const { selected, ...result } = await postAnswer(sessionId, pending);
+  return { selected, dontKnow: result.dontKnow, correct: result.correct, result, timeMs: pending.timeMs, at: new Date().toISOString() };
+}
+
+/** An answer checked last time that never came back (closed, crashed, offline): sent now. If it can't be, the card shows it with "Try again". */
+async function withPending(local: CheckSession): Promise<CheckSession> {
+  const pending = readPending(local);
+  const answer = pending && (await send(local.id, pending).catch(() => null));
+  return answer ? { ...local, answers: { ...local.answers, [pending.questionId]: answer } } : local;
+}
 
 /** The server may hold answers this device lost (a failed write): keep whichever copy knows more. */
 async function withServerCopy(local: CheckSession): Promise<CheckSession> {
@@ -53,7 +69,7 @@ async function openSession(exam: string, isRetake: boolean): Promise<CheckSessio
   const local = readMirror(exam);
   // The exam page's "Start over" clears its record of the check: that means begin again.
   if (local && !hasSummary(exam)) return startCheck(exam, "restart", guest);
-  if (local) return withServerCopy(local);
+  if (local) return withServerCopy(await withPending(local));
   return startCheck(exam, "resume", guest);
 }
 
@@ -63,6 +79,8 @@ export function CheckRunner({ exam }: Props) {
   const [boot, setBoot] = useState(0);
   const [isBlocked, setIsBlocked] = useState(false);
   const [finishError, setFinishError] = useState(false);
+  /** The question whose stored answer isn't the one on the card: the card starts again from the stored one. */
+  const [corrected, setCorrected] = useState<string | null>(null);
   const { isOwner, takeOver } = useTabClaim(exam.slug);
   const watch = useRef(startWatch(0));
   const loading = useRef(new Set<number>());
@@ -154,26 +172,28 @@ export function CheckRunner({ exam }: Props) {
   async function check(selected: string[], dontKnow: boolean) {
     if (!session) throw new Error("No check open");
     const questionId = session.order[view];
-    const timeMs = Math.round(readWatch(watch.current, performance.now()));
+    const pending: PendingAnswer = { questionId, selected, dontKnow, timeMs: Math.round(readWatch(watch.current, performance.now())) };
     dispatch({ type: "check" });
+    writeMirror(session, pending);
     try {
-      if (!navigator.onLine) {
-        dispatch({ type: "offline" });
-        await whenOnline(() => navigator.onLine, window);
-      }
-      const body: CheckBody & { questionId: string; timeMs: number } = { questionId, selected, dontKnow, timeMs };
-      const result = await postAnswer(session.id, body);
+      const answer = await sendWhenConnected(
+        () => send(session.id, pending),
+        (isOffline) => dispatch({ type: "waiting", isOffline }),
+      );
       justChecked.current = true;
-      dispatch({
-        type: "checked",
-        questionId,
-        answer: { selected: dontKnow ? [] : selected, dontKnow, correct: result.correct, result, timeMs, at: new Date().toISOString() },
-      });
-      return result;
+      if (!sameChoice(answer.selected, selected)) setCorrected(questionId);
+      dispatch({ type: "checked", questionId, answer });
+      return answer.result;
     } catch (error) {
       dispatch({ type: "checkFailed" });
       throw error;
     }
+  }
+
+  /** A new choice after a failed check: the old one must never be sent later. */
+  function dropOldPending(selected: string[]) {
+    const kept = session && readPending(session);
+    if (kept?.questionId === question?.id && kept && !sameChoice(kept.selected, selected)) writeMirror(session, null);
   }
 
   // ---------- Moving between questions: Next pushes ?q=, the browser's back and forward replay it.
@@ -308,9 +328,11 @@ export function CheckRunner({ exam }: Props) {
     }
     const shown = question;
     if (!shown || !session) return <CheckSkeleton />;
+    const pending = answer ? null : readPending(session);
+    const kept = pending?.questionId === shown.id ? pending : null;
     return (
       <div
-        key={shown.id}
+        key={corrected === shown.id ? `${shown.id}-stored` : shown.id}
         className="check-card"
         data-dir={state.direction}
         data-animate={state.hasMoved || undefined}
@@ -323,7 +345,14 @@ export function CheckRunner({ exam }: Props) {
           isLast={isLast}
           readOnly={readOnly}
           pendingOffline={state.isOffline}
-          initial={answer ? { phase: "done", selected: answer.selected, dontKnow: answer.dontKnow, result: answer.result } : undefined}
+          initial={
+            answer
+              ? { phase: "done", selected: answer.selected, dontKnow: answer.dontKnow, result: answer.result }
+              : kept
+                ? { phase: "failed", selected: kept.selected, dontKnow: kept.dontKnow }
+                : undefined
+          }
+          onChange={dropOldPending}
           onCheck={check}
           onNext={next}
         />
@@ -334,6 +363,7 @@ export function CheckRunner({ exam }: Props) {
   return (
     <div className="check-page" data-phone-next={hasPhoneNext || undefined}>
       <CheckTopBar examName={exam.name} examHref={examHref} position={session && phase !== "start" ? view + 1 : null} />
+      <OfflineBar top={TOP_BAR} />
       <main className="check-main">
         <CheckProgress session={phase === "start" ? null : session} view={phase === "start" ? 0 : view} isStorageBlocked={isBlocked} />
         <div ref={stage} className="check-stage">

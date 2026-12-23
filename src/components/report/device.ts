@@ -1,4 +1,5 @@
 // What this device keeps: what was reported, how often, and reports still to be sent. Blocked storage never stops a report.
+import { noteFailure, onReconnect } from "@/components/offline/connection";
 import {
   addReported,
   afterAttempt,
@@ -104,7 +105,8 @@ export async function sendReport(payload: ReportPayload): Promise<SendOutcome> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     return outcomeOf(response.status);
-  } catch {
+  } catch (error) {
+    noteFailure(error);
     return "failed"; // offline or too slow: the queue tries again
   }
 }
@@ -154,10 +156,10 @@ export function watchQueue() {
   const onBack = () => void flushQueue(true);
   const onVisible = () => !document.hidden && onBack();
   onBack();
-  window.addEventListener("online", onBack);
+  const stop = onReconnect(onBack);
   document.addEventListener("visibilitychange", onVisible);
   return () => {
-    window.removeEventListener("online", onBack);
+    stop();
     document.removeEventListener("visibilitychange", onVisible);
   };
 }

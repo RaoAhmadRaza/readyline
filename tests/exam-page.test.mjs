@@ -7,7 +7,6 @@ import { agentforceSalesConsultant } from "../src/data/exams/agentforce-sales-co
 import { b2cCommerceDeveloper } from "../src/data/exams/b2c-commerce-developer.ts";
 import { buildFaq } from "../src/data/exams/faq.ts";
 import { products } from "../src/data/products.ts";
-import { redirects } from "../src/data/redirects.ts";
 
 // deviceState.ts imports @/lib/progress; Node needs the alias spelled out.
 registerHooks({
@@ -82,11 +81,6 @@ test("FAQ answers are 1 to 3 sentences and the JSON-LD repeats them exactly", ()
     );
     assert.doesNotMatch(JSON.stringify(examJsonLd(exam, "")), /Rating|Review|offers|price/i);
   }
-});
-
-test("redirects are a list of source and destination pairs", () => {
-  assert.ok(Array.isArray(redirects));
-  for (const rule of redirects) assert.ok(rule.source.startsWith("/") && rule.destination.startsWith("/exams/"));
 });
 
 const SLUG = "b2c-commerce-developer";

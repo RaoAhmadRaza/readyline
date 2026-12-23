@@ -1,6 +1,7 @@
 // This device's guide quick checks. Two keys per exam:
 //   rl:guide-checks:<exam>  → { [checkId]: "right" | "wrong" }   checkId = "B2C-G014"        the contents ✓/✗
-//   rl:guide-answers:<exam> → { [checkId]: { selected, result } }     restores a checked card on return
+//   rl:guide-answers:<exam> → { [checkId]: { selected, result } }     restores a checked card on return; no result
+//                                                                     while the answer waits for the connection
 // Both survive blocked storage (private mode): reads give nothing, writes are skipped.
 import { useMemo, useSyncExternalStore } from "react";
 import type { CheckResult } from "@/components/question/types";
@@ -65,6 +66,16 @@ export function saveAnswer(exam: string, checkId: string, saved: SavedAnswer) {
   writeObject(marksKey(exam), { ...readObject(marksKey(exam)), [checkId]: saved.result.correct ? "right" : "wrong" });
   writeObject(answersKey(exam), { ...readObject(answersKey(exam)), [checkId]: saved });
   window.dispatchEvent(new Event(CHANGE));
+}
+
+/** Kept before it's sent, so an answer checked offline isn't lost with the page. */
+export function saveUnsent(exam: string, checkId: string, selected: string[]) {
+  writeObject(answersKey(exam), { ...readObject(answersKey(exam)), [checkId]: { selected } });
+}
+
+export function readUnsent(exam: string, checkId: string): string[] | null {
+  const value = readObject(answersKey(exam))[checkId];
+  return isRecord(value) && isTextList(value.selected) && value.result === undefined ? (value.selected as string[]) : null;
 }
 
 /** "Try again": the card starts over. The ✓/✗ stays until the new answer replaces it. */

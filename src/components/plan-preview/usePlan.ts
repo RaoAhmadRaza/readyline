@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { noteFailure } from "@/components/offline/connection";
 import { parseInputs, todayIn, type PlanInputs } from "@/components/plan/logic";
 import { draftKey, readCheck, writeDraft, writePlan, type StoredPlan } from "@/components/plan/storage";
 import type { Plan, PlanMode } from "@/lib/planBuilder";
@@ -92,6 +93,7 @@ export function usePlan(exam: string) {
     };
     load().catch((error: unknown) => {
       console.error("[plan preview] load failed", error);
+      noteFailure(error);
       if (!isCancelled) setFailed(true);
     });
     return () => {
@@ -122,6 +124,7 @@ export function usePlan(exam: string) {
         return true;
       } catch (error) {
         console.error("[plan preview] rebuild failed", error);
+        noteFailure(error);
         return false;
       }
     },

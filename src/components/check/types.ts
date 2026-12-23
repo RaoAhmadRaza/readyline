@@ -12,6 +12,9 @@ export type CheckAnswer = {
   at: string;
 };
 
+/** An answer the learner checked that the server hasn't confirmed yet. */
+export type PendingAnswer = { questionId: string; selected: string[]; dontKnow: boolean; timeMs: number };
+
 export interface CheckSession {
   id: string;
   exam: string;

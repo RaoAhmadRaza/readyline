@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppTopBar } from "@/components/app-bar/AppTopBar";
 import { examMono } from "@/components/exam/fonts";
+import { OfflineBar } from "@/components/offline/OfflineBar";
 import { PlanSetup } from "@/components/plan/PlanSetup";
 import { examPages, getExamPage } from "@/data/exams/pages";
 
@@ -30,6 +31,7 @@ export default async function Page({ params }: PageProps<"/exams/[slug]/plan">) 
         context="Your plan · Step 1 of 2"
         contextNarrow="Plan · 1/2"
       />
+      <OfflineBar top={56} />
       <h1 className="plan-sr">Plan setup, step 1 of 2</h1>
       <div className="plan-main">
         <PlanSetup exam={{ slug: exam.slug }} />

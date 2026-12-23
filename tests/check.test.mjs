@@ -11,7 +11,7 @@ import {
   segmentState,
   startWatch,
   summaryOf,
-  whenOnline,
+  parsePending,
 } from "../src/components/check/machine.ts";
 
 import { answerSlots, arrangeOptions, parseSessionId, pickVersion, seededRandom, sessionIdFor, topSection } from "../src/mocks/check/logic.ts";
@@ -78,8 +78,9 @@ test("going back keeps the question reached, and the earlier one is read-only", 
 
 test("a failed or offline check goes back to answering; finishing needs all 10", () => {
   const ready = run(INITIAL_RUNNER, { type: "ready", session: session(), view: 0, showStart: false }, { type: "loaded", index: 0, question: question("q0") });
-  const offline = run(ready, { type: "check" }, { type: "offline" });
+  const offline = run(ready, { type: "check" }, { type: "waiting", isOffline: true });
   assert.equal(offline.isOffline, true);
+  assert.equal(run(offline, { type: "waiting", isOffline: false }).isOffline, false, "being sent now");
   assert.equal(run(offline, { type: "checkFailed" }).phase, "answering");
   const checked = run(ready, { type: "check" }, { type: "checked", questionId: "q0", answer: answer() });
   assert.equal(run(checked, { type: "finish" }).phase, "checked");
@@ -135,18 +136,16 @@ test("time on a question pauses while the tab is hidden", () => {
   assert.equal(pauseWatch(pauseWatch(watch, 63_000), 99_000).elapsed, 6000, "pausing twice changes nothing");
 });
 
-test("a check pressed offline waits for the online event", async () => {
-  const target = new EventTarget();
-  let isOnline = false;
-  let sent = false;
-  const pending = whenOnline(() => isOnline, target).then(() => (sent = true));
-  await Promise.resolve();
-  assert.equal(sent, false);
-  isOnline = true;
-  target.dispatchEvent(new Event("online"));
-  await pending;
-  assert.equal(sent, true);
-  await whenOnline(() => true, target); // online already: goes at once
+test("an answer still to be confirmed is kept with its own session, until the session holds it", () => {
+  const open = session();
+  const pending = { questionId: "q0", selected: ["a"], dontKnow: false, timeMs: 1200 };
+  assert.deepEqual(parsePending({ ...open, pending }, open), pending);
+  assert.equal(parsePending({ ...open, pending }, session({ answers: { q0: answer() } })), null, "confirmed: over");
+  assert.equal(parsePending({ ...open, id: "another", pending }, open), null, "another check's answer");
+  assert.equal(parsePending(open, open), null);
+  for (const damaged of [{ questionId: "nope" }, { selected: "a" }, { selected: [1] }, { dontKnow: 1 }, { timeMs: null }]) {
+    assert.equal(parsePending({ ...open, pending: { ...pending, ...damaged } }, open), null, JSON.stringify(damaged));
+  }
 });
 
 test("stored sessions are untrusted", () => {

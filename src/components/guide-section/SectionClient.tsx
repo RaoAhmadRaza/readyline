@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { OfflineBar } from "@/components/offline/OfflineBar";
 import { ReportHost } from "@/components/report/ReportHost";
 import { useMarks, type Mark } from "./device";
 
@@ -89,6 +90,7 @@ export function SectionClient({ exam, topics, children }: { exam: string; topics
 
   return (
     <SectionContext value={value}>
+      <OfflineBar top={0} onlyUnsent />
       {children}
       <p className="sr-only" aria-live="polite">
         {said}

@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { CHANGES } from "../../../content/legal/changes";
 import { EVENTS } from "@/config/events";
+import { IS_LAUNCH } from "@/config/launch";
 import { LEGAL, LEGAL_NAMES } from "@/config/legal";
 import { PROCESSORS } from "@/config/processors";
 import { STORAGE } from "@/config/storage";
@@ -24,7 +25,7 @@ import {
 import { COLLECT, PAGE_TEXT, PRIVACY_VALUES, TERMS_VALUES } from "./values";
 
 /** The live site. Preview and local builds show chips and the draft banner instead of failing. */
-export const IS_LAUNCH = process.env.VERCEL_ENV === "production" || process.env.READYLINE_LAUNCH === "1";
+export { IS_LAUNCH };
 
 // Each folder is named in full, so the build traces only these files.
 const LEGAL_DIR = path.join(process.cwd(), "content", "legal");

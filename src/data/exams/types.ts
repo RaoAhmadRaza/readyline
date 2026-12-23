@@ -14,6 +14,8 @@ export type ExamFaq = { q: string; a: string };
 /** One exam page. Every fact comes from the official guide; `null` means "not confirmed yet" and the row is not shown. */
 export interface ExamPageData {
   slug: string;
+  /** Old URL names of this exam, redirected (301) to the current one. Only names confirmed from official sources. */
+  formerSlugs: string[];
   cloud: "COMMERCE CLOUD" | "SALES CLOUD";
   code: string;
   shortName: string;

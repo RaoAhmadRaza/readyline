@@ -135,13 +135,13 @@ test("the offer: format error on submit, the sent state with masking, resend aft
   assert.equal(response.status(), 202);
   await page.getByRole("heading", { name: "Check your email." }).waitFor();
   assert.equal(await page.locator(".pp-sent-text").textContent(), `We sent a link to a***@example.com. It works for 1 hour.`);
-  assert.match(await page.getByRole("status").first().textContent(), /We sent a link to a\*\*\*@example\.com/);
+  assert.match(await page.locator(".pp-main").getByRole("status").first().textContent(), /We sent a link to a\*\*\*@example\.com/);
   const again = page.getByRole("button", { name: "Send again" });
   assert.equal(await again.isDisabled(), true);
   assert.equal(await page.locator(".pp-resend-wait").textContent(), "available in 30 s");
   await page.clock.runFor(31000);
   assert.equal(await again.isEnabled(), true);
-  assert.equal(await page.getByRole("status").first().textContent(), "Send again is available.");
+  assert.equal(await page.locator(".pp-main").getByRole("status").first().textContent(), "Send again is available.");
 
   await page.getByRole("button", { name: "Use a different email" }).click();
   assert.equal(await page.getByLabel("Email").inputValue(), address);

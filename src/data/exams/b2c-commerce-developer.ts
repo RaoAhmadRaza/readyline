@@ -5,6 +5,7 @@ const GUIDE = `/exams/${SLUG}/guide`;
 
 export const b2cCommerceDeveloper: ExamSource = {
   slug: SLUG,
+  formerSlugs: [],
   cloud: "COMMERCE CLOUD",
   code: "COMM-DEV-101",
   shortName: "B2C Commerce Developer",

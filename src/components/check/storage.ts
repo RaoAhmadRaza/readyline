@@ -1,6 +1,6 @@
 // This device's copy of the check. Every call survives blocked storage (private mode): it reports it and carries on.
-import { parseMirror } from "./machine";
-import type { CheckSession } from "./types";
+import { parseMirror, parsePending } from "./machine";
+import type { CheckSession, PendingAnswer } from "./types";
 
 export const mirrorKey = (exam: string) => `rl:check:${exam}`;
 /** Screen 2's key: the exam page banner and the exams list read `.check` from it. */
@@ -35,7 +35,12 @@ function write(key: string, value: unknown): boolean {
 }
 
 export const readMirror = (exam: string) => parseMirror(read(mirrorKey(exam)), exam);
-export const writeMirror = (session: CheckSession) => write(mirrorKey(session.exam), session);
+/** An answer still to be confirmed stays beside the session until the session holds it. */
+export function writeMirror(session: CheckSession, pending = readPending(session)) {
+  return write(mirrorKey(session.exam), { ...session, pending: pending ?? undefined });
+}
+/** Written down before it's sent, so a crash, a reload or a lost connection can't lose a checked answer. */
+export const readPending = (session: CheckSession): PendingAnswer | null => parsePending(read(mirrorKey(session.exam)), session);
 
 type Summary = { status: CheckSession["status"]; answered: number; score?: number; topSection?: string };
 

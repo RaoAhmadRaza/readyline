@@ -17,13 +17,17 @@ const CLOUDS = [
 
 const NEAR = "50% 0px"; // half a screen above and below
 
+/** Four still clouds in the corners, clear of a centred column: the status pages (screen 16). Phones show the first two. */
+const QUIET_CLOUDS = [
+  { left: "3.4%", top: "5%", width: "16.3%" },
+  { left: "81.5%", top: "82%", width: "15%" },
+  { left: "81.5%", top: "10%", width: "15%" },
+  { left: "6.8%", top: "27%", width: "10%" },
+];
+
 type Tone = "blue" | "ice" | "navy" | "cyan" | "lime" | "lit";
 
-/**
- * The page's one sky. Every section renders it as a window onto the same clouds, which are fixed to the screen,
- * so scrolling only changes their colour. Put it first in the section.
- */
-export function Sky({ tone }: { tone: Tone }) {
+function LiveSky({ tone }: { tone: Tone }) {
   const sky = useRef<HTMLDivElement>(null);
 
   // Only windows near the screen exist (see sky.css): all of them at once would slow the first load on phones.
@@ -54,3 +58,18 @@ export function Sky({ tone }: { tone: Tone }) {
     </div>
   );
 }
+
+/**
+ * The page's one sky. Every section renders it as a window onto the same clouds, which are fixed to the screen,
+ * so scrolling only changes their colour. Put it first in the section.
+ */
+export const Sky = ({ tone }: { tone: Tone | "quiet" }) =>
+  tone === "quiet" ? (
+    <div aria-hidden="true" className="sky-quiet">
+      {QUIET_CLOUDS.map((cloud) => (
+        <CloudShape key={cloud.top} {...cloud} />
+      ))}
+    </div>
+  ) : (
+    <LiveSky tone={tone} />
+  );

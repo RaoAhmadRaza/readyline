@@ -67,6 +67,9 @@ export function reducer(state: CardState, action: Action): CardState {
   }
 }
 
+/** The same options, in any order. */
+export const sameChoice = (a: string[], b: string[]) => a.length === b.length && a.every((id) => b.includes(id));
+
 /** One option for a single answer; exactly N for "Choose N". */
 export function isValidAnswer(selected: string[], question: Pick<QuestionPublic, "mode" | "choose">) {
   if (question.mode === "single") return selected.length === 1;

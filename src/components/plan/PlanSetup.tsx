@@ -4,6 +4,7 @@ import "@/components/question/question.css";
 import "./plan.css";
 import { useRouter } from "next/navigation";
 import { useActionState, useMemo, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
+import { noteFailure } from "@/components/offline/connection";
 import { planAction, type PlanActionState } from "./actions";
 import { DateQuestion } from "./DateQuestion";
 import { useAnnouncer, useBrowserEnv, useToday } from "./hooks";
@@ -190,6 +191,7 @@ export function PlanSetup({ exam }: { exam: { slug: string } }) {
       router.push(planUrl);
     } catch (error) {
       console.error("[plan setup]", error);
+      noteFailure(error);
       setFailed(true);
       setPending(false);
     }

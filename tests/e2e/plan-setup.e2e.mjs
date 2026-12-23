@@ -255,6 +255,7 @@ test("no email field, and axe finds nothing serious (filled and with errors)", a
       return violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes[0]?.target}`);
     });
   await pickWeek(page, WEEK);
+  await page.waitForTimeout(300); // the last colour change has ended
   assert.deepEqual(await scan(), []);
   await page.getByRole("button", { name: "Build my plan" }).click();
   await page.locator("#plan-date-error").waitFor();

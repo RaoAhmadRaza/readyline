@@ -5,6 +5,7 @@ const GUIDE = `/exams/${SLUG}/guide`;
 
 export const agentforceSalesConsultant: ExamSource = {
   slug: SLUG,
+  formerSlugs: [],
   cloud: "SALES CLOUD",
   code: "SALES-CON-201",
   shortName: "Agentforce Sales Consultant",

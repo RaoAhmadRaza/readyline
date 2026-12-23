@@ -1,0 +1,99 @@
+/* The offline bar: in the page flow right under the header and stuck with it, so it pushes content and never covers it. */
+@layer components {
+  .offline {
+    position: sticky;
+    top: var(--offline-top);
+    z-index: 9; /* under the headers (10 and 50) */
+    display: grid;
+    grid-template-rows: 0fr;
+    font-family: var(--font-body);
+    text-align: center;
+  }
+
+  .offline[data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  .offline-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .offline-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 24px;
+    background: #032d60;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .offline-bar[data-look="back"] {
+    background: #a6e9c5;
+    color: #032d60;
+  }
+
+  .offline-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .offline-icon {
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+
+  .offline-check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #032d60;
+    color: #fff;
+  }
+
+  .offline-check svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  @media (max-width: 767px) {
+    .offline-bar {
+      padding: 12px 20px;
+      font-size: 14px;
+    }
+
+    .offline-text {
+      text-wrap: balance;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .offline {
+      transition: grid-template-rows 180ms ease-out;
+    }
+
+    .offline-bar {
+      transition: background-color 150ms;
+    }
+
+    .offline-text {
+      animation: offline-in 150ms;
+    }
+  }
+
+  @keyframes offline-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

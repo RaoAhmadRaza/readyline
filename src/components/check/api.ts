@@ -1,5 +1,6 @@
+import { noteFailure, serverError } from "@/components/offline/connection";
 import type { CheckResult, QuestionPublic } from "@/components/question/types";
-import type { CheckSession, FinishResponse } from "./types";
+import type { CheckSession, FinishResponse, PendingAnswer } from "./types";
 
 const TIMEOUT_MS = 10_000;
 
@@ -10,8 +11,11 @@ async function call<T>(url: string, body?: unknown): Promise<T> {
     headers: body === undefined ? undefined : { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch((error: unknown) => {
+    noteFailure(error);
+    throw error;
   });
-  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  if (!response.ok) throw serverError(url, response.status);
   return response.json() as Promise<T>;
 }
 
@@ -29,9 +33,9 @@ export async function getQuestion(sessionId: string, index: number): Promise<Que
   return question;
 }
 
-export async function postAnswer(sessionId: string, body: { questionId: string; selected: string[]; dontKnow: boolean; timeMs: number }) {
-  const result = await call<CheckResult>(`${base(sessionId)}/answer`, body);
-  if (!Array.isArray(result?.correctOptionIds) || typeof result.verdict !== "string") throw new Error("Check returned an unexpected shape");
+export async function postAnswer(sessionId: string, body: PendingAnswer) {
+  const result = await call<CheckResult & { selected: string[] }>(`${base(sessionId)}/answer`, body);
+  if (!Array.isArray(result?.correctOptionIds) || !Array.isArray(result.selected) || typeof result.verdict !== "string") throw new Error("Check returned an unexpected shape");
   return result;
 }
 
