@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDate, type GuideSection } from "./content";
+import { formatDate, type SectionFile } from "../guide-section/content";
 import { MoreTopics } from "./MoreTopics";
 
 const SHOWN_TOPICS = 5;
@@ -9,7 +9,7 @@ const SHOWN_TOPICS = 5;
  * sit above it, so nothing nests. The pre-paint script writes the "at risk" tag and data-top, hence
  * suppressHydrationWarning on what it touches.
  */
-export function SectionCard({ exam, section }: { exam: string; section: GuideSection }) {
+export function SectionCard({ exam, section }: { exam: string; section: SectionFile }) {
   const id = `guide-${section.section}`;
   const href = `/exams/${exam}/guide/${section.section}`;
   const isPublished = section.status === "published";
@@ -60,8 +60,8 @@ export function SectionCard({ exam, section }: { exam: string; section: GuideSec
         <>
           <ul className="guide-topics">
             {section.topics.slice(0, SHOWN_TOPICS).map((topic) => (
-              <li key={topic.slug}>
-                <Link href={`${href}#${topic.slug}`} className="guide-topic">
+              <li key={topic.id}>
+                <Link href={`${href}#${topic.id}`} className="guide-topic">
                   {topic.title}
                   <span aria-hidden="true">→</span>
                 </Link>

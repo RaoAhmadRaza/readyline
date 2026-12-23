@@ -15,7 +15,8 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const SETUP = `${BASE}/exams/${SLUG}/plan`;
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 375, height: 740 };
-const SHORT_WEEK = { mon: 15, tue: 15, wed: 15, thu: 15, fri: 15, sat: 120, sun: 120 };
+// Under the 85% cutoff whichever weekday the 34 days start on.
+const SHORT_WEEK = { mon: 15, tue: 15, wed: 15, thu: 0, fri: 0, sat: 120, sun: 120 };
 const DAY_NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 
 let browser;
@@ -180,7 +181,7 @@ test("time short: both choices rebuild the plan in place", async () => {
   const later = await openPreview({ minutes: SHORT_WEEK });
   const box = later.page.locator(".pp-check-wrap");
   assert.equal(await box.getAttribute("data-open"), "true");
-  assert.match(await later.page.locator(".pp-check-text").first().textContent(), /about 81% of what we’d plan/);
+  assert.match(await later.page.locator(".pp-check-text").first().textContent(), /about [5-9]\d% of what we’d plan/); // the exact share depends on the weekday
   const move = later.page.getByRole("button", { name: /^Move my exam to / });
   await move.click();
   await later.page.getByRole("status").filter({ hasText: "Plan updated." }).waitFor();

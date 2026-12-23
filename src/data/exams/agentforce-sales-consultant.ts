@@ -28,12 +28,13 @@ export const agentforceSalesConsultant: ExamSource = {
   ],
   // TODO confirm: the official exam guide URL.
   factsSource: { url: "https://trailhead.salesforce.com/credentials", checkedAt: "12 Dec 2026" },
+  // No section page is written yet, so all link to the overview. tests/guide-links.test.mjs says when to change one.
   sections: [
-    { name: "Consulting and implementation strategies", weight: 25, approx: 15, guideHref: `${GUIDE}/consulting-and-implementation-strategies` },
-    { name: "Practical application", weight: 24, approx: 14, guideHref: `${GUIDE}/practical-application` },
-    { name: "Sales lifecycle", weight: 20, approx: 12, guideHref: `${GUIDE}/sales-lifecycle` },
-    { name: "Data management", weight: 18, approx: 11, guideHref: `${GUIDE}/data-management` },
-    { name: "Predictive and generative AI", weight: 13, approx: 8, guideHref: `${GUIDE}/predictive-and-generative-ai` },
+    { name: "Consulting and implementation strategies", weight: 25, approx: 15, guideHref: GUIDE },
+    { name: "Practical application", weight: 24, approx: 14, guideHref: GUIDE },
+    { name: "Sales lifecycle", weight: 20, approx: 12, guideHref: GUIDE },
+    { name: "Data management", weight: 18, approx: 11, guideHref: GUIDE },
+    { name: "Predictive and generative AI", weight: 13, approx: 8, guideHref: GUIDE },
   ],
   passScore: 44,
   readyScore: 50,

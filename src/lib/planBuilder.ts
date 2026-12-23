@@ -2,7 +2,6 @@
 // Pure and import-free at runtime (type imports only), so the server, the browser and `node --test` share it.
 import type { Weekday } from "@/components/plan/logic";
 import type { ExamPageData } from "@/data/exams/types";
-import type { GuideTopic } from "@/data/guideTopics";
 import type { PlanConfig } from "./planConfig";
 import type { SectionResult } from "./pointsAtRisk";
 
@@ -25,7 +24,7 @@ export type BuildInput = {
   mode?: PlanMode;
   config: PlanConfig;
   /** Guide topics per section name, in reading order. */
-  topics: Record<string, GuideTopic[]>;
+  topics: Record<string, { id: string; title: string }[]>;
 };
 
 export type Task = {
@@ -163,8 +162,9 @@ function makeAllocator(input: BuildInput) {
   let total = 0;
 
   return (slotMinutes: number, usedToday: Set<string>): Task | null => {
-    // In focus mode the smaller sections still get their one Read.
-    const open = sections.filter(({ name }) => !usedToday.has(name) && (!focus || focus.has(name) || reads.get(name) === 0));
+    // In focus mode the smaller sections still get their one Read, if the guide has one for them.
+    const canRead = (name: string) => reads.get(name) === 0 && (input.topics[name] ?? []).length > 0;
+    const open = sections.filter(({ name }) => !usedToday.has(name) && (!focus || focus.has(name) || canRead(name)));
     if (!open.length) return null;
     const behind = ({ name, weight }: { name: string; weight: number }) =>
       (weight / totalWeight) * (total + slotMinutes) - (assigned.get(name) ?? 0);
@@ -183,7 +183,7 @@ function makeAllocator(input: BuildInput) {
       reads.set(name, readCount + 1);
       const topic = topics[readCount];
       const section = input.exam.sections.find((s) => s.name === name);
-      return { type: "read", section: name, topic: topic.title, href: `${section?.guideHref ?? ""}#${topic.slug}`, minutes: slotMinutes };
+      return { type: "read", section: name, topic: topic.title, href: `${section?.guideHref ?? ""}#${topic.id}`, minutes: slotMinutes };
     }
     drills.set(name, drillCount + 1);
     return { type: "drill", section: name, questions: roundTo5(slotMinutes / input.config.drillMinutesPerQuestion), minutes: slotMinutes };

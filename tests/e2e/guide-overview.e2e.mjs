@@ -71,7 +71,7 @@ test("first visit: the 'Take the check' strip, no at-risk tags, no layout shift"
   assert.deepEqual(await riskTags(page), ["", "", "", ""]);
   assert.equal(await page.locator(".guide-start:visible").count(), 0);
   assert.equal(await page.getByRole("link", { name: "Take the check" }).getAttribute("href"), `/exams/${B2C}/check`);
-  assert.equal(await page.locator(".guide-meta").textContent(), "4 sections · 35 topics · last checked 12 Dec 2026");
+  assert.equal(await page.locator(".guide-meta").textContent(), "4 sections · 15 topics · last checked 12 Dec 2026");
   assert.ok((await page.evaluate(() => window.__cls)) < MAX_CLS);
   await context.close();
 });
@@ -130,17 +130,17 @@ test("'+ 6 more' opens and closes the rest of the topics in place", async () => 
   const app = card(page, "application-development");
   const toggle = app.getByRole("button", { name: "+ 6 more" });
   assert.equal(await toggle.getAttribute("aria-expanded"), "false");
-  assert.equal(await app.getByRole("link", { name: "Logging" }).isVisible(), false);
+  assert.equal(await app.getByRole("link", { name: "OCAPI and SCAPI" }).isVisible(), false);
   await toggle.click();
   const fewer = app.getByRole("button", { name: "Show fewer" });
   assert.equal(await fewer.getAttribute("aria-expanded"), "true");
-  await app.getByRole("link", { name: "Logging" }).waitFor();
+  await app.getByRole("link", { name: "OCAPI and SCAPI" }).waitFor();
   assert.equal(await app.locator(".guide-topic:visible").count(), 11);
   assert.equal(await page.locator(`#${await fewer.getAttribute("aria-controls")}`).count(), 1);
   await fewer.click();
   await app.getByRole("button", { name: "+ 6 more" }).waitFor();
   await page.waitForTimeout(300);
-  assert.equal(await app.getByRole("link", { name: "Logging" }).isVisible(), false);
+  assert.equal(await app.getByRole("link", { name: "OCAPI and SCAPI" }).isVisible(), false);
   await context.close();
 });
 

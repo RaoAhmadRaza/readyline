@@ -62,7 +62,7 @@ export const PlanStep = () => (
       <p data-note className="see-sub">
         Missed a day? The plan moves, no guilt.
       </p>
-      <Cta href={`${EXAM_HREF}#calendar`} hasArrow={false}>
+      <Cta href={`${EXAM_HREF}/plan`} hasArrow={false}>
         Add to calendar
       </Cta>
     </div>

@@ -193,7 +193,8 @@ test("axe: no serious or critical violations, with the dialog open too", async (
   };
   assert.deepEqual(await scan(".pricing-page"), []);
   await page.getByRole("button", { name: "Create free account" }).click();
-  await page.locator(".pricing-dialog").waitFor();
+  // Contrast is measured on the settled dialog, not mid-fade.
+  await page.locator(".pricing-dialog").evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   assert.deepEqual(await scan(".pricing-dialog"), []);
   await context.close();
 });

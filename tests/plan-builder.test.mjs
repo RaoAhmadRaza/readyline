@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { b2cCommerceDeveloper as exam } from "../src/data/exams/b2c-commerce-developer.ts";
-import { guideTopics } from "../src/data/guideTopics.ts";
 import { addDays, buildPlan } from "../src/lib/planBuilder.ts";
 import { PLAN_CONFIG } from "../src/lib/planConfig.ts";
 
@@ -10,6 +9,13 @@ const APP = "Application development";
 const DATA = "Data management using Business Manager";
 const SITE = "Work with a B2C site";
 // The check from the result build: App dev 13, Setup 7, Data 5, Site 0; 4 missed on 21 Dec.
+const topic = (id) => ({ id, title: id });
+const TOPICS = {
+  [APP]: [{ id: "controllers-and-routes", title: "Controllers and routes" }, ...["isml", "models", "hooks", "custom-objects", "jobs", "services", "forms"].map(topic)],
+  [DATA]: ["catalogs", "imports", "search", "promotions"].map(topic),
+  [SITE]: ["preferences", "toolkit", "logs"].map(topic),
+  Setup: ["versions", "uploads", "roles"].map(topic),
+};
 const RESULT = [
   { section: APP, atRisk: 12.8 },
   { section: "Setup", atRisk: 7 },
@@ -30,7 +36,7 @@ const build = (overrides = {}) =>
     timeZone: "Asia/Karachi",
     today: "2026-12-21",
     config: PLAN_CONFIG,
-    topics: guideTopics[exam.slug],
+    topics: TOPICS,
     ...overrides,
   });
 
@@ -150,6 +156,14 @@ test("focus mode keeps the date, drills only the two riskiest sections and drops
     assert.equal(tasks.filter((t) => t.section === name && t.type === "drill").length, 0, name);
     assert.equal(tasks.filter((t) => t.section === name && t.type === "read").length, 1, name);
   }
+});
+
+test("a section with no written topics gets no Read, and focus mode doesn't drill it instead", () => {
+  const minutes = { mon: 15, tue: 15, wed: 15, thu: 15, fri: 15, sat: 120, sun: 120 };
+  const tasks = build({ minutes, mode: "focus", topics: {} }).days.flatMap((d) => d.tasks);
+  assert.equal(tasks.filter((t) => t.type === "read").length, 0);
+  assert.equal(tasks.filter((t) => [DATA, SITE].includes(t.section)).length, 0);
+  assert.ok(tasks.some((t) => t.type === "drill"));
 });
 
 test("no date: a target six weeks out, labelled as a target", () => {

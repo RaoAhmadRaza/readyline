@@ -28,7 +28,9 @@ export type BankItem = {
 };
 
 const DRAFT_SOURCE = (title: string) => ({ title, url: "#", checkedAt: "not yet (draft)" });
-const guide = (exam: string, section: string, title: string) => ({ title, href: `/exams/${exam}/guide/${section}` });
+/** Exams whose guide sections aren't written yet: their links open the guide overview. */
+const UNWRITTEN_GUIDES = new Set(["agentforce-sales-consultant"]);
+const guide = (exam: string, section: string, title: string) => ({ title, href: `/exams/${exam}/guide${UNWRITTEN_GUIDES.has(exam) ? "" : `/${section}`}` });
 
 // ---------------------------------------------------------------- B2C Commerce Developer
 
@@ -75,7 +77,7 @@ const b2cA: BankItem[] = [
     takeaway: "Shoppers only see categories from the site's storefront catalog.",
     easyToMixUp: "The master catalog holds products. The storefront catalog decides where shoppers find them.",
     source: { title: "Catalogs and categories", url: "#", checkedAt: "12 Dec 2026" },
-    guide: guide(B2C, "data-management#catalogs", "Catalogs and categories"),
+    guide: guide(B2C, "data-management#catalogs-and-categories", "Catalogs and categories"),
   },
   {
     id: "chk_b2c_0318", ref: "#B2C-0318", ...APP, draft: true,
@@ -190,7 +192,7 @@ const b2cB: BankItem[] = [
       { id: "c", text: "Create a second master catalog", reason: "Master catalogs own products; a second one isn't needed." },
       { id: "d", text: "Add a content slot for each category", reason: "Slots place content, not category assignments." },
     ],
-    source: DRAFT_SOURCE("Category assignments"), guide: guide(B2C, "data-management#catalogs", "Catalogs and categories"),
+    source: DRAFT_SOURCE("Category assignments"), guide: guide(B2C, "data-management#catalogs-and-categories", "Catalogs and categories"),
   },
   {
     id: "chk_b2c_0355", ref: "#B2C-0355", ...APP, draft: true,

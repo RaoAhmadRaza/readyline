@@ -95,9 +95,9 @@ export function CheckSkeleton() {
 export function RetakeCard({ session, examHref, onStart }: { session: CheckSession; examHref: string; onStart: () => void }) {
   return (
     <section className="qc-card check-panel" aria-labelledby="retake-title">
-      <h1 id="retake-title" className="check-panel-title" tabIndex={-1}>
+      <h2 id="retake-title" className="check-panel-title" tabIndex={-1}>
         Retake the check
-      </h1>
+      </h2>
       <p className="check-panel-text">
         {session.repeatOfVersion ? "You have done both versions. This retake repeats version A." : "New questions this time."}
       </p>

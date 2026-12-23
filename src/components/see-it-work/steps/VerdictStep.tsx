@@ -38,7 +38,7 @@ export function VerdictStep({ isActive }: StepProps) {
             {isReady ? "This is a demo. Real readiness takes real mocks." : "Everything else is on track."}
           </p>
         </div>
-        <Cta href={isReady ? `${EXAM_HREF}#booking` : `${EXAM_HREF}#drill?section=setup`} isBreathing>
+        <Cta href={isReady ? "/method#ready" : `${EXAM_HREF}/check`} isBreathing>
           {isReady ? "See how booking works" : "Do 20 Setup questions"}
         </Cta>
         <p role="status" className="sr-only">

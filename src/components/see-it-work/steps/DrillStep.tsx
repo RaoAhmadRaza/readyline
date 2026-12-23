@@ -78,7 +78,7 @@ export function DrillStep() {
         <p data-note className="see-note">
           correct so far
         </p>
-        <a data-link href={`${EXAM_HREF}/guide#controllers-and-routes`} className="see-link-card">
+        <a data-link href={`${EXAM_HREF}/guide/application-development#controllers-and-routes`} className="see-link-card">
           <span>Missed one?</span> Read: Controllers and routes <span aria-hidden="true">→</span>
         </a>
       </div>

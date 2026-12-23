@@ -23,11 +23,6 @@ const guides = new Map<string, { exam: Exam; sections: SectionFile[] }>(
   }),
 );
 
-const drafts = [...guides.values()].flatMap(({ exam, sections }) => sections.filter(({ draft }) => draft).map(({ section }) => `${exam.slug}/${section}`));
-if (drafts.length > 0) {
-  console.warn(`[guide] ${drafts.length} guide sections are drafts (draft: true): ${drafts.join(", ")}. Write and check them before launch.`);
-}
-
 const publishedOf = (exam: string) => guides.get(exam)?.sections.filter(({ status }) => status === "published") ?? [];
 
 /** Every prebuilt page: published sections only. */

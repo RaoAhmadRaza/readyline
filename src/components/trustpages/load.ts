@@ -182,7 +182,7 @@ export type UpdateView = Omit<UpdateEntry, "guideTopics" | "corrections"> & {
 function guideLink(exam: string, topic: string, file: string) {
   const [section, slug] = topic.split("#");
   const guideSection = guideFor(exam)?.sections.find((s) => s.section === section);
-  const title = slug ? guideSection?.topics.find((t) => t.slug === slug)?.title : guideSection?.title;
+  const title = slug ? guideSection?.topics.find((t) => t.id === slug)?.title : guideSection?.title;
   if (!title) throw new Error(`${file}: no guide topic "${topic}" for ${exam}`);
   return { href: `/exams/${exam}/guide/${section}${slug ? `#${slug}` : ""}`, label: `Guide: ${title}` };
 }

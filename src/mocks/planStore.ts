@@ -1,7 +1,7 @@
 // Mock plan storage until Supabase: plans by id, each owned by one guest. Screen 8.
 import { checkQuestions } from "@/data/checks";
 import { GUEST_COOKIE } from "@/data/checks/sessionStore";
-import { guideTopics } from "@/data/guideTopics";
+import { guideFor } from "@/components/guide/load";
 import type { ExamPageData } from "@/data/exams/types";
 import { WEEKDAYS, type PlanInputs, type Weekday } from "@/components/plan/logic";
 import { parseFinishedSession } from "@/components/result/session";
@@ -80,7 +80,8 @@ function planFor(exam: ExamPageData, record: Omit<PlanRecord, "plan">, id: strin
     today,
     mode,
     config: PLAN_CONFIG,
-    topics: guideTopics[exam.slug] ?? {},
+    // Published topics only, so a Read task always opens a real page.
+    topics: Object.fromEntries((guideFor(exam.slug)?.sections ?? []).map(({ title, topics }) => [title, topics])),
   });
 }
 

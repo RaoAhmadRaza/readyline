@@ -123,7 +123,8 @@ test("usage events: a native disclosure that swaps its label", async () => {
 test("anchors: arrival focuses the heading and flashes it; reduced motion keeps only the focus", async () => {
   const { context, page } = await open("/privacy#cookies");
   await page.waitForFunction(() => document.activeElement?.id === "cookies");
-  assert.equal(await page.locator("#cookies").getAttribute("data-arrived"), "");
+  // The browser focuses the target natively before our script runs, so wait for the highlight itself.
+  await page.locator("#cookies[data-arrived]").waitFor();
   assert.match(await page.locator("#cookies").evaluate((h) => getComputedStyle(h).animationName), /tp-arrive/);
   await context.close();
   const calm = await open("/terms#refunds", { reducedMotion: "reduce" });

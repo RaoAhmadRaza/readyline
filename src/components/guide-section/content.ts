@@ -1,7 +1,5 @@
-// Pure: reads one guide section file (content/guide/<exam>/<section>.mdx) and computes what its page shows.
-// No imports, so `node --test` can load it directly. The frontmatter matches the guide overview's files.
-// ponytail: the overview (screen 9) parses the same frontmatter in its own content.ts; merge the two parsers
-// once both are on main.
+// Pure: reads one guide section file (content/guide/<exam>/<section>.mdx) and computes what its page and the
+// guide overview show. No imports, so `node --test` can load it directly.
 
 export type TopicUpdate = { date: string; release: string };
 
@@ -24,6 +22,10 @@ export type SectionFile = {
   status: "published" | "coming-soon";
   /** YYYY-MM-DD, or null for a section not written yet. */
   lastChecked: string | null;
+  /** The release this section was last updated for ("Winter '27"), or null. */
+  updatedFor: string | null;
+  /** Breaks ties between sections of the same weight on the overview. */
+  order: number;
   draft: boolean;
   /** Published topics only, in page order. */
   topics: SectionTopic[];
@@ -53,9 +55,11 @@ export const SECTION_ORDER: Record<string, string[]> = {
 };
 
 function scalar(raw: string): string | number | boolean | null {
+  const quoted = raw.trim();
+  if (/^".*"$/.test(quoted)) return JSON.parse(quoted);
+  if (/^'.*'$/.test(quoted)) return quoted.slice(1, -1).replaceAll("''", "'");
+  // Comments only on plain values, so a "#" inside quotes stays text.
   const value = raw.replace(/\s+#.*$/, "").trim();
-  if (/^".*"$/.test(value)) return JSON.parse(value);
-  if (/^'.*'$/.test(value)) return value.slice(1, -1).replaceAll("''", "'");
   if (value === "null" || value === "") return null;
   if (value === "true" || value === "false") return value === "true";
   if (/^-?\d+(\.\d+)?$/.test(value)) return Number(value);
@@ -121,6 +125,8 @@ export function parseSectionFile(raw: string, file: string): SectionFile {
   if (lastChecked !== null && !(typeof lastChecked === "string" && /^\d{4}-\d{2}-\d{2}$/.test(lastChecked))) {
     throw new Error(`${file}: "lastChecked" must be YYYY-MM-DD or null`);
   }
+  const updatedFor = data.updatedFor ?? null;
+  if (updatedFor !== null && typeof updatedFor !== "string") throw new Error(`${file}: "updatedFor" must be text or null`);
 
   const all = topicBlocks(body).map(({ tag, inner }) => {
     const id = attr(tag, "id");
@@ -150,6 +156,8 @@ export function parseSectionFile(raw: string, file: string): SectionFile {
     summary: need("summary", "string"),
     status: data.status,
     lastChecked: lastChecked as string | null,
+    updatedFor,
+    order: need("order", "number"),
     draft: data.draft === true,
     topics,
     body,

@@ -49,6 +49,20 @@ test("a published topic that breaks the structure fails the build with the file 
   assert.throws(() => parseSectionFile(HEAD + topic("a", "<Idea>x</Idea>"), "x.mdx"), /x\.mdx: topic "a" missing/);
 });
 
+test("a broken file fails with its name", () => {
+  assert.throws(() => parseSectionFile("no frontmatter", "bad.mdx"), /bad\.mdx: missing/);
+  assert.throws(() => parseSectionFile(HEAD.replace("status: published", "status: live") + topic("a"), "bad.mdx"), /"status"/);
+  assert.throws(() => parseSectionFile(HEAD + "Just text.", "bad.mdx"), /needs a published <Topic>/);
+  assert.throws(() => parseSectionFile(HEAD + topic("a") + topic("a"), "bad.mdx"), /share an id/);
+});
+
+test("a # inside quotes is text; after a plain value it starts a comment", () => {
+  const head = HEAD.replace('summary: "SFRA."', 'summary: "Fix issue #12 and more"').replace("order: 1", "order: 1   # fallback");
+  const section = parseSectionFile(head + topic("a"), "x.mdx");
+  assert.equal(section.summary, "Fix issue #12 and more");
+  assert.equal(section.order, 1);
+});
+
 test("unwritten topics are skipped by the lint, the list and the counts", () => {
   const section = parseSectionFile(HEAD + topic("a") + topic("b", "<Idea>half done</Idea>", ' status="unwritten"'), "x.mdx");
   assert.deepEqual(

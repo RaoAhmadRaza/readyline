@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { EASE, prefersReducedMotion } from "@/lib/motion";
 import { Cta } from "../Cta";
-import { BLANK, clockText, CURRENT_QUESTION, EXAM_HREF, FLAGGED, MOCK_QUESTIONS, nextIn, SECONDS_LEFT, stateOf } from "../demoSteps";
+import { BLANK, clockText, CURRENT_QUESTION, FLAGGED, MOCK_QUESTIONS, nextIn, SECONDS_LEFT, stateOf } from "../demoSteps";
 import { pop, rise, writeReadout } from "../motion/enter";
 import { COLOR, pick, type Enter } from "../motion/setup";
 import { Readout } from "../Readout";
@@ -75,7 +75,7 @@ export function MockStep({ isActive }: StepProps) {
             Go to flagged
           </button>
         </div>
-        <Cta href={`${EXAM_HREF}#mock`} tone="navy" hasArrow={false}>
+        <Cta href="/pricing" tone="navy" hasArrow={false}>
           Submit
         </Cta>
       </div>

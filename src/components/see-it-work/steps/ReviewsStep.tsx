@@ -1,5 +1,5 @@
 import { Cta } from "../Cta";
-import { EXAM_HREF, misses } from "../demoSteps";
+import { misses } from "../demoSteps";
 import { burst, countReadout, flicker, pop, rise } from "../motion/enter";
 import { COLOR, pick, type Enter } from "../motion/setup";
 import { Readout } from "../Readout";
@@ -67,7 +67,7 @@ export const ReviewsStep = () => (
       <p data-lines className="see-sub">
         Right at day 7 clears it. Wrong goes back to day 1.
       </p>
-      <Cta href={`${EXAM_HREF}#reviews`} hasArrow={false}>
+      <Cta href="/method#reviews" hasArrow={false}>
         Start 6 reviews
       </Cta>
     </div>

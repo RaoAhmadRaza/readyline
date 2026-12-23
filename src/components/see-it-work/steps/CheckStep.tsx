@@ -35,7 +35,7 @@ export const CheckStep = () => (
       <p data-lines className="see-sub">
         Start there.
       </p>
-      <Cta href={`${EXAM_HREF}#plan`}>Build my plan</Cta>
+      <Cta href={`${EXAM_HREF}/plan`}>Build my plan</Cta>
     </div>
   </>
 );

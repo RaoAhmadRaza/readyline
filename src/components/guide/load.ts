@@ -4,7 +4,8 @@ import path from "node:path";
 import { examCards } from "@/data/examCards";
 import { exams } from "@/data/exams";
 import { checkItems } from "@/mocks/check/bank";
-import { byWeight, checkAgainstExam, draftWarning, metaLine, parseGuideFile, type GuideSection } from "./content";
+import { parseSectionFile, type SectionFile } from "../guide-section/content";
+import { byWeight, checkAgainstExam, draftWarning, metaLine } from "./content";
 import type { GuideSize } from "./personalise";
 
 const ROOT = path.join(process.cwd(), "content", "guide");
@@ -13,7 +14,7 @@ const EXAM_QUESTIONS = 60;
 
 export type Guide = {
   exam: { slug: string; name: string };
-  sections: GuideSection[];
+  sections: SectionFile[];
   meta: string;
   /** For the personalisation script: published sections only, and which section each check question tests. */
   sizes: GuideSize[];
@@ -26,8 +27,8 @@ const guides = new Map<string, Guide>(
     const folder = path.join(ROOT, slug);
     const sections = byWeight(
       readdirSync(folder)
-        .filter((file) => file.endsWith(".md"))
-        .map((file) => parseGuideFile(readFileSync(path.join(folder, file), "utf8"), `content/guide/${slug}/${file}`)),
+        .filter((file) => file.endsWith(".mdx"))
+        .map((file) => parseSectionFile(readFileSync(path.join(folder, file), "utf8"), `content/guide/${slug}/${file}`)),
     );
     checkAgainstExam(sections, examCards.find((card) => card.slug === slug)!.sections, EXAM_QUESTIONS);
 

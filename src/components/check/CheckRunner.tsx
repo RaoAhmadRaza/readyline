@@ -365,6 +365,7 @@ export function CheckRunner({ exam }: Props) {
       <CheckTopBar examName={exam.name} examHref={examHref} position={session && phase !== "start" ? view + 1 : null} />
       <OfflineBar top={TOP_BAR} />
       <main className="check-main">
+        <h1 className="sr-only">{exam.name}: 10-question check</h1>
         <CheckProgress session={phase === "start" ? null : session} view={phase === "start" ? 0 : view} isStorageBlocked={isBlocked} />
         <div ref={stage} className="check-stage">
           {stageContent()}

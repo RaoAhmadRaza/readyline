@@ -133,7 +133,7 @@ export function GuideOverview({ guide }: { guide: Guide }) {
                 <TargetIcon />
               </span>
               <span>
-                Want drills and reviews? They’re <Link href="/pricing#accounts">in a free account</Link>.
+                Want drills and reviews? They’re <Link href="/pricing">in a free account</Link>.
               </span>
             </li>
           </ul>
