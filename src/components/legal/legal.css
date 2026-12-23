@@ -1,0 +1,373 @@
+/* /privacy and /terms on the trust-page template. No motion of their own: the template's 2 s arrival highlight
+   is the only animation. Sizes in rem so text size and 200% zoom hold. */
+
+@layer components {
+  /* ---------- Pre-launch: the draft banner and "to confirm" chips ---------- */
+
+  .lg-draft {
+    padding: 0.625rem 1.25rem;
+    background: var(--color-slate);
+    color: var(--color-white);
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  .lg-draft a {
+    color: var(--color-white);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .lg-draft a:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: 2px;
+  }
+
+  /* Inline, so it wraps with the sentence and punctuation sits right after it. */
+  .lg-tbc {
+    display: inline;
+    padding: 0.1875rem 0.75rem;
+    border: 2px dashed rgb(74 91 120 / 0.5);
+    border-radius: 999px;
+    background: var(--color-white);
+    color: var(--color-slate);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    cursor: help;
+  }
+
+  .lg-tbc-card {
+    padding: 1.25rem 1.5rem;
+    border: 2px dashed rgb(74 91 120 / 0.5);
+    border-radius: 1rem;
+    color: var(--color-slate);
+  }
+
+  /* ---------- In plain words ---------- */
+
+  .lg-plain {
+    padding: 1.75rem;
+    border-radius: 1.25rem;
+    background: var(--color-pale-blue);
+  }
+
+  .lg-plain-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+    scroll-margin-top: 1.5rem;
+    border-radius: 0.375rem;
+  }
+
+  .lg-plain-label:focus {
+    outline: none;
+  }
+
+  .lg-plain-list {
+    display: grid;
+    gap: 0.875rem;
+    margin-top: 1rem;
+  }
+
+  .lg-plain-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .lg-tick {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.0625rem;
+    border-radius: 50%;
+    background: var(--tp-mint);
+    color: var(--color-navy);
+  }
+
+  .lg-tick svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+
+  .lg-plain + .tp-section {
+    margin-top: 3.5rem;
+    padding-top: 3.5rem;
+    border-top: 1px solid var(--tp-hair);
+  }
+
+  /* ---------- Tables: a table from 64rem, a stack of cards below ---------- */
+
+  .lg-table-card {
+    overflow: hidden;
+  }
+
+  .lg-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .lg-table th,
+  .lg-table td {
+    padding: 0.875rem 1.125rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .lg-table thead th {
+    background: var(--color-pale-blue);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  .lg-table tbody tr + tr > * {
+    border-top: 1px solid var(--tp-hair);
+  }
+
+  .lg-table tbody th {
+    font-weight: 600;
+  }
+
+  .lg-table .lg-extra-row > td {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .lg-cell-main,
+  .lg-cell-sub,
+  .lg-cell-line {
+    display: block;
+  }
+
+  .lg-cell-line {
+    margin-top: 0.375rem;
+  }
+
+  .lg-cell-sub {
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-slate);
+  }
+
+  .lg-key {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  @container tp-page (max-width: 63.999rem) {
+    .lg-table-card {
+      border: 0;
+      background: none;
+      overflow: visible;
+    }
+
+    .lg-table,
+    .lg-table tbody,
+    .lg-table tr,
+    .lg-table th,
+    .lg-table td {
+      display: block;
+    }
+
+    .lg-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .lg-table tbody tr {
+      padding: 0.5rem 0;
+      border: 1px solid var(--tp-border);
+      border-radius: 1rem;
+      background: var(--color-white);
+    }
+
+    .lg-table tbody tr + tr {
+      margin-top: 0.75rem;
+    }
+
+    .lg-table tbody tr + tr > * {
+      border-top: 0;
+    }
+
+    /* The disclosure belongs to the card above it. */
+    .lg-table tr[data-has-extra] {
+      border-bottom: 0;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .lg-table tbody tr.lg-extra-row {
+      margin-top: 0;
+      border-top: 0;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+
+    .lg-table th,
+    .lg-table td {
+      padding: 0.5rem 1.125rem;
+    }
+
+    .lg-table [data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.125rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-slate);
+    }
+  }
+
+  /* ---------- "See the full list" ---------- */
+
+  .lg-details summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-sky);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .lg-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .lg-details summary:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .lg-details[open] .lg-when-closed,
+  .lg-details:not([open]) .lg-when-open {
+    display: none;
+  }
+
+  .lg-events {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  .lg-events li {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .lg-events code {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Access card and changes log ---------- */
+
+  .lg-dl > div {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .lg-dl > div + div {
+    border-top: 1px solid var(--tp-hair);
+  }
+
+  .lg-dl dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  @container tp-page (min-width: 48rem) {
+    .lg-dl > div {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  .lg-changes li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    padding-block: 0.75rem;
+  }
+
+  .lg-changes li + li {
+    border-top: 1px solid var(--tp-hair);
+  }
+
+  .lg-changes time {
+    min-width: 8rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--color-slate);
+  }
+
+  /* ---------- Print: people print these ---------- */
+
+  @media print {
+    .lg-draft,
+    .tp-page:has(.lg-plain) :is(.tp-clouds, .tp-aside, .tp-sheet-slot, .tp-copylink) {
+      display: none !important;
+    }
+
+    .tp-page:has(.lg-plain),
+    .tp-page:has(.lg-plain) * {
+      color: #000 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    .tp-page:has(.lg-plain) .tp-body {
+      display: block;
+      padding: 1rem 0;
+    }
+
+    .tp-page:has(.lg-plain) .tp-band {
+      padding: 0 0 1rem;
+    }
+
+    .tp-page:has(.lg-plain) a[href^="http"]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.875em;
+    }
+
+    .tp-page:has(.lg-plain) :is(tr, .lg-plain, .tp-card, .lg-changes li) {
+      break-inside: avoid;
+    }
+  }
+}

@@ -55,11 +55,12 @@
     pointer-events: none;
   }
 
+  /* The body's 66rem less its side padding, so the title lines up with the contents column. */
   .tp-band-inner {
     position: relative;
     display: grid;
     gap: 1.25rem;
-    max-width: 66rem;
+    max-width: 63.5rem;
     margin-inline: auto;
   }
 
@@ -142,6 +143,7 @@
     .tp-band-inner {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: start;
+      max-width: 63rem;
     }
 
     .tp-h1 {

@@ -1,13 +1,19 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 // The few markdown forms the trust pages use: paragraphs, "- " lists, "> " notes, a paragraph that is only
-// `code` (a mono strip), "::name::" for a block the page supplies, and **bold**, `code` and [links](/x) inline.
+// `code` (a mono strip), "::name::" for a block the page supplies (alone in a paragraph, or inline inside one),
+// and **bold**, `code` and [links](/x) inline.
 
-const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/;
+const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\)|::[a-z-]+::)/;
 
-export function Inline({ text }: { text: string }) {
+export function Inline({ text, blocks = {} }: { text: string; blocks?: Record<string, ReactNode> }) {
   return text.split(INLINE).map((part, i) => {
+    const block = /^::([a-z-]+)::$/.exec(part);
+    if (block) {
+      if (!(block[1] in blocks)) throw new Error(`Trust page: no block "${block[1]}"`);
+      return <Fragment key={i}>{blocks[block[1]]}</Fragment>;
+    }
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("`") && part.endsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
@@ -38,7 +44,7 @@ export function Prose({ text, blocks = {} }: { text: string; blocks?: Record<str
       if (chunk.startsWith("> ")) {
         return (
           <p key={i} className="tp-note">
-            <Inline text={chunk.replace(/^> /gm, "")} />
+            <Inline text={chunk.replace(/^> /gm, "")} blocks={blocks} />
           </p>
         );
       }
@@ -48,7 +54,7 @@ export function Prose({ text, blocks = {} }: { text: string; blocks?: Record<str
           <ul key={i} className="tp-list">
             {chunk.split(/\n(?=- )/).map((item, n) => (
               <li key={n}>
-                <Inline text={item.slice(2)} />
+                <Inline text={item.slice(2)} blocks={blocks} />
               </li>
             ))}
           </ul>
@@ -56,7 +62,7 @@ export function Prose({ text, blocks = {} }: { text: string; blocks?: Record<str
       }
       return (
         <p key={i}>
-          <Inline text={chunk} />
+          <Inline text={chunk} blocks={blocks} />
         </p>
       );
     });

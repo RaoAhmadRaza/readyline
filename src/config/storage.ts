@@ -1,0 +1,42 @@
+// Everything the site keeps in the browser. The privacy page renders it; a test scans the code for keys missing here.
+import { GUEST_TTL_DAYS } from "./guest";
+
+/** necessary/functional need no consent; analytics or marketing need the cookie banner (see LEGAL.cookieBanner). */
+export type StoragePurpose = "necessary" | "functional" | "analytics" | "marketing";
+
+export type StorageEntry = {
+  /** The exact key, with {exam} or {session} where the code adds one. */
+  key: string;
+  where: "Cookie" | "localStorage" | "sessionStorage";
+  purpose: StoragePurpose;
+  why: string;
+  lifetime: string;
+  /** A development stand-in: the launch build fails while one is listed. */
+  isDevOnly?: true;
+};
+
+const progress = `${GUEST_TTL_DAYS} days after your last answer`;
+const UNTIL_CLEARED = "Until you clear site data";
+const TAB = "Until you close the tab";
+
+export const STORAGE: StorageEntry[] = [
+  { key: "rl_session", where: "Cookie", purpose: "necessary", why: "Keeps you signed in", lifetime: "30 days" },
+  { key: "rl_guest", where: "Cookie", purpose: "necessary", why: "An anonymous id that links a guest's check to our server", lifetime: "1 year" },
+  { key: "rl:check:{exam}", where: "localStorage", purpose: "necessary", why: "Your check, so you can continue it", lifetime: progress },
+  { key: "rl:check:abandon-queue", where: "localStorage", purpose: "necessary", why: "Checks you left while offline, to close them on our server", lifetime: "Until sent" },
+  { key: "rl:check-lock:{exam}", where: "localStorage", purpose: "necessary", why: "Stops one check running in two tabs", lifetime: UNTIL_CLEARED },
+  { key: "rl:exam:{exam}", where: "localStorage", purpose: "necessary", why: "Your progress on the exam page", lifetime: UNTIL_CLEARED },
+  { key: "rl:guest", where: "localStorage", purpose: "necessary", why: "The same anonymous guest id, for this device", lifetime: UNTIL_CLEARED },
+  { key: "rl:probe", where: "localStorage", purpose: "necessary", why: "Tests that storage works", lifetime: "Removed at once" },
+  { key: "rl:plan:{exam}", where: "localStorage", purpose: "necessary", why: "Your study plan", lifetime: progress },
+  { key: "rl:plan-draft:{exam}", where: "localStorage", purpose: "necessary", why: "Plan answers you haven't finished", lifetime: progress },
+  { key: "rl:guide-checks:{exam}", where: "localStorage", purpose: "functional", why: "Which guide quick checks you got right", lifetime: UNTIL_CLEARED },
+  { key: "rl:guide-answers:{exam}", where: "localStorage", purpose: "functional", why: "Your answers to guide quick checks", lifetime: UNTIL_CLEARED },
+  { key: "rl:contact-sends", where: "localStorage", purpose: "necessary", why: "Limits contact messages from this device", lifetime: "1 hour" },
+  { key: "rl:mock-session", where: "localStorage", purpose: "necessary", why: "Test stand-in for sign-in, removed before launch", lifetime: UNTIL_CLEARED, isDevOnly: true },
+  { key: "readyline:cart", where: "localStorage", purpose: "functional", why: "Your cart", lifetime: UNTIL_CLEARED },
+  { key: "readyline:vote", where: "localStorage", purpose: "functional", why: "Your vote for the next exam", lifetime: UNTIL_CLEARED },
+  { key: "readyline:vote-email", where: "localStorage", purpose: "functional", why: "Remembers you left an email for the vote result", lifetime: UNTIL_CLEARED },
+  { key: "rl:banner-dismissed:{exam}", where: "sessionStorage", purpose: "functional", why: "Hides the continue banner you closed", lifetime: TAB },
+  { key: "rl:result-intro-seen:{session}", where: "sessionStorage", purpose: "functional", why: "Plays the result intro once", lifetime: TAB },
+];
