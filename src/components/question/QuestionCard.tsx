@@ -43,6 +43,8 @@ export type QuestionCardProps = {
   readOnly?: boolean;
   /** The check is waiting for the connection: says so under the Check button and keeps the selection. */
   pendingOffline?: boolean;
+  /** "none": every change is instant (no pop, nudge or panel height), as on the study guide's reading pages. */
+  motion?: "full" | "none";
 };
 
 export function QuestionCard({
@@ -56,6 +58,7 @@ export function QuestionCard({
   initial,
   readOnly = false,
   pendingOffline = false,
+  motion = "full",
 }: QuestionCardProps) {
   const [state, dispatch] = useReducer(reducer, { ...INITIAL_STATE, ...initial });
   const card = useRef<HTMLDivElement>(null);
@@ -172,7 +175,7 @@ export function QuestionCard({
   ));
 
   return (
-    <div ref={card} className="qc-card" data-phase={state.phase} data-context={context} data-readonly={readOnly || undefined}>
+    <div ref={card} className="qc-card" data-phase={state.phase} data-context={context} data-readonly={readOnly || undefined} data-motion={motion === "none" ? "none" : undefined}>
       <MetaRow section={question.section} questionRef={question.ref} onReport={onReport} />
       {/* Focusable so a page that swaps questions can move focus here. */}
       <p id={textId} className="qc-text" tabIndex={-1}>

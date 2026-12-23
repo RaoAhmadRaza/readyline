@@ -1,0 +1,55 @@
+---
+section: work-with-a-b2c-site
+title: Work with a B2C site
+weightPct: 12
+approxQuestions: 7
+summary: "Configuring a site: preferences, search, content and promotions."
+status: published
+lastChecked: 2026-12-12
+updatedFor: null
+order: 3
+draft: true
+---
+
+<Topic id="site-preferences" title="Site preferences">
+
+<Idea>
+
+Draft placeholder. A site preference is a setting a merchant changes in Business Manager without a code release. Code reads it at run time.
+
+</Idea>
+
+<WhenToUse>
+
+- A switch or a value merchants should change without a release
+
+</WhenToUse>
+
+<MixUp>
+
+A site preference (one value per site) ≠ a global preference (one value for the organisation)
+
+</MixUp>
+
+<WorkedExample file="preferences.js" lang="js">
+
+```js
+var Site = require('dw/system/Site');
+var isEnabled = Site.getCurrent().getCustomPreferenceValue('enablePromoBanner');
+```
+
+<Steps>
+
+1. `getCustomPreferenceValue` reads the value set for the current site.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G005" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Site preferences</Source>
+</Sources>
+
+</Topic>

@@ -1,4 +1,5 @@
 import { answerKeys } from "@/mocks/answers";
+import { guideAnswerKeys } from "@/mocks/guideChecks";
 import { score, validateBody } from "@/mocks/verdict";
 
 /**
@@ -7,7 +8,7 @@ import { score, validateBody } from "@/mocks/verdict";
  */
 export async function POST(request: Request, ctx: RouteContext<"/api/questions/[id]/check">) {
   const { id } = await ctx.params;
-  const entry = answerKeys[id];
+  const entry = answerKeys[id] ?? guideAnswerKeys[id];
   if (!entry) return Response.json({ error: "Unknown question." }, { status: 404 });
   const body: unknown = await request.json().catch(() => null);
   const error = validateBody(entry.question, body);

@@ -1,0 +1,542 @@
+---
+section: application-development
+title: Application development
+weightPct: 53
+approxQuestions: 32
+summary: "Building storefront features with SFRA: controllers, templates, models, hooks and the APIs around them."
+status: published
+lastChecked: 2026-12-12
+updatedFor: null
+order: 1
+draft: true
+---
+
+<Topic id="controllers-and-routes" title="Controllers and routes" updated={{date:"2026-12-09", release:"Winter '27"}}>
+
+<Idea>
+
+In SFRA, a controller is a JavaScript module that answers storefront URLs. Each route, such as Product-Show, is registered with `server.get` or `server.post` and runs a chain of middleware functions.
+
+To change a route without editing the base cartridge, add a controller with the same name to your own cartridge and use `server.append`, `server.prepend` or `server.replace`. The [cartridge path](/exams/b2c-commerce-developer/guide/setup#cartridge-paths) decides which version runs.
+
+</Idea>
+
+<WhenToUse>
+
+- Add data to an existing page: `server.append`
+- Run a check before the base route: `server.prepend`
+- Change a route completely: `server.replace`
+
+</WhenToUse>
+
+<MixUp>
+
+`server.append` (adds after the base route) ≠ `server.replace` (throws the base route away)
+
+</MixUp>
+
+<WorkedExample file="Product.js" lang="js">
+
+```js
+'use strict';
+var server = require('server');
+server.extend(module.superModule);
+
+server.append('Show', function (req, res, next) {
+    var viewData = res.getViewData();
+    viewData.promo = 'WINTER10';
+    res.setViewData(viewData);
+    next();
+});
+
+module.exports = server.exports();
+```
+
+<Steps>
+
+1. `server.extend(module.superModule)` loads the Product controller from the next cartridge in the path.
+2. `server.append('Show', …)` adds a function that runs after the base Show route.
+3. `getViewData` and `setViewData` read and update the data the template receives.
+4. `next()` passes control on, then the page renders.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G014" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">SFRA controllers and routes</Source>
+<Source href="https://developer.salesforce.com/docs">Extending SFRA controllers</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="isml-templates" title="ISML templates">
+
+<Idea>
+
+Draft placeholder. A template turns the data a controller prepares into HTML. Keep decisions in the controller or the model, and let the template only show the result.
+
+</Idea>
+
+<WhenToUse>
+
+- Show data the controller already prepared: `${pdict.product.name}`
+- Reuse a page frame: `<isdecorate>`
+
+</WhenToUse>
+
+<MixUp>
+
+`<isinclude>` (pulls another template into this one) ≠ `<isdecorate>` (wraps this one in a frame)
+
+</MixUp>
+
+<WorkedExample file="productName.isml" lang="isml">
+
+```isml
+<isdecorate template="common/layout/page">
+    <h1 class="product-name">${pdict.product.productName}</h1>
+</isdecorate>
+```
+
+<Steps>
+
+1. `<isdecorate>` wraps the page in the shared layout.
+2. `${pdict.product.productName}` prints a value the controller put in the view data.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G015" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">ISML template tags</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="models-and-decorators" title="Models and decorators">
+
+<Idea>
+
+Draft placeholder. A model shapes a platform object into plain data for a template. Decorators add groups of fields, so a product tile and a product page can share one base model.
+
+</Idea>
+
+<WhenToUse>
+
+- Add one field to every product model: extend the model with `module.superModule`
+
+</WhenToUse>
+
+<MixUp>
+
+A model (plain data for templates) ≠ a system object (the stored record)
+
+</MixUp>
+
+<WorkedExample file="fullProduct.js" lang="js">
+
+```js
+var base = module.superModule;
+
+module.exports = function fullProduct(product, apiProduct, options) {
+    base.call(this, product, apiProduct, options);
+    product.badge = apiProduct.custom.badge;
+    return product;
+};
+```
+
+<Steps>
+
+1. `module.superModule` is the same model from the next cartridge.
+2. Calling it first keeps every base field; then one field is added.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G016" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">SFRA models</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="hooks-and-extension-points" title="Hooks and extension points">
+
+<Idea>
+
+Draft placeholder. A hook lets your cartridge run code at a named moment, such as when an order is placed. Several cartridges can register for one hook, so the order they run in matters.
+
+</Idea>
+
+<WhenToUse>
+
+- React to a platform event without changing the code that fires it
+
+</WhenToUse>
+
+<MixUp>
+
+A hook (runs at a named moment) ≠ `server.append` (runs after one route)
+
+</MixUp>
+
+<WorkedExample file="hooks.json" lang="json">
+
+```json
+{
+    "hooks": [
+        { "name": "app.order.created", "script": "./cartridge/scripts/hooks/orderCreated" }
+    ]
+}
+```
+
+<Steps>
+
+1. `hooks.json` names the hook and the script that answers it.
+2. The platform calls the script each time an order is created.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G017" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Hooks</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="custom-objects" title="Custom objects">
+
+<Idea>
+
+Draft placeholder. Custom objects store data that has no system object of its own, such as newsletter sign-ups. Choose site or organisation scope before you create the type.
+
+</Idea>
+
+<WhenToUse>
+
+- Keep records the platform has no object for
+
+</WhenToUse>
+
+<MixUp>
+
+A custom object (a new record type) ≠ a custom attribute (a new field on an existing type)
+
+</MixUp>
+
+<WorkedExample file="newsletter.js" lang="js">
+
+```js
+var CustomObjectMgr = require('dw/object/CustomObjectMgr');
+var Transaction = require('dw/system/Transaction');
+
+Transaction.wrap(function () {
+    CustomObjectMgr.createCustomObject('NewsletterSignup', email);
+});
+```
+
+<Steps>
+
+1. Writes happen inside `Transaction.wrap`.
+2. The second argument is the object's key, here the email address.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G018" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Custom objects</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="page-designer-components" title="Page Designer components">
+
+<Idea>
+
+Draft placeholder. A Page Designer component is a meta file that lists what a merchant can set, plus a script and a template that draw it. Merchants build pages from components without a developer.
+
+</Idea>
+
+<WhenToUse>
+
+- Let merchants place and edit a block on a page
+
+</WhenToUse>
+
+<MixUp>
+
+A component (a block on a page) ≠ a page type (the frame the blocks sit in)
+
+</MixUp>
+
+<WorkedExample file="banner.json" lang="json">
+
+```json
+{
+    "name": "Banner",
+    "group": "commerce_assets",
+    "attribute_definition_groups": []
+}
+```
+
+<Steps>
+
+1. The meta file names the component and the group it is listed under.
+2. Attribute groups list what merchants can edit.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G019" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Page Designer</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="service-framework" title="Service framework">
+
+<Idea>
+
+Draft placeholder. Calls to outside systems go through a registered service with its own credentials, timeout and rate limit. A mock response lets you test when the real system is not there.
+
+</Idea>
+
+<WhenToUse>
+
+- Call any outside HTTP API from storefront code
+
+</WhenToUse>
+
+<MixUp>
+
+A service profile (timeouts and limits) ≠ a service credential (URL and login)
+
+</MixUp>
+
+<WorkedExample file="taxService.js" lang="js">
+
+```js
+var LocalServiceRegistry = require('dw/svc/LocalServiceRegistry');
+
+var service = LocalServiceRegistry.createService('tax.http', {
+    createRequest: function (svc, order) { return JSON.stringify(order); },
+    parseResponse: function (svc, response) { return JSON.parse(response.text); }
+});
+```
+
+<Steps>
+
+1. `'tax.http'` must match a service set up in Business Manager.
+2. `createRequest` builds the body; `parseResponse` reads the answer.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G020" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Service framework</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="jobs-and-scheduled-scripts" title="Jobs and scheduled scripts">
+
+<Idea>
+
+Draft placeholder. A job runs steps on a schedule or on demand, outside any shopper's request. Each step is a script module declared in `steptypes.json`.
+
+</Idea>
+
+<WhenToUse>
+
+- Nightly imports and exports, clean-ups and feeds
+
+</WhenToUse>
+
+<MixUp>
+
+A job step (one script in a job) ≠ a job (the schedule and the list of steps)
+
+</MixUp>
+
+<WorkedExample file="cleanup.js" lang="js">
+
+```js
+var Status = require('dw/system/Status');
+
+exports.execute = function (parameters) {
+    // remove expired sign-ups here
+    return new Status(Status.OK);
+};
+```
+
+<Steps>
+
+1. `execute` is the function the step type points at.
+2. Returning a `Status` tells the job whether the step worked.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G021" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Jobs</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="forms-and-validation" title="Forms and validation">
+
+<Idea>
+
+Draft placeholder. A form definition lists the fields, their types and their checks. The controller reads the submitted values, and the template draws the fields from the same definition.
+
+</Idea>
+
+<WhenToUse>
+
+- Any shopper input: sign-up, address, checkout
+
+</WhenToUse>
+
+<MixUp>
+
+The form definition (fields and checks) ≠ the form template (how the fields look)
+
+</MixUp>
+
+<WorkedExample file="newsletter.xml" lang="xml">
+
+```xml
+<form xmlns="http://www.demandware.com/xml/form/2008-04-19">
+    <field formid="email" type="string" mandatory="true" regexp="^[^@]+@[^@]+$" />
+</form>
+```
+
+<Steps>
+
+1. `mandatory` and `regexp` are checked on the server when the form is submitted.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G022" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Forms</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="caching-in-controllers" title="Caching in controllers">
+
+<Idea>
+
+Draft placeholder. A route can mark its response as cacheable for a set time. Pages that differ per shopper must not be cached whole; cache the shared part and load the personal part separately.
+
+</Idea>
+
+<WhenToUse>
+
+- Product and category pages that look the same for every shopper
+
+</WhenToUse>
+
+<MixUp>
+
+Page cache (the whole response) ≠ custom cache (a value you store yourself)
+
+</MixUp>
+
+<WorkedExample file="Tile.js" lang="js">
+
+```js
+var cache = require('*/cartridge/scripts/middleware/cache');
+
+server.get('Show', cache.applyDefaultCache, function (req, res, next) {
+    res.render('product/productTile');
+    next();
+});
+```
+
+<Steps>
+
+1. `cache.applyDefaultCache` is middleware that sets the cache time for this route.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G023" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Page caching</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="ocapi-and-scapi" title="OCAPI and SCAPI">
+
+<Idea>
+
+Draft placeholder. OCAPI and SCAPI let other apps read and change shop data over HTTP. SCAPI is the newer API family; both need client settings that allow exactly the resources an app uses.
+
+</Idea>
+
+<WhenToUse>
+
+- A headless storefront or an outside system needs shop data
+
+</WhenToUse>
+
+<MixUp>
+
+Shopper APIs (act for a shopper) ≠ Admin APIs (act for the business)
+
+</MixUp>
+
+<WorkedExample file="request.http" lang="js">
+
+```js
+fetch('https://{shortCode}.api.commercecloud.salesforce.com/product/shopper-products/v1/organizations/{organizationId}/products/{id}', {
+    headers: { Authorization: 'Bearer ' + token }
+});
+```
+
+<Steps>
+
+1. The short code and organisation id come from Business Manager.
+2. The token comes from the shopper login service first.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G024" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Commerce APIs</Source>
+</Sources>
+
+</Topic>

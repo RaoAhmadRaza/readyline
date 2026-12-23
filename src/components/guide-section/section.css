@@ -1,0 +1,976 @@
+/* /exams/[exam]/guide/[section]: a reading page. The only animation is the 2 s arrival highlight; every other
+   change is instant. Sizes are in rem so the learner's text size and 200% zoom hold. */
+
+@layer components {
+  :root {
+    --gs-navy: #032d60;
+    --gs-page: #f3f8ff;
+    --gs-pale: #e3efff;
+    --gs-sky: #0b5fd9;
+    --gs-cyan: #8ed0ff;
+    --gs-mint: var(--color-chartreuse); /* soft mint #a6e9c5 on app screens */
+    --gs-mint-hover: #93dcb4;
+    --gs-tangerine: #ff6a3d;
+    --gs-slate: #4a5b78;
+    --gs-border: #c9d3e0;
+    --gs-hair: #d9e1ec;
+    --gs-editor: #021f45;
+  }
+
+  .gs-page {
+    container: gs-page / inline-size;
+    background: #fff;
+    color: var(--gs-navy);
+  }
+
+  /* 2px navy ring, 2px gap, everywhere on light surfaces. */
+  .gs-page :focus-visible,
+  .gs-sheet :focus-visible {
+    outline: 2px solid var(--gs-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .gs-link-button,
+  .gs-print {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gs-sky);
+    font: inherit;
+    font-size: 1.0625rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .gs-link-button:hover,
+  .gs-print:hover,
+  .gs-prose a:hover,
+  .gs-sources a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .gs-label {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gs-navy);
+  }
+
+  /* ---------- Top band: the page's only clouds ---------- */
+
+  .gs-band {
+    position: relative;
+    overflow-x: clip;
+    padding: 1.5rem 1.25rem 2rem;
+    background: var(--gs-page);
+  }
+
+  /* Phones have no room beside the text, so the clouds start at 40rem of page width. */
+  .gs-clouds {
+    display: none;
+    position: absolute;
+    inset: 0;
+    color: var(--gs-cyan);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .gs-band-inner {
+    position: relative;
+    max-width: 62.5rem;
+    margin-inline: auto;
+  }
+
+  .gs-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--gs-slate);
+  }
+
+  .gs-crumbs li + li::before {
+    content: "/";
+    margin-right: 0.625rem;
+  }
+
+  .gs-crumbs a {
+    color: var(--gs-navy);
+    text-decoration: underline;
+    text-decoration-color: var(--gs-slate);
+    text-underline-offset: 3px;
+  }
+
+  .gs-crumbs a:hover {
+    text-decoration-color: var(--gs-navy);
+  }
+
+  .gs-eyebrow {
+    margin-top: 1.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .gs-h1 {
+    margin-top: 0.375rem;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .gs-facts {
+    margin-top: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--gs-slate);
+  }
+
+  /* No result on this device: no strip and no space for one. The pre-paint script sets data-rl-risk. */
+  .gs-strip {
+    display: none;
+    align-items: center;
+    gap: 0.875rem;
+    margin-top: 1.5rem;
+    padding: 0.875rem 1.25rem;
+    border-radius: 1rem;
+    background: var(--gs-pale);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .gs-band[data-rl-risk="some"] .gs-strip[data-variant="some"],
+  .gs-band[data-rl-risk="zero"] .gs-strip[data-variant="zero"] {
+    display: flex;
+  }
+
+  .gs-strip-icon {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  /* ---------- Phone contents button and sheet ---------- */
+
+  .gs-sheet-slot {
+    margin-top: 1.125rem;
+  }
+
+  .gs-contents-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border: 1.5px solid var(--gs-navy);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--gs-navy);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .gs-contents-btn:hover {
+    background: var(--gs-pale);
+  }
+
+  .gs-contents-icon {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .gs-contents-current {
+    overflow: hidden;
+    font-weight: 500;
+    color: var(--gs-slate);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .gs-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(3 45 96 / 0.4);
+  }
+
+  .gs-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 61;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 0.75rem 1.25rem 1.5rem;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: #fff;
+    color: var(--gs-navy);
+    box-shadow: 0 -12px 40px -16px rgb(3 45 96 / 0.35);
+  }
+
+  .gs-sheet-handle {
+    display: block;
+    width: 2.5rem;
+    height: 0.25rem;
+    margin: 0 auto 1rem;
+    border-radius: 999px;
+    background: var(--gs-border);
+  }
+
+  .gs-sheet-title {
+    margin-bottom: 0.5rem;
+    color: var(--gs-slate);
+  }
+
+  .gs-sheet-close {
+    margin-top: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gs-sky);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* ---------- Two columns from 64rem of page width (a container query, so zoom switches to the button) ---------- */
+
+  .gs-body {
+    max-width: 62.5rem;
+    margin-inline: auto;
+    padding: 2.5rem 1.25rem 4.5rem;
+  }
+
+  .gs-aside {
+    display: none;
+  }
+
+  .gs-read {
+    min-width: 0;
+  }
+
+  @container gs-page (min-width: 64rem) {
+    .gs-band {
+      padding-inline: 1.5rem;
+    }
+
+    .gs-h1 {
+      font-size: 3rem;
+    }
+
+    .gs-sheet-slot {
+      display: none;
+    }
+
+    .gs-body {
+      display: grid;
+      grid-template-columns: 16.25rem minmax(0, 42.5rem);
+      gap: 3.75rem;
+      max-width: calc(62.5rem + 3rem);
+      padding-inline: 1.5rem;
+    }
+
+    .gs-aside {
+      display: block;
+    }
+
+    /* Steps stay at 17px. */
+    .gs-read .gs-prose:not(.gs-steps) {
+      font-size: 1.125rem;
+    }
+  }
+
+  /* ---------- Contents ---------- */
+
+  .gs-nav {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .gs-nav > .gs-label {
+    margin-bottom: 0.75rem;
+    color: var(--gs-slate);
+  }
+
+  .gs-toc a {
+    display: grid;
+    grid-template-columns: 0.75rem 1fr 1.25rem;
+    align-items: start;
+    gap: 0.625rem;
+    padding: 0.375rem 0;
+    color: var(--gs-navy);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .gs-toc a:hover .gs-toc-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .gs-toc-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-top: 0.3rem;
+    border: 1.5px solid var(--gs-slate);
+    border-radius: 50%;
+  }
+
+  .gs-toc a[aria-current] {
+    font-weight: 700;
+  }
+
+  .gs-toc a[aria-current] .gs-toc-dot {
+    border-color: var(--gs-navy);
+    background: var(--gs-navy);
+  }
+
+  /* Navy marks on mint and tangerine discs: the icon reads at 3:1 against white. */
+  .gs-toc-mark[data-mark] {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    color: var(--gs-navy);
+  }
+
+  .gs-toc-mark[data-mark="right"] {
+    background: var(--gs-mint);
+  }
+
+  .gs-toc-mark[data-mark="wrong"] {
+    background: var(--gs-tangerine);
+  }
+
+  .gs-toc-mark svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .gs-nav-rule {
+    margin: 1.25rem 0 0.75rem;
+    border: 0;
+    border-top: 1px solid var(--gs-border);
+  }
+
+  .gs-print-icon {
+    width: 1.375rem;
+    height: 1.375rem;
+    color: var(--gs-navy);
+  }
+
+  /* ---------- Topics ---------- */
+
+  .gs-topic + .gs-topic {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--gs-hair);
+  }
+
+  .gs-topic-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .gs-h2 {
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
+    border-radius: 0.375rem;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    scroll-margin-top: 6rem; /* clears the sticky site header */
+  }
+
+  .gs-h2[data-arrived] {
+    animation: gs-arrive 2s ease-out;
+  }
+
+  .gs-copylink {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: var(--gs-navy);
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  .gs-topic-head:hover .gs-copylink,
+  .gs-copylink:focus-visible,
+  .gs-copylink[data-popup-open] {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .gs-copylink {
+      opacity: 1;
+    }
+  }
+
+  .gs-copylink-icon {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .gs-tooltip {
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.5rem;
+    background: var(--gs-navy);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .gs-updated {
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .gs-updated a {
+    color: var(--gs-slate);
+    text-underline-offset: 0.2em;
+  }
+
+  /* Reading text: 17px on phones, 18px from 64rem (above), line height 1.65, at most 68 characters. */
+  .gs-prose {
+    max-width: 68ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    hyphens: manual;
+  }
+
+  .gs-prose p + p {
+    margin-top: 1rem;
+  }
+
+  .gs-prose a,
+  .gs-sources a {
+    color: var(--gs-sky);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .gs-prose ul,
+  .gs-prose ol {
+    padding-left: 1.5rem;
+  }
+
+  .gs-prose ul {
+    list-style: disc;
+  }
+
+  .gs-prose ol {
+    list-style: decimal;
+  }
+
+  .gs-prose li + li {
+    margin-top: 0.5rem;
+  }
+
+  .gs-inline-code {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--gs-pale);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    hyphens: none;
+  }
+
+  .gs-idea {
+    margin-top: 1rem;
+  }
+
+  .gs-h3 {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .gs-h3-check {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+
+  .gs-mixup {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background: var(--gs-pale);
+  }
+
+  .gs-neq {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .gs-mixup .gs-label {
+    margin-bottom: 0.375rem;
+  }
+
+  .gs-mixup-text {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .gs-mixup-text .gs-inline-code {
+    background: #fff;
+  }
+
+  /* ---------- Worked example: the editor ---------- */
+
+  .gs-code {
+    margin-top: 0.75rem;
+    border-radius: 1rem;
+    background: var(--gs-editor);
+    color: #fff;
+  }
+
+  .gs-code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+    border-radius: 1rem 1rem 0 0;
+    background: var(--gs-navy);
+  }
+
+  .gs-code-file {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--gs-cyan);
+  }
+
+  .gs-code-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.625rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .gs-code-copy:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .gs-code-copy-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--gs-cyan);
+  }
+
+  /* Navy would vanish on the editor, so its two focus rings are cyan, inside the edge. */
+  .gs-page .gs-code-copy:focus-visible,
+  .gs-page .gs-code-pre:focus-visible {
+    outline: 2px solid var(--gs-cyan);
+    outline-offset: -2px;
+  }
+
+  .gs-code-frame {
+    position: relative;
+  }
+
+  .gs-code-frame[data-more]::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 3rem;
+    border-radius: 0 0 1rem 0;
+    background: linear-gradient(to right, transparent, var(--gs-editor));
+    pointer-events: none;
+  }
+
+  .gs-code-pre {
+    overflow-x: auto;
+    padding: 1rem 1.25rem 1.25rem;
+    border-radius: 0 0 1rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    white-space: pre;
+    tab-size: 4;
+  }
+
+  .gs-code-num {
+    display: inline-block;
+    width: 2ch;
+    margin-right: 1.5rem;
+    text-align: right;
+    color: #8292ad; /* slate, lifted to read on the editor */
+    user-select: none;
+  }
+
+  .gs-code [data-kind="key"] {
+    color: var(--gs-mint);
+  }
+
+  .gs-code [data-kind="string"] {
+    color: var(--gs-cyan);
+  }
+
+  .gs-code [data-kind="comment"] {
+    color: var(--gs-pale);
+    font-style: italic;
+  }
+
+  .gs-steps {
+    margin-top: 1.25rem;
+    font-size: 1.0625rem;
+  }
+
+  .gs-scenario {
+    padding: 1.25rem;
+    border: 1.5px solid var(--gs-border);
+    border-radius: 1rem;
+    background: #fff;
+  }
+
+  .gs-scenario .gs-label {
+    margin-bottom: 0.5rem;
+  }
+
+  /* ---------- Quick check and sources ---------- */
+
+  .gs-check .qc-card {
+    margin: 0;
+  }
+
+  .gs-try-again {
+    margin-top: 0.5rem;
+  }
+
+  .gs-sources {
+    margin-top: 2rem;
+  }
+
+  .gs-sources .gs-label {
+    margin-bottom: 0.5rem;
+  }
+
+  .gs-sources li {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .gs-checked {
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--gs-slate);
+  }
+
+  /* ---------- End of section ---------- */
+
+  .gs-end {
+    margin-top: 4rem;
+  }
+
+  .gs-practise {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.625rem 1.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--gs-mint);
+    color: var(--gs-navy);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .gs-practise:hover {
+    background: var(--gs-mint-hover);
+  }
+
+  .gs-offer {
+    margin-top: 0.75rem;
+    padding: 1.5rem;
+    border: 1.5px solid rgb(3 45 96 / 0.2);
+    border-radius: 1.25rem;
+    background: #fff;
+  }
+
+  .gs-offer-text {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  .gs-offer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    margin-top: 1rem;
+  }
+
+  .gs-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 1.5rem;
+    border: 0;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: var(--gs-navy);
+    cursor: pointer;
+  }
+
+  .gs-pill-mint {
+    background: var(--gs-mint);
+  }
+
+  .gs-pill-mint:hover {
+    background: var(--gs-mint-hover);
+  }
+
+  .gs-offer-form {
+    margin-top: 1rem;
+  }
+
+  .gs-offer-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-weight: 600;
+  }
+
+  .gs-offer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .gs-offer-input {
+    flex: 1 1 16rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1.5px solid var(--gs-border);
+    border-radius: 0.75rem;
+    color: var(--gs-navy);
+    font: inherit;
+  }
+
+  .gs-offer-note:not(:empty) {
+    margin-top: 0.75rem;
+    color: var(--gs-slate);
+  }
+
+  .gs-pager {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  @container gs-page (min-width: 40rem) {
+    .gs-clouds {
+      display: block;
+    }
+
+    .gs-pager {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  .gs-pager-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--gs-border);
+    border-radius: 1.25rem;
+    background: #fff;
+    color: var(--gs-navy);
+    text-decoration: none;
+  }
+
+  .gs-pager-card[data-direction="next"] {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .gs-pager-card:hover {
+    border-color: var(--gs-navy);
+  }
+
+  .gs-pager-label {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .gs-pager-name {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .gs-pager-weight {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--gs-slate);
+  }
+
+  .gs-report {
+    margin-top: 1.25rem;
+  }
+
+  .gs-report-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  @keyframes gs-arrive {
+    from {
+      background-color: var(--gs-pale);
+    }
+    to {
+      background-color: transparent;
+    }
+  }
+
+  /* Reduced motion: no highlight at all, only the focus. */
+  @media (prefers-reduced-motion: reduce) {
+    .gs-h2[data-arrived] {
+      animation: none;
+    }
+  }
+
+  /* ---------- Print: the H1, the facts and every topic ---------- */
+
+  @media print {
+    body > header,
+    body > footer,
+    .gs-clouds,
+    .gs-strip,
+    .gs-sheet-slot,
+    .gs-aside,
+    .gs-copylink,
+    .gs-code-copy,
+    .gs-try-again,
+    .gs-end,
+    .gs-check .qc-meta-end,
+    .gs-check .qc-actions,
+    .gs-check .qc-panel,
+    .gs-check .qc-result-badge,
+    .gs-check .qc-result-icon {
+      display: none !important;
+    }
+
+    .gs-band,
+    .gs-body {
+      padding: 0;
+      background: none;
+    }
+
+    .gs-body {
+      margin-top: 1.5rem;
+    }
+
+    .gs-code,
+    .gs-code-bar {
+      background: #fff;
+      color: var(--gs-navy);
+    }
+
+    .gs-code {
+      border: 1px solid var(--gs-border);
+    }
+
+    .gs-code-file {
+      color: var(--gs-navy);
+    }
+
+    .gs-code-pre {
+      overflow: visible;
+      white-space: pre-wrap;
+    }
+
+    .gs-code-num,
+    .gs-code [data-kind="string"],
+    .gs-code [data-kind="comment"] {
+      color: var(--gs-slate);
+    }
+
+    .gs-code [data-kind="key"] {
+      color: var(--gs-navy);
+      font-weight: 700;
+    }
+
+    .gs-code-frame[data-more]::after {
+      display: none;
+    }
+
+    .gs-code,
+    .gs-mixup {
+      break-inside: avoid;
+    }
+
+    .gs-read a[href^="http"]::after {
+      content: " (" attr(href) ")";
+    }
+  }
+}

@@ -1,0 +1,100 @@
+---
+section: setup
+title: Setup
+weightPct: 11
+approxQuestions: 7
+summary: "Getting a developer environment working: sandboxes, code versions and cartridges."
+status: published
+lastChecked: 2026-12-12
+updatedFor: null
+order: 4
+draft: true
+---
+
+<Topic id="cartridge-paths" title="Cartridge paths">
+
+<Idea>
+
+Draft placeholder. The cartridge path is a list of cartridge names, set per site in Business Manager. When two cartridges have a file with the same name, the one further left wins.
+
+</Idea>
+
+<WhenToUse>
+
+- Make your cartridge override the base one: put it left of `app_storefront_base`
+
+</WhenToUse>
+
+<MixUp>
+
+Cartridge path (Business Manager, per site) ≠ `dw.json` (upload credentials)
+
+</MixUp>
+
+<WorkedExample file="dw.json" lang="json">
+
+```json
+{
+    "hostname": "dev01-example.demandware.net",
+    "code-version": "version1"
+}
+```
+
+<Steps>
+
+1. `dw.json` only says where to upload code. It never decides which cartridges a site uses.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G001" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Cartridge path settings</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="code-versions" title="Code versions">
+
+<Idea>
+
+Draft placeholder. Code is uploaded into a named code version. Only the active version runs; switching versions is how you release or roll back.
+
+</Idea>
+
+<WhenToUse>
+
+- Release new code, or go back to the last good one
+
+</WhenToUse>
+
+<MixUp>
+
+Uploading a code version (stores it) ≠ activating it (makes it run)
+
+</MixUp>
+
+<WorkedExample file="deploy.js" lang="js">
+
+```js
+// upload to a new version, test it, then activate it
+var version = 'release-2026-12';
+```
+
+<Steps>
+
+1. Upload into a new version so the running one stays untouched until you switch.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G002" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Code versions</Source>
+</Sources>
+
+</Topic>

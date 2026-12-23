@@ -1,0 +1,66 @@
+---
+section: data-management
+title: Data management using Business Manager
+weightPct: 24
+approxQuestions: 14
+summary: "Managing catalogs, products, prices and inventory in Business Manager."
+status: published
+lastChecked: 2026-12-12
+updatedFor: null
+order: 2
+draft: true
+---
+
+<Topic id="catalogs-and-categories" title="Catalogs and categories">
+
+<Idea>
+
+Draft placeholder. A master catalog holds the products; a storefront catalog arranges them into categories for one site. A site can use only one storefront catalog.
+
+</Idea>
+
+<WhenToUse>
+
+- Show the same products in different trees on different sites
+
+</WhenToUse>
+
+<MixUp>
+
+Master catalog (owns products) ≠ storefront catalog (arranges them for a site)
+
+</MixUp>
+
+<WorkedExample file="catalog.xml" lang="xml">
+
+```xml
+<catalog catalog-id="storefront-catalog">
+    <category-assignment category-id="mens" product-id="shirt-01" />
+</catalog>
+```
+
+<Steps>
+
+1. A category assignment puts an existing product into a storefront category.
+
+</Steps>
+
+</WorkedExample>
+
+<QuickCheck id="B2C-G009" />
+
+<Sources checked="2026-12-12">
+<Source href="https://developer.salesforce.com/docs">Catalogs</Source>
+</Sources>
+
+</Topic>
+
+<Topic id="inventory-lists" title="Inventory lists" status="unwritten">
+
+<Idea>
+
+Not written yet: not shown, and not counted.
+
+</Idea>
+
+</Topic>
