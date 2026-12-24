@@ -1,6 +1,6 @@
 # Feature picks: Muhammad Haider
 
-These six features come from comparing the 116 features in `docs/product-spec.md` with our 25-portal evaluation and `salesforce-portal-features.csv` (91 portals). None of them is already decided or rejected.
+These nine features come from comparing the 116 features in `docs/product-spec.md` with our 25-portal evaluation and `salesforce-portal-features.csv` (91 portals). None of them is already decided or rejected.
 
 **Evidence:** *tested* means we tried it ourselves on 23 December 2026, *used* means the earlier research reviewer tried it, *seen* means it was visible on the site, and *claimed* means the site says so but nobody tested it.
 
@@ -12,6 +12,9 @@ These six features come from comparing the 116 features in `docs/product-spec.md
 | 4 | Real-screen explanations | Next | Under the answer |
 | 5 | Time per question | Next | Mock results |
 | 6 | Printable gap report | New | Check and mock results |
+| 7 | Smart reminders | Next | Account settings |
+| 8 | Retake plan | Next | Exam page |
+| 9 | Personal notes | Next | Question card |
 
 ## 1. Business Manager Click-Path
 
@@ -55,13 +58,36 @@ These six features come from comparing the 116 features in `docs/product-spec.md
 - **Why learners need it:** They can keep it beside them while they study, or show it to a mentor.
 - **How ours is better:** It is ranked by exam points lost, not only by percentage. It holds results only, never questions.
 
+## 7. Smart reminders
+
+- **What it does:** It tells the learner when reviews are due or the exam is close.
+- **Who has it:** CertSafari emails weak spots 2 days before the exam (seen). Cert Espresso shows reminders only inside the browser (seen).
+- **Why learners need it:** Reviews after 1, 3 and 7 days work only if learners come back.
+- **How ours is better:** It sends only useful messages, and each one switches off with one click.
+
+## 8. Retake plan
+
+- **What it does:** It turns the official section results into a new dated study plan.
+- **Who has it:** Certifyforce turns section feedback into a study order (seen).
+- **Why learners need it:** After a failed exam, they need to know what to fix before paying for a retake.
+- **How ours is better:** It ranks by exam points lost and starts a dated plan at once.
+
+## 9. Personal notes
+
+- **What it does:** The learner adds a short note to a question.
+- **Who has it:** GetCertiy has "Add my own memory trick" (tested). CertBolt opens a note box on the question (used). CertSafari groups notes by domain (seen).
+- **Why learners need it:** Their own words help them remember.
+- **How ours is better:** The note returns with the question in reviews.
+
 ## How the work is split
 
 Minahil Jamshaid covers Fix the Store tickets, Trap tags with memory tip, Exam Change Radar, Confidence rating, Flashcards with glossary, and Daily challenge.
 
+After the split, I added Smart reminders, Retake plan and Personal notes.
+
 ## How we avoid crowding
 
-Click-Path and code drills share one new tab, Hands-on. The other four sit inside pages that are already planned or built.
+Click-Path and code drills share one new tab, Hands-on. The others sit inside pages that are already planned or built.
 
 ## Limits
 
