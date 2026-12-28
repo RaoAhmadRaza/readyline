@@ -1,5 +1,7 @@
 # Guest screens: everything a visitor can use without an account
 
+**Building the signed-in screens (17 to 30)? Read this file, then `SIGNED-IN.md`.**
+
 Draft, 21 December 2026. One file per screen. Header and footer are left out: they are the ones already built for the landing page.
 
 Source of truth for rules and numbers: `docs/product-spec.md`. If a brief here disagrees with the spec, the spec wins until it is changed. Copy in "quotes" is draft wording.
