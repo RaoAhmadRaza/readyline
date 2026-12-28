@@ -9,9 +9,9 @@ Design proposal, 24 December 2026. Six features, each with a flow file in this f
 | # | Feature | Spec status | Closest decided feature | Flow |
 |---|---|---|---|---|
 | 1 | Fix the Store tickets | New | Code-reading questions (Launch) | `01-fix-the-store.html` |
-| 2 | Trap tags + deciding phrase | New | "Easy to mix up" note and a reason for every option (both Launch, built) | `02-trap-tags.html` |
-| 3 | Exam Change Radar | New for learners | Release watch and the Updates log (built) | `03-exam-change-radar.html` |
-| 4 | Confidence check | Base idea is Next | Confidence rating per answer (Next) | `04-confidence-check.html` |
+| 2 | Trap tags with memory tip | Trap tag and phrase: new. Memory tip: Next | "Easy to mix up" note and a reason for every option (both Launch, built) | `02-trap-tags.html` |
+| 3 | Exam Change Radar | New for learners | The Updates page and its release watch (built) | `03-exam-change-radar.html` |
+| 4 | Confidence rating | Base idea is Next | Confidence rating per answer (Next) | `04-confidence-check.html` |
 | 5 | Glossary drawer + flashcards | Base idea is Next | Glossary and Flashcards (both Next) | `05-glossary-flashcards.html` |
 | 6 | Daily challenge | Base idea is Next | Question of the day (Next) | `06-daily-challenge.html` |
 
@@ -26,29 +26,42 @@ None of the six is rejected in `docs/product-spec.md`.
 - **Why our learners need it:** The B2C exam asks about real store situations. Data management is about 14 of the 60 questions, and Setup and Application development problems often show up first as something wrong in the store.
 - **Why I chose it:** It trains the step that a list of facts does not: going from a symptom to its cause.
 
-## 2. Trap tags + deciding phrase
+## 2. Trap tags with memory tip
 
-- **What it does:** After answering, the learner sees which option was the trap and which phrase in the question decides the answer.
-- **Spec status:** New. A reason for every option is already decided and built, so it is not part of what is new here. The closest decided feature is the "Easy to mix up" note (Launch, built), which compares two ideas in general. A trap tag points to one option. The deciding phrase is highlighted inside the question.
-- **Who has it:** BeReady Education (#36) labels some options as "traps". Acedify (#48) explains answers against the line that decides them.
-- **How ours differs:** It shows both together, after every answer.
-- **Why our learners need it:** Many misses come from reading past the words that decide the question. Seeing those words teaches the learner how to read the next question.
-- **Why I chose it:** It is cheap to build on the existing explanation panel. The real work is two more fields per question for authors and checkers.
+- **What it does:** After answering, the learner sees three things: which option was the trap, the phrase in the question that decides the answer, and a one-line memory tip.
+- **The memory tip:** One line that helps the learner remember this answer, such as "Append adds to the base route. Replace throws it away." Our authors write it and an expert checks it, like the rest of the question. It is never written by AI.
+- **Spec status:** The trap tag and the deciding phrase are new. The memory tip is already listed as Next in the spec (§8, "Ideas worth taking from single sites", Questions). A reason for every option is already decided and built, so it is not part of what is new here. The closest decided feature is the "Easy to mix up" note (Launch, built), which compares two ideas in general. A trap tag points to one option, the deciding phrase is highlighted inside the question, and the tip is one line about this answer.
+- **Who has it:** BeReady Education (#36) labels some options as "traps". Acedify (#48) explains answers against the line that decides them. CertPath (#46) gives a memory tip with its explanations.
+- **How ours differs:** It shows all three together, after every answer, and every tip is written and checked by people.
+- **Why our learners need it:** Many misses come from reading past the words that decide the question. Seeing those words teaches the learner how to read the next question, and the tip gives them one line to keep.
+- **Why I chose it:** It is cheap to build on the existing explanation panel. The real work is three more fields per question for authors and checkers.
 
 ## 3. Exam Change Radar
 
 - **What it does:** When the official exam guide changes, every affected question is marked "Needs review". Learners can see what changed, and when the question was rechecked.
-- **Spec status:** New for learners. Related decided parts: the release watch (§5, built on `/updates`), the "due for recheck" question status (§5), and "Exam change calendar" and "Fresh mock when questions change" (§8, Next).
+- **Spec status:** New for learners. Related decided parts: the Updates page and its release watch (§5, built at `/updates`), the "due for recheck" question status (§5), and "Exam change calendar" and "Fresh mock when questions change" (§8, Next).
+- **The Updates page today** (checked in `src/components/trustpages/UpdatesPage.tsx`, `content/updates/` and `src/config/releases.ts`):
+  - It is its own page, with an RSS feed at `/updates.xml`.
+  - Its release watch shows each Salesforce release as rechecked, in review or upcoming.
+  - It lists dated entries by month, for one exam or for all. An entry starts from a Salesforce release or a change to our own rules, such as the ready line.
+  - A release entry counts the questions rechecked, updated, retired and added, and links to the guide topic and the matching correction.
+  - Both entries in the repo are drafts today, and the counts stay empty until the question bank is in a database.
+- **What the Radar adds:**
+  - A "Needs review" mark on each affected question, where the learner practises.
+  - Exam guide changes as a trigger, not only Salesforce releases. The change joins the release watch, marked in review.
+  - Which questions are affected, and the objective before and after, one tap from the question.
+  - "Rechecked · [date]" on the question when the recheck is done, with the change written into the Updates page.
+  - Proposed, still to confirm: marked questions stay out of new mocks.
 - **Who has it:** CertSafari (#50) shows a "last checked for updates" stamp for each vendor. CertArea (#49) shows a "last checked" date, the retirement date and the replacement exam.
-- **How ours differs:** It marks the individual questions. No portal was seen doing this.
+- **How ours differs:** It marks the individual questions. No portal was seen doing this. It does not replace our Updates page: it feeds it.
 - **Why our learners need it:** The ready verdict is only honest if the questions match the current exam guide.
 - **Why I chose it:** It makes an existing promise visible on the question itself: we say what changed, and when.
 
-## 4. Confidence check
+## 4. Confidence rating
 
-- **What it does:** Learners tag each answer Sure or Not sure. Results sort answers into four groups: known, lucky guess, confident mistake and known gap. There is no time per question or pacing, because my teammate owns that.
+- **What it does:** Learners rate each answer Sure or Not sure. Results sort answers into four groups: known, lucky guess, confident mistake and known gap. There is no time per question or pacing, because my teammate owns that.
 - **Spec status: the base idea is already Next.** The spec lists "Confidence rating per answer: Sure / Not sure. Finds lucky guesses" as Next, with the rule that a right answer marked Not sure comes back once.
-- **What my version adds:** The four groups on the results screen, with one next step for each. Confident mistakes are shown first. In a mock the tag is optional, and the groups appear only after submitting. "I don't know" stays separate.
+- **What my version adds:** The four groups on the results screen, with one next step for each. Confident mistakes are shown first. Rating is always optional: a learner can skip it and still check the answer. In a mock the groups appear only after submitting. Unrated and "I don't know" answers are counted on their own, not in the four groups.
 - **Who has it:** Acedify (#48) classes items as fluent, fragile, guessed or real gap.
 - **Why our learners need it:** A lucky guess looks like knowledge in a score, and a confident mistake is the hardest kind to fix.
 - **Why I chose it:** It makes "am I ready?" more honest without adding questions.
@@ -78,7 +91,7 @@ None of the six is rejected in `docs/product-spec.md`.
 
 - Original content only, checked by two experts, like every question.
 - Tickets, daily challenges and glossary terms never use mock questions, so every mock stays unseen.
-- Answers, traps and deciding phrases reach the browser only after the learner answers.
+- Answers, traps, deciding phrases and memory tips reach the browser only after the learner answers.
 - Right and wrong always use an icon and a word, not colour alone.
 
 ## Still open
@@ -87,9 +100,5 @@ None of the six is rejected in `docs/product-spec.md`.
 2. Where the ticket list lives in the app.
 3. Whether questions marked "Needs review" stay out of new mocks, and whether they still count in points at risk.
 4. Whether existing questions get trap tags before launch, or only new ones.
-5. Whether the 10-question check offers the confidence tag.
+5. Whether the 10-question check offers the confidence rating.
 6. Whether guests can open the daily challenge, and when its day starts.
-
-## Note for my teammate
-
-`docs/flows/muhammad-haider/feature-picks.md` lists my second feature as "Trap tags with memory tip". It is now "Trap tags + deciding phrase", with no memory tip.
