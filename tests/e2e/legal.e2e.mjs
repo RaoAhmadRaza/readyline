@@ -3,10 +3,12 @@
 //   PLAYWRIGHT_ROOT=<folder with playwright in node_modules> BASE_URL=http://localhost:3000 \
 //     node --test tests/e2e/legal.e2e.mjs
 // CHROME=<path> uses an already downloaded Chromium instead of Playwright's own.
+import "../helpers/resolve-ts.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 
+const { STORAGE } = await import("../../src/config/storage.ts");
 const require = createRequire(`${process.env.PLAYWRIGHT_ROOT ?? process.cwd()}/package.json`);
 const { chromium } = require("playwright");
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
@@ -101,7 +103,7 @@ test("tables come from config: processors marked 'Being chosen', every storage k
   assert.equal(await processors.count(), 4);
   assert.match(await processors.nth(2).innerText(), /Payment provider\s+Being chosen/);
   const storage = page.locator("#cookies").locator("xpath=../..").locator("tbody tr");
-  assert.equal(await storage.count(), 28);
+  assert.equal(await storage.count(), STORAGE.length);
   assert.match(await storage.first().innerText(), /rl_session\s+Cookie\s+Keeps you signed in\s+30 days/);
   assert.match(await page.locator("#collect").locator("xpath=../..").innerText(), /30 days after your last answer/);
   assert.match(await page.locator("#cookies").locator("xpath=../..").innerText(), /so there is no cookie banner\./);
