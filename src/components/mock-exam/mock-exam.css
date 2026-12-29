@@ -1,0 +1,942 @@
+/* Taking the mock (screen 25). App screen: calm, flat, CSS motion only, every change instant with reduced motion.
+   Two layouts: from 1024 px, and below it. The question card itself is styled by question.css. */
+
+@layer components {
+  .mock-exam-page {
+    --mock-exam-bar: 72px;
+    --mock-exam-strip: 0px;
+    --mock-exam-ease: cubic-bezier(0.2, 0, 0, 1);
+    min-height: 100dvh;
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .mock-exam-page:has(.mock-exam-strip[data-open]) {
+    --mock-exam-strip: 41px;
+  }
+
+  .mock-exam-page :focus-visible,
+  .mock-exam-review :focus-visible,
+  .mock-exam-sheet :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .mock-exam-bar :focus-visible {
+    outline-color: #fff;
+  }
+
+  .mock-exam-page button,
+  .mock-exam-review button,
+  .mock-exam-sheet button {
+    cursor: pointer;
+  }
+
+  .mock-exam-card {
+    border: 1px solid #c9d3e0;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow:
+      0 1px 2px rgb(3 45 96 / 0.06),
+      0 8px 24px rgb(3 45 96 / 0.08);
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .mock-exam-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding-inline: 24px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color 120ms var(--mock-exam-ease),
+      transform 100ms var(--mock-exam-ease);
+  }
+
+  .mock-exam-outline {
+    border: 1.5px solid var(--color-navy);
+    background: #fff;
+  }
+
+  .mock-exam-mint {
+    background: var(--color-chartreuse);
+  }
+
+  .mock-exam-pill:not([aria-disabled]):active {
+    transform: scale(0.98);
+  }
+
+  .mock-exam-page :is(.mock-exam-pill, .qc-footer button)[aria-disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mock-exam-outline:not([aria-disabled]):hover {
+      background: var(--color-pale-blue);
+    }
+
+    .mock-exam-mint:not([aria-disabled]):hover {
+      background: #93dfb6;
+    }
+  }
+
+  /* ---------- Bar ---------- */
+
+  .mock-exam-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--color-navy);
+    color: #fff;
+  }
+
+  .mock-exam-bar-in {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    max-width: calc(1120px + 48px);
+    height: var(--mock-exam-bar);
+    margin-inline: auto;
+    padding-inline: 24px;
+  }
+
+  .mock-exam-bar-start {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .mock-exam-title {
+    font-family: var(--font-body);
+    font-size: 20px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .mock-exam-notice {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    margin-right: 16px;
+    padding-inline: 14px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--color-navy);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: pre;
+    animation: mock-exam-fade 150ms var(--mock-exam-ease);
+  }
+
+  /* Empty, hidden or 105:00: the tile never changes size. */
+  .mock-exam-clock {
+    display: grid;
+    place-items: center;
+    width: 152px;
+    height: 48px;
+    border: 3px solid #a7b392;
+    border-radius: 14px;
+    background: var(--color-lcd-bg);
+    color: var(--color-lcd-ink);
+    font-family: var(--font-lcd);
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .mock-exam-bar-end {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 16px;
+  }
+
+  .mock-exam-eye {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* "Show clock" is a little wider than "Hide clock": nothing moves when it changes. */
+  .mock-exam-eye span {
+    min-width: 5.6em;
+    text-align: left;
+  }
+
+  .mock-exam-finish {
+    margin-left: auto;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .mock-exam-finish span {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding-inline: 20px;
+    border: 1.5px solid #fff;
+    border-radius: 999px;
+    transition:
+      background-color 120ms var(--mock-exam-ease),
+      transform 100ms var(--mock-exam-ease);
+  }
+
+  .mock-exam-finish:active span {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mock-exam-finish:hover span {
+      background: rgb(255 255 255 / 0.12);
+    }
+
+    .mock-exam-eye:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  /* ---------- Strip ---------- */
+
+  .mock-exam-strip {
+    position: sticky;
+    top: var(--mock-exam-bar);
+    z-index: 9;
+    display: grid;
+    grid-template-rows: 0fr;
+    background: var(--color-navy);
+    color: #fff;
+    transition: grid-template-rows 180ms var(--mock-exam-ease);
+  }
+
+  .mock-exam-strip[data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  .mock-exam-strip-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .mock-exam-strip-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 41px;
+    padding: 8px 20px;
+    border-top: 1px solid var(--color-slate);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .mock-exam-strip-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  /* ---------- Page ---------- */
+
+  .mock-exam-main {
+    max-width: calc(1120px + 48px);
+    margin-inline: auto;
+    padding: 32px 24px 48px;
+  }
+
+  .mock-exam-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 720px) 376px;
+    align-items: start;
+    gap: 24px;
+  }
+
+  .mock-exam-stage .qc-card {
+    margin-top: 0;
+  }
+
+  .mock-exam-aside {
+    position: sticky;
+    top: calc(var(--mock-exam-bar) + var(--mock-exam-strip) + 24px);
+    padding: 24px;
+  }
+
+  .mock-exam-aside-empty {
+    height: 555px;
+  }
+
+  .mock-exam-independent {
+    margin-top: 32px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--color-slate);
+  }
+
+  .mock-exam-skeleton {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    min-height: 480px;
+    padding: 36px;
+  }
+
+  .mock-exam-skeleton span {
+    height: 56px;
+    border-radius: 16px;
+    background: #edf1f7;
+  }
+
+  .mock-exam-skeleton span:nth-child(1) {
+    width: 45%;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .mock-exam-skeleton span:nth-child(2) {
+    width: 85%;
+    height: 24px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+  }
+
+  /* ---------- Grid ---------- */
+
+  .mock-exam-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 48px);
+    justify-content: space-between;
+    gap: 8px 0;
+  }
+
+  .mock-exam-square,
+  .mock-exam-sample {
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid #7d8da6;
+    background: #fff;
+  }
+
+  .mock-exam-square {
+    height: 40px;
+    border-radius: 12px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    transition:
+      background-color 120ms var(--mock-exam-ease),
+      border-color 120ms var(--mock-exam-ease),
+      color 120ms var(--mock-exam-ease);
+  }
+
+  .mock-exam-square[data-pad]::before {
+    content: "0";
+  }
+
+  .mock-exam-square[data-answered],
+  .mock-exam-sample[data-look="answered"],
+  .mock-exam-sample[data-look="flagged"] {
+    border-color: var(--color-navy);
+    background: var(--color-navy);
+    color: #fff;
+  }
+
+  /* The flag: a corner, so it works on a filled and on a blank square. */
+  .mock-exam-square::after,
+  .mock-exam-sample[data-look="flagged"]::after {
+    content: "";
+    position: absolute;
+    top: -1.5px;
+    right: -1.5px;
+    width: 20px; /* the round corner takes about 6 px of it */
+    height: 20px;
+    background: var(--color-tangerine);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+
+  .mock-exam-square::after {
+    transform: scale(0);
+    transform-origin: 100% 0;
+    transition: transform 120ms var(--mock-exam-ease);
+  }
+
+  .mock-exam-square[data-flagged]::after {
+    transform: none;
+  }
+
+  .mock-exam-square[aria-current] {
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 6px var(--color-navy);
+  }
+
+  /* Focus sits outside the current ring, so both can be seen on one square. */
+  .mock-exam-page .mock-exam-square:focus-visible,
+  .mock-exam-sheet .mock-exam-square:focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  .mock-exam-page .mock-exam-square[aria-current]:focus-visible,
+  .mock-exam-sheet .mock-exam-square[aria-current]:focus-visible {
+    outline-offset: 8px;
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 6px var(--color-navy);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mock-exam-square:not([data-answered]):hover {
+      background: var(--color-pale-blue);
+    }
+  }
+
+  .mock-exam-legend {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 14px;
+    white-space: nowrap;
+    color: var(--color-slate);
+  }
+
+  .mock-exam-legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mock-exam-sample {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+
+  .mock-exam-sample[data-look="flagged"]::after {
+    width: 10px;
+    height: 10px;
+  }
+
+  .mock-exam-count {
+    min-width: 2ch;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Phone bar ---------- */
+
+  .mock-exam-phone-bar {
+    display: none;
+  }
+
+  .mock-exam-open-grid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    padding-inline: 8px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Messages in place of the question ---------- */
+
+  .mock-exam-center {
+    display: grid;
+    place-items: center;
+    min-height: calc(100dvh - var(--mock-exam-bar));
+    padding: 24px;
+  }
+
+  .mock-exam-message {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 460px;
+    padding: 32px;
+    font-size: 17px;
+    text-align: center;
+    animation: mock-exam-fade 160ms var(--mock-exam-ease);
+  }
+
+  .mock-exam-stage .mock-exam-message {
+    align-content: center;
+    max-width: none;
+    min-height: 320px;
+  }
+
+  .mock-exam-page .mock-exam-message:focus-visible {
+    outline: none;
+  }
+
+  /* The card's "Question 23 of 60", in the approved images' typeface. */
+  .mock-exam-page .qc-heading {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+
+  .mock-exam-message-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .mock-exam-message[data-look="time"] {
+    gap: 8px;
+  }
+
+  .mock-exam-message[data-look="time"] .mock-exam-message-title {
+    font-size: 28px;
+  }
+
+  .mock-exam-message[data-look="tab"] .mock-exam-pill {
+    min-height: 52px;
+  }
+
+  /* Two lines on a phone, one on desktop: kept free from the start. */
+  .mock-exam-message-line {
+    min-height: 1.5em;
+    line-height: 1.5;
+    color: var(--color-slate);
+  }
+
+  /* ---------- Dialogs ---------- */
+
+  .mock-exam-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(3 45 96 / 0.12);
+    animation: mock-exam-fade 160ms cubic-bezier(0.2, 0, 0, 1);
+    transition: opacity 140ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .mock-exam-backdrop[data-ending-style] {
+    opacity: 0;
+  }
+
+  .mock-exam-review {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 61;
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 32px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: -50% -50%;
+    border: 1px solid #c9d3e0;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 24px 60px -20px rgb(3 45 96 / 0.35);
+    color: var(--color-navy);
+    animation: mock-exam-grow 160ms cubic-bezier(0.2, 0, 0, 1);
+    transition: opacity 140ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .mock-exam-review[data-ending-style] {
+    opacity: 0;
+  }
+
+  .mock-exam-review-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .mock-exam-review-go {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .mock-exam-review-go > * {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 12px;
+  }
+
+  .mock-exam-submit {
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .mock-exam-submit[aria-busy] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .mock-exam-not-sent {
+    font-size: 15px;
+    text-align: center;
+    color: var(--color-slate);
+  }
+
+  .mock-exam-not-sent:not(:empty) {
+    margin-top: 12px;
+  }
+
+  .mock-exam-keep {
+    display: block;
+    min-height: 44px;
+    margin: 8px auto 0;
+    padding-inline: 16px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mock-exam-keep:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  /* ---------- Grid sheet ---------- */
+
+  .mock-exam-sheet {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 61;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100dvh - 68px);
+    margin-inline: auto;
+    border-radius: 28px 28px 0 0;
+    background: #fff;
+    box-shadow: 0 24px 60px -20px rgb(3 45 96 / 0.35);
+    color: var(--color-navy);
+    transform: translateY(var(--report-drag, 0px)); /* set by useSheetDrag */
+    animation: mock-exam-rise 200ms cubic-bezier(0.2, 0, 0, 1);
+    transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .mock-exam-sheet[data-dragging] {
+    transition: none;
+  }
+
+  .mock-exam-sheet[data-ending-style] {
+    transform: translateY(100%);
+  }
+
+  /* The navy bar stays clear, with the clock running. */
+  .mock-exam-sheet-backdrop {
+    top: 56px;
+    background: rgb(3 45 96 / 0.24);
+  }
+
+  .mock-exam-sheet-head {
+    flex: none;
+    padding: 10px 76px 12px 20px;
+    touch-action: none;
+  }
+
+  .mock-exam-handle {
+    display: block;
+    width: 44px;
+    height: 4px;
+    margin: 0 -56px 14px 0;
+    margin-inline: auto;
+    translate: 28px 0; /* centred in the sheet, not beside the close button */
+    border-radius: 999px;
+    background: #c9d3e0;
+  }
+
+  .mock-exam-sheet-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .mock-exam-close {
+    position: absolute;
+    top: 20px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .mock-exam-sheet-body {
+    min-height: 0;
+    padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mock-exam-sheet .mock-exam-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .mock-exam-sheet .mock-exam-square {
+    height: 44px;
+    font-size: 16px;
+    scroll-margin: 16px;
+  }
+
+  /* The card is at its narrowest here: this keeps its title on one line. */
+  @media (min-width: 1024px) and (max-width: 1079.98px) {
+    .mock-exam-page .qc-heading {
+      font-size: 20px;
+    }
+  }
+
+  /* ---------- Below 1024 px ---------- */
+
+  @media (max-width: 1023.98px) {
+    .mock-exam-page {
+      --mock-exam-bar: 56px;
+    }
+
+    .mock-exam-bar-in {
+      padding-inline: 20px;
+    }
+
+    .mock-exam-title {
+      font-size: 17px;
+    }
+
+    .mock-exam-clock {
+      width: 116px;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 22px;
+    }
+
+    .mock-exam-bar-end {
+      padding-left: 0;
+    }
+
+    /* The 44 px target reaches a little under its neighbours, so the clock stays in the centre at 375 px. */
+    .mock-exam-eye {
+      margin-inline: -4px;
+    }
+
+    .mock-exam-eye span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      min-width: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .mock-exam-finish {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 15px;
+    }
+
+    .mock-exam-finish span {
+      height: 36px;
+      padding-inline: 14px;
+    }
+
+    /* The notice takes the place of "Mock 2" for its minute: no question is covered and nothing moves. */
+    .mock-exam-bar[data-notice] .mock-exam-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .mock-exam-notice {
+      display: block;
+      height: auto;
+      margin-right: 8px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 17px;
+    }
+
+    .mock-exam-notice span {
+      display: block;
+    }
+
+    .mock-exam-strip-line {
+      font-size: 14px;
+      text-wrap: balance;
+    }
+
+    .mock-exam-main {
+      max-width: calc(720px + 40px);
+      padding: 24px 20px calc(73px + 32px + env(safe-area-inset-bottom));
+    }
+
+    .mock-exam-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mock-exam-aside {
+      display: none;
+    }
+
+    /* The fixed bar has these buttons. */
+    .mock-exam-page .qc-footer {
+      display: none;
+    }
+
+    .mock-exam-center {
+      padding: 20px;
+    }
+
+    .mock-exam-message-line {
+      min-height: 3em;
+    }
+
+    .mock-exam-skeleton {
+      padding: 20px;
+    }
+
+    .mock-exam-phone-bar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px max(20px, calc((100% - 720px) / 2)) calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid #c9d3e0;
+      background: #fff;
+    }
+
+    .mock-exam-backdrop {
+      background: rgb(3 45 96 / 0.24);
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .mock-exam-review {
+      padding: 24px;
+    }
+
+    .mock-exam-review-title {
+      font-size: 22px;
+    }
+  }
+
+  @media (max-width: 359.98px) {
+    .mock-exam-bar-in {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding-inline: 12px;
+    }
+
+    .mock-exam-title {
+      font-size: 16px;
+    }
+
+    .mock-exam-notice {
+      margin: 0;
+      padding: 0;
+      background: none;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .mock-exam-main {
+      padding-inline: 12px;
+    }
+
+    .mock-exam-phone-bar {
+      padding-inline: 12px;
+    }
+
+    .mock-exam-phone-bar .mock-exam-pill {
+      padding-inline: 16px;
+    }
+
+    .mock-exam-review-go {
+      flex-direction: column;
+    }
+
+    .mock-exam-review-go > * {
+      flex: none;
+    }
+
+    .mock-exam-sheet .mock-exam-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .mock-exam-sheet .mock-exam-legend {
+      flex-wrap: wrap;
+    }
+  }
+
+  @keyframes mock-exam-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes mock-exam-grow {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  @keyframes mock-exam-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mock-exam-page *:not(.qc-card, .qc-card *),
+    .mock-exam-page .mock-exam-square::after,
+    .mock-exam-backdrop,
+    .mock-exam-review,
+    .mock-exam-review *,
+    .mock-exam-sheet,
+    .mock-exam-sheet *,
+    .mock-exam-sheet .mock-exam-square::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
