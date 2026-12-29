@@ -88,7 +88,7 @@ Use the same learner on every screen, so the numbers agree. All of it is made up
 | Study time | Mon 45, Tue 45, Wed 0, Thu 45, Fri 30, Sat 120, Sun 120 minutes |
 | Today, unless the file says otherwise | Thursday 14 January 2027, 10 days before the exam |
 | Free check | 6 of 10 |
-| Access | Paid $24 on Mon 4 January 2027. Ends 4 January 2028. $24 is a working price |
+| Access | Paid $25.20 on Mon 4 January 2027: $24 plus $1.20 sample tax. Ends 4 January 2028. $24 is a working price |
 
 | Mock | Date | Score | Application development (32) | Data management (14) | Setup (7) | Working with a site (7) | Answer |
 |---|---|---|---|---|---|---|---|

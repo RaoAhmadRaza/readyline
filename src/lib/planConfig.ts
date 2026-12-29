@@ -9,6 +9,8 @@ export type PlanConfig = {
   mocks: number;
   /** Mocks go in this many final days before the exam. */
   mockWindowDays: number;
+  /** The last days before the exam: reviews only, nothing new and no mock. */
+  reviewOnlyDays: number;
   /** Study minutes a plan needs before the exam, per exam slug. */
   minutesNeeded: Record<string, number>;
   /** Below this share of `minutesNeeded`, the time check shows. */
@@ -29,6 +31,7 @@ export const PLAN_CONFIG: PlanConfig = {
   mockMinutes: 105,
   mocks: 3,
   mockWindowDays: 14,
+  reviewOnlyDays: 2,
   // PROPOSAL: 30 h for B2C (half the exam is code reading), 25 h for Sales. Tune with real learners.
   minutesNeeded: { "b2c-commerce-developer": 1800, "agentforce-sales-consultant": 1500 },
   shortThreshold: 0.85,

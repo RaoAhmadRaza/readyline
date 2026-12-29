@@ -202,7 +202,7 @@ test("time short: both choices rebuild the plan in place", async () => {
 
 test("mock shortfall and no date: the honest notice and the target", async () => {
   const short = await openPreview({ minutes: { ...WEEK, sat: 60, sun: 15 } });
-  assert.match(await short.page.locator(".pp-check").textContent(), /No day in your last two weeks has that/);
+  assert.match(await short.page.locator(".pp-check").textContent(), /No day has that in the two weeks before your reviews-only days\./);
   assert.equal(await short.page.getByRole("link", { name: "Change my times" }).getAttribute("href"), `/exams/${SLUG}/plan`);
   await short.ctx.close();
 

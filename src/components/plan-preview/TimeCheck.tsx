@@ -69,8 +69,8 @@ export function TimeCheck({
             <AlertIcon />
             <div className="pp-check-body">
               <p className="pp-check-text">
-                Full mocks need 105 minutes in one sitting. {daysWithMinutes(mockShortfall.scheduled)} in your last two weeks{" "}
-                {mockShortfall.scheduled > 1 ? "have" : "has"} that.
+                Full mocks need 105 minutes in one sitting. {daysWithMinutes(mockShortfall.scheduled)}{" "}
+                {mockShortfall.scheduled > 1 ? "have" : "has"} that in the two weeks before your reviews-only days.
               </p>
               <div className="pp-check-actions">
                 <Link href={setupHref} prefetch={false} className="pp-pill pp-pill-outline">

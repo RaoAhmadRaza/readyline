@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-21
+updated: 2026-12-29
 eyebrow: "Method"
 title: "How we make questions, and how we decide you're ready."
 summary: "Every rule the rest of the site relies on, in one place."
@@ -46,8 +46,9 @@ A question you miss comes back {reviewDays} later. Each right answer moves it to
 - Days you set to 0 minutes are rest days.
 - Weak sections come first, in points-at-risk order.
 - Missed questions return on their review dates.
-- {mocks} full mocks go in the final {mockWindowDays} days, on days with at least {mockMinutes} minutes.
-- The last day is light: reviews only.
+- {mocks} full mocks go in the final {mockWindowDays} days, or up to two days sooner if they don't fit, on days with at least {mockMinutes} minutes.
+- The last two days are light: reviews only.
+- The plan never asks for more new questions than we have written. When a section runs out, that time goes to reading and reviews.
 - If you're short of time, the plan says so. It counts on {minutesNeeded}. With no exam date, it plans for {targetWeeksNoDate}.
 
 ## When we say ready {#ready}

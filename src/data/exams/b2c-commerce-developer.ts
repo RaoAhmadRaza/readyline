@@ -27,6 +27,8 @@ export const b2cCommerceDeveloper: ExamSource = {
   ],
   // TODO confirm: the official exam guide URL.
   factsSource: { url: "https://trailhead.salesforce.com/credentials", checkedAt: "12 Dec 2026" },
+  // From Salesforce's help page "Schedule a Salesforce Certification Exam", checked 29 Dec 2026.
+  bookingUrl: "https://trailheadacademy.salesforce.com/home",
   sections: [
     { name: "Application development", weight: 53, approx: 32, guideHref: `${GUIDE}/application-development` },
     { name: "Data management using Business Manager", weight: 24, approx: 14, guideHref: `${GUIDE}/data-management` },
