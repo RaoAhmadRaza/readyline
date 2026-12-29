@@ -175,6 +175,12 @@ export function saveAccountPlan(accountId: string, record: PlanRecord) {
   return true;
 }
 
+/** The link behind a token while it still works, without spending it. Null when it is unknown, used or expired. */
+export function openSignInLink(token: string, now = Date.now()) {
+  const link = store.tokens.get(token);
+  return link && tokenStatus(link, now, LINK_TTL_MS) === "ok" ? link : null;
+}
+
 /** What moved from the device into the account with this login. */
 export type Moved = "check-and-plan" | "check" | null;
 export type Redeemed = { sessionToken: string; guestId: string; pendingExam: string | null; next: string | null; hasPlan: boolean; moved: Moved; checkExam: string | null };
@@ -184,8 +190,8 @@ export type Redeemed = { sessionToken: string; guestId: string; pendingExam: str
  * Null when the link is unknown, used or expired. `pendingExam`: an exam whose saved plan the learner must replace or keep.
  */
 export function redeemSignInLink(token: string, now = Date.now()): Redeemed | null {
-  const link = store.tokens.get(token);
-  if (!link || tokenStatus(link, now, LINK_TTL_MS) !== "ok") return null;
+  const link = openSignInLink(token, now);
+  if (!link) return null;
 
   const account = store.accounts.get(link.email) ?? { id: randomUUID(), email: link.email, checks: {}, plans: {} };
   const guest = guestData(link.guestId, link.planId);

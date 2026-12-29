@@ -64,11 +64,13 @@ test("a login leads to the waiting choice, then the page asked for, then home or
 
 test("a login link works without a plan, once, for one hour", async () => {
   const token = tokenOf(await ask({ next: "/account" }));
+  assert.ok(auth.openSignInLink(token, NOW + HOUR - 1), "looking doesn't spend it");
   const login = auth.redeemSignInLink(token, NOW + HOUR - 1);
   assert.equal(login.next, "/account");
   assert.equal(login.hasPlan, false);
   assert.equal(login.moved, null);
   assert.equal(auth.redeemSignInLink(token, NOW + HOUR - 1), null, "used once");
+  assert.equal(auth.openSignInLink(token, NOW + HOUR - 1), null);
   assert.equal(LINK_TTL_MS, HOUR);
   assert.equal(auth.redeemSignInLink(tokenOf(await ask()), NOW + HOUR), null, "too late");
   assert.equal(auth.redeemSignInLink("made-up", NOW), null);

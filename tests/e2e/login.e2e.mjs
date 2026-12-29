@@ -140,7 +140,8 @@ describe("login", { concurrency: 4 }, () => {
     await doCheck(phone.page);
     const link = await linkFor(laptop.page, newEmail());
     await go(phone.page, link.slice(BASE.length));
-    assert.equal(pathOf(phone.page), `/start?exam=${SLUG}`);
+    await phone.page.getByRole("button", { name: "Continue" }).click();
+    await phone.page.waitForURL(`${BASE}/start?exam=${SLUG}`);
     assert.ok(await phone.page.evaluate((key) => localStorage.getItem(key), CHECK_KEY), "the phone's check never moved, so it stays");
     await fillPlan(phone.page);
     await phone.page.getByRole("button", { name: "Make my plan" }).click();
@@ -150,12 +151,42 @@ describe("login", { concurrency: 4 }, () => {
     await Promise.all([laptop.ctx.close(), phone.ctx.close()]);
   });
 
-  test("a scanner's HEAD doesn't spend the link, and another site's form can't ask for one", async () => {
+  test("in another browser the link asks first: a scanner can't use it up, and the page names the account", async () => {
+    const [mine, other] = [await open(), await open({ viewport: PHONE })];
+    const email = newEmail();
+    const link = await linkFor(mine.page, email);
+    const scanned = await other.page.request.get(link);
+    assert.equal(scanned.status(), 200);
+    assert.deepEqual((await other.ctx.cookies()).filter(({ name }) => name === "rl_session"), [], "opening it logs nobody in");
+    await go(other.page, link.slice(BASE.length));
+    assert.ok(await other.page.getByRole("heading", { level: 1, name: "Is this you?" }).isVisible());
+    assert.ok(await other.page.getByText(email).isVisible());
+    assert.ok(await fits(other.page));
+    assert.deepEqual(await scan(other.page), []);
+    await other.page.getByRole("button", { name: "Continue" }).dblclick();
+    await other.page.waitForURL(`${BASE}/start`);
+    await go(mine.page, link.slice(BASE.length));
+    assert.equal(pathOf(mine.page), "/auth/link-expired", "used once");
+    await other.page.goto(link.replace("/callback", "/confirm"));
+    await other.page.waitForURL(`${BASE}/auth/link-expired`);
+    assert.deepEqual([...mine.errors, ...other.errors], []);
+    await Promise.all([mine.ctx.close(), other.ctx.close()]);
+  });
+
+  test("Continue works without JavaScript, but not from another site", async () => {
+    const [mine, other] = [await open(), await open({ javaScriptEnabled: false })];
+    const link = await linkFor(mine.page, newEmail());
+    const token = new URL(link).searchParams.get("token");
+    const forged = await other.page.request.post(`${BASE}/auth/callback`, { form: { token }, headers: { Origin: "https://evil.example" }, maxRedirects: 0 });
+    assert.equal(forged.status(), 403);
+    await other.page.goto(link);
+    await other.page.getByRole("button", { name: "Continue" }).click();
+    await other.page.waitForURL(`${BASE}/start`);
+    await Promise.all([mine.ctx.close(), other.ctx.close()]);
+  });
+
+  test("another site's form can't ask for a link", async () => {
     const { ctx, page } = await open();
-    const link = await linkFor(page, newEmail());
-    assert.equal((await page.request.head(link, { maxRedirects: 0 })).headers()["set-cookie"], undefined);
-    await go(page, link.slice(BASE.length));
-    assert.equal(pathOf(page), "/start");
     const form = { headers: { "Content-Type": "text/plain" }, data: JSON.stringify({ email: newEmail(), intent: "log-in" }) };
     assert.equal((await page.request.post(`${BASE}/api/auth/email-link`, form)).status(), 400);
     await ctx.close();

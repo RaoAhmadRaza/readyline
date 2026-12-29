@@ -63,6 +63,16 @@
     color: var(--color-slate);
   }
 
+  form + .login-line {
+    margin-top: 20px;
+  }
+
+  .login-who {
+    color: var(--color-navy);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
   .login-address {
     overflow-wrap: anywhere;
   }

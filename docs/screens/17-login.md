@@ -45,6 +45,8 @@ Reuse the parts from `src/components/plan/`. Don't rebuild them.
 | Sending | "Sending…" on the button; a second press does nothing |
 | Too many tries | "Too many tries. Wait a few minutes." |
 | Email couldn't be sent | "We couldn't send the email. Try again in a minute." |
+| Link opened in the browser that asked for it | Logs in at once |
+| Link opened in another browser, app or by a mail scanner | `/auth/confirm`: "Is this you?", the full email address and a "Continue" button. The link is used up only when it is pressed |
 | Link expired or used | The existing `/auth/link-expired` page |
 | Account already has a plan, and so does this device | The existing `/auth/replace-plan` page |
 | Offline | "You're offline. Connect to get your link." The email stays typed |
