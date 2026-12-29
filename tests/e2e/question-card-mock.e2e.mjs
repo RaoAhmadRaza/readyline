@@ -121,6 +121,30 @@ test("desktop: Report is a word without an icon; Previous sits left and Next rig
   await context.close();
 });
 
+test("the title is Cabinet Grotesk Extrabold", async () => {
+  const { context, card } = await open();
+  const [family, weight] = await card.locator(".qc-heading").evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el).fontWeight]);
+  assert.match(family, /^"?cabinet\b/);
+  assert.equal(weight, "800");
+  await context.close();
+});
+
+test("1024 px: the title stays on one line in the mock's narrow card, clear of the code, Report and Flag", async () => {
+  const { context, page, card } = await open(".pg-mock", { width: 1024, height: 900 });
+  // 576px is the card beside the question grid; at 480px the controls no longer fit and move below.
+  for (const [width, rows] of [[576, 1], [480, 2]]) {
+    await page.locator(".pg-mock").evaluate((el, px) => (el.style.width = `${px}px`), width);
+    const [title, ...controls] = await Promise.all([".qc-heading", ".qc-ref", ".qc-report", ".qc-flag"].map((selector) => card.locator(selector).boundingBox()));
+    assert.ok(title.height < 35, `one line at ${width}`);
+    for (const box of controls) {
+      const isClear = box.x >= title.x + title.width || box.y >= title.y + title.height;
+      assert.ok(isClear, `no overlap at ${width}`);
+      assert.equal(box.y >= title.y + title.height, rows === 2, `rows at ${width}`);
+    }
+  }
+  await context.close();
+});
+
 test("phone: title and Flag, then the code and Report as a word; no page buttons, nothing wider than the screen", async () => {
   const { context, card } = await open(".pg-mock", { width: 360, height: 780 });
   const box = (selector) => card.locator(selector).boundingBox();
