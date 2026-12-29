@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   CONTEXT_RULES,
   INITIAL_STATE,
+  isPageArrow,
   isValidAnswer,
   nextLabel,
   optionResult,
@@ -63,16 +64,24 @@ test("a valid answer is exactly one option, or exactly N for Choose N", () => {
   assert.equal(isValidAnswer(["a", "b"], choose2), true);
 });
 
-test("context rules: who gets I don't know, the explanation, the check and which Next label", () => {
-  assert.deepEqual(CONTEXT_RULES.q1, { hasDontKnow: true, hasCheck: true, hasExplanation: true });
-  assert.deepEqual(CONTEXT_RULES.check, { hasDontKnow: true, hasCheck: true, hasExplanation: true });
-  assert.deepEqual(CONTEXT_RULES.guide, { hasDontKnow: false, hasCheck: true, hasExplanation: true });
-  assert.deepEqual(CONTEXT_RULES.mock, { hasDontKnow: false, hasCheck: false, hasExplanation: false });
+test("context rules: who gets I don't know, the explanation, the check, the flag and which Next label", () => {
+  assert.deepEqual(CONTEXT_RULES.q1, { hasDontKnow: true, hasCheck: true, hasExplanation: true, hasFlag: false });
+  assert.deepEqual(CONTEXT_RULES.check, { hasDontKnow: true, hasCheck: true, hasExplanation: true, hasFlag: false });
+  assert.deepEqual(CONTEXT_RULES.guide, { hasDontKnow: false, hasCheck: true, hasExplanation: true, hasFlag: false });
+  assert.deepEqual(CONTEXT_RULES.mock, { hasDontKnow: false, hasCheck: false, hasExplanation: false, hasFlag: true });
   assert.equal(nextLabel("q1"), "Take the 10-question check →");
   assert.equal(nextLabel("check"), "Next question →");
   assert.equal(nextLabel("check", true), "See my result →");
   assert.equal(nextLabel("guide"), null);
   assert.equal(nextLabel("mock"), null);
+});
+
+test("only plain left and right turn the page: up, down and the browser's own shortcuts don't", () => {
+  const press = (key, held = {}) => isPageArrow({ key, altKey: false, ctrlKey: false, metaKey: false, ...held });
+  assert.equal(press("ArrowLeft"), true);
+  assert.equal(press("ArrowRight"), true);
+  for (const key of ["ArrowUp", "ArrowDown", "1", "f"]) assert.equal(press(key), false, key);
+  for (const held of ["altKey", "ctrlKey", "metaKey"]) assert.equal(press("ArrowLeft", { [held]: true }), false, held);
 });
 
 test("each option's result has a word, not only a colour", () => {

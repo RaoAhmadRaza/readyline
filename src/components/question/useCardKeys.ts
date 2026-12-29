@@ -5,6 +5,8 @@ type Handlers = {
   question: QuestionPublic;
   onPick: (optionId: string) => void;
   onRuleOut: (optionId: string) => void;
+  /** Only while the card shows its Flag button. */
+  onFlag?: () => void;
   onEnter: () => void;
   onAnyKey: () => void;
 };
@@ -12,7 +14,7 @@ type Handlers = {
 const TEXT_ENTRY = "input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='dialog']";
 
 /**
- * 1–6 pick, X rules out the focused option, ↑/↓ move (Base UI does it for one answer), Enter checks or goes on.
+ * 1–6 pick, X rules out the focused option, F flags (mock), ↑/↓ move (Base UI does it for one answer), Enter checks or goes on.
  * Listens on the page so keys work before anything is focused, but only one card answers: the one holding focus,
  * or the first card when focus is outside every card. Ignored while typing or inside a dialog.
  */
@@ -40,6 +42,10 @@ export function useCardKeys(card: RefObject<HTMLDivElement | null>, handlers: Ha
       if (focused < 0) return;
       event.preventDefault();
       handlers.onRuleOut(question.options[focused].id);
+    } else if (key === "f" || key === "F") {
+      if (!handlers.onFlag) return;
+      event.preventDefault();
+      if (!event.repeat) handlers.onFlag(); // holding F must not flicker the flag
     } else if ((key === "ArrowDown" || key === "ArrowUp") && question.mode === "multi" && focused >= 0) {
       event.preventDefault();
       rows[(focused + (key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length].focus();

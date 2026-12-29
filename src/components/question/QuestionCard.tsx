@@ -3,15 +3,17 @@
 import "./question.css";
 import { CheckboxGroup } from "@base-ui/react/checkbox-group";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { useEffect, useEffectEvent, useId, useReducer, useRef, type PointerEvent } from "react";
+import { useEffect, useEffectEvent, useId, useReducer, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { questionTarget } from "@/components/report/logic";
 import { openReport } from "@/components/report/ReportHost";
 import { ActionRow } from "./ActionRow";
 import { CodeBlock } from "./CodeBlock";
 import { ExplanationPanel } from "./ExplanationPanel";
+import { FlagButton } from "./FlagButton";
 import {
   CONTEXT_RULES,
   INITIAL_STATE,
+  isPageArrow,
   isValidAnswer,
   letterOf,
   nextLabel as defaultNextLabel,
@@ -52,7 +54,23 @@ export type QuestionCardProps = {
   nextSubline?: string;
   /** Shows "Answer again" under the verdict; the parent resets the card. */
   onAnswerAgain?: () => void;
+  /** A heading at the top of the card, e.g. "Question 23 of 60". */
+  title?: string;
+  /** Mock only. The page keeps the flag; the button and the F key show when it passes `onFlagChange`. */
+  isFlagged?: boolean;
+  onFlagChange?: (isFlagged: boolean) => void;
+  /** Left and right belong to the page, which changes the question. The card cancels their default but lets them through. */
+  pageArrowKeys?: boolean;
+  /** The page's own buttons under the options: `qc-secondary` sits left, `qc-primary` right. Not shown on phones. */
+  footer?: ReactNode;
 };
+
+/** Base UI moves (and picks) on left and right whatever preventDefault says, so it needs its own opt-out too. */
+function leaveArrowsToPage(event: KeyboardEvent & { preventBaseUIHandler: () => void }) {
+  if (!isPageArrow(event)) return;
+  event.preventDefault();
+  event.preventBaseUIHandler();
+}
 
 export function QuestionCard({
   question,
@@ -68,6 +86,11 @@ export function QuestionCard({
   nextLabel,
   nextSubline,
   onAnswerAgain,
+  title,
+  isFlagged = false,
+  onFlagChange,
+  pageArrowKeys = false,
+  footer,
 }: QuestionCardProps) {
   const [state, dispatch] = useReducer(reducer, { ...INITIAL_STATE, ...initial });
   const card = useRef<HTMLDivElement>(null);
@@ -90,6 +113,9 @@ export function QuestionCard({
 
   const pick = (optionId: string) => !readOnly && dispatch({ type: "choose", id: optionId, question });
   const ruleOut = (optionId: string) => !readOnly && dispatch({ type: "ruleOut", id: optionId });
+
+  const hasFlag = rules.hasFlag && onFlagChange !== undefined;
+  const toggleFlag = () => !readOnly && onFlagChange?.(!isFlagged);
 
   async function runCheck(dontKnow: boolean) {
     if (readOnly || isInFlight.current || !rules.hasCheck || state.phase === "done") return;
@@ -114,6 +140,7 @@ export function QuestionCard({
     question,
     onPick: pick,
     onRuleOut: ruleOut,
+    onFlag: hasFlag ? toggleFlag : undefined,
     onEnter: () => (state.phase === "done" ? next && onNext() : void runCheck(false)),
     onAnyKey: () => (pointerPick.current = null),
   });
@@ -167,6 +194,8 @@ export function QuestionCard({
     className: "qc-options",
     "aria-labelledby": textId,
     "aria-describedby": isMulti ? chooseId : undefined,
+    // Capture as well: there Base UI notes that an arrow was used, and would pick the next option to get focus.
+    ...(pageArrowKeys && { onKeyDown: leaveArrowsToPage, onKeyDownCapture: leaveArrowsToPage }),
   };
   const rows = question.options.map((option, i) => (
     <OptionRow
@@ -187,8 +216,10 @@ export function QuestionCard({
     <div ref={card} className="qc-card" data-phase={state.phase} data-context={context} data-readonly={readOnly || undefined} data-motion={motion === "none" ? "none" : undefined}>
       <MetaRow
         section={question.section}
+        title={title}
         questionRef={question.ref}
         onReport={(button) => openReport(questionTarget(question, shown, context), button)}
+        flag={hasFlag && <FlagButton isFlagged={isFlagged} readOnly={readOnly} onToggle={toggleFlag} />}
       />
       {/* Focusable so a page that swaps questions can move focus here. */}
       <p id={textId} className="qc-text" tabIndex={-1}>
@@ -241,6 +272,8 @@ export function QuestionCard({
           onRetry={() => void runCheck(state.dontKnow)}
         />
       )}
+
+      {footer && <div className="qc-footer">{footer}</div>}
 
       {result && (
         <ExplanationPanel
