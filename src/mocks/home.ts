@@ -80,18 +80,28 @@ const RESULTS = [
 ];
 
 /** Section names come from the exam's data, matched by their address, so a rename can't break the sample. */
-function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
+function sampleSections(exam: Pick<HomeExam, "sections">) {
   const setup = exam.sections.find((section) => sectionSlug(section) === "setup") ?? exam.sections.at(-1)!;
   // Sections run from the largest to the smallest; the table above lists Setup before the B2C site.
   const others = exam.sections.filter(({ name }) => name !== setup.name);
-  const order = [...others.slice(0, 2), setup, ...others.slice(2)];
-  const mocks: MockResult[] = RESULTS.map(({ n, date, rights }) => ({
+  return { setup, order: [...others.slice(0, 2), setup, ...others.slice(2)] };
+}
+
+/** The sample learner's three mocks, oldest first. The mock result (26) shows the same ones. */
+export function sampleMocks(exam: Pick<HomeExam, "sections">, results: readonly { n: number; date: string; rights: number[] }[] = RESULTS): MockResult[] {
+  const { order } = sampleSections(exam);
+  return results.map(({ n, date, rights }) => ({
     n,
     date,
     repeated: 0,
     right: rights.reduce((sum, right) => sum + right, 0),
     sections: Object.fromEntries(rights.map((right, i) => [order[i].name, { right, of: order[i].approx }])),
   }));
+}
+
+function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
+  const { setup, order } = sampleSections(exam);
+  const mocks = sampleMocks(exam);
   const reviews: Task = { type: "reviews", dueCount: 6, minutes: 9 };
   const read: Task = { type: "read", section: setup.name, topic: "Cartridge paths", href: `${setup.guideHref}#cartridge-paths`, minutes: 6 };
   const drill = (questions: number): Task => ({ type: "drill", section: setup.name, questions, minutes: minutesFor(questions) });
