@@ -47,6 +47,14 @@ export type ResultView = {
 
 const NOT_YET = "Not yet · ";
 
+/** The four ready rules in words. The mock list (24) shows the same ones. */
+export const ruleTexts = (readyScore: number): Record<ReadyRule["key"], string> => ({
+  row: `Two mocks in a row at ${readyScore} or more`,
+  unseen: "Both made of unseen questions",
+  sections: `No section under ${READY.sectionMinPct}% over both mocks`,
+  fresh: `Latest mock under ${READY.freshDays} days old`,
+});
+
 /** "17 January", with the year only when it isn't this one. */
 export const dayMonth = (iso: string, today: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC", ...(iso.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }) }).format(Date.parse(iso));
@@ -97,12 +105,7 @@ export function resultView(facts: ResultFacts): ResultView {
   const isTooOldOnly = answer.rules.every(({ key, isMet }) => isMet === (key !== "fresh"));
   const canTakeMock = mocksLeft > 0;
 
-  const names: Record<ReadyRule["key"], string> = {
-    row: `Two mocks in a row at ${exam.readyScore} or more`,
-    unseen: "Both made of unseen questions",
-    sections: `No section under ${READY.sectionMinPct}% over both mocks`,
-    fresh: `Latest mock under ${READY.freshDays} days old`,
-  };
+  const names = ruleTexts(exam.readyScore);
   const rules = answer.rules.map(({ key, isMet, proof }): RuleView => {
     const words = proof.replace(NOT_YET, "");
     const needs = key === "sections" && isWeak ? `, needs ${Math.ceil((sumSection(latest, weakest.name).of * READY.sectionMinPct) / 100)}` : "";

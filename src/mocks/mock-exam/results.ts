@@ -1,17 +1,14 @@
 // The finished mock behind the result page (screen 26), and the samples that open each of its states. Server only.
 import "server-only";
 import type { ResultFacts } from "@/components/mock-result/logic";
-import { todayIn } from "@/components/plan/logic";
 import { QUESTION_BANK } from "@/config/questionBank";
 import type { ExamPageData } from "@/data/exams/types";
-import { addDays } from "@/lib/planBuilder";
 import type { MockResult } from "@/lib/strength";
-import type { Account } from "@/mocks/auth";
 import { sampleMocks } from "@/mocks/home";
 import { SAMPLE } from "./bank";
-import { getAttempt, hasSample, type MockAttempt } from "./store";
+import { mockHistory, type Learner } from "./history";
+import { getAttempt, hasSample } from "./store";
 
-type Learner = Pick<Account, "id" | "plans">;
 export type FoundResult =
   | { isFinished: false; mockUrl: string }
   /** `load` may be slow or fail; everything else about the attempt is known at once. */
@@ -79,28 +76,27 @@ function findSample(account: Learner, exam: ExamPageData, name: string): FoundRe
 
 // ---- A mock the learner took ----
 
-/** ponytail: only the sample mock 2 can be taken yet, so the mock before it is the sample learner's. Read the account's own once they are stored. */
-function mocksUpTo({ number, result }: Required<Pick<MockAttempt, "number" | "result">>, exam: ExamPageData, date: string): MockResult[] {
-  const [one] = sampleMocks(exam);
-  return [{ ...one, date: addDays(date, -6) }, { n: number, date, right: result.right, repeated: 0, sections: result.sections }];
-}
-
 /** Null for an attempt that doesn't exist, belongs to someone else or is for another exam: they all look the same. */
 export function findResult(account: Learner, exam: ExamPageData, id: string): FoundResult | null {
-  const sample = findSample(account, exam, id);
-  if (sample) return sample;
   const attempt = getAttempt(id, account.id);
-  if (!attempt || attempt.exam !== exam.slug) return null;
+  if (attempt && attempt.exam !== exam.slug) return null;
   // Only `result` says that it is finished, as in statusOf(): if the two disagreed, this page and the mock would send the
   // learner back and forth for ever.
-  const { result, finishedAt = attempt.endsAt, number } = attempt;
-  if (!result) return { isFinished: false, mockUrl: `/exams/${exam.slug}/mocks/${attempt.id}` };
-  const inputs = Object.hasOwn(account.plans, exam.slug) ? account.plans[exam.slug].inputs : null;
-  const timeZone = inputs?.timeZone ?? "UTC";
-  const mocks = mocksUpTo({ number, result }, exam, todayIn(timeZone, finishedAt));
+  if (attempt && !attempt.result) return { isFinished: false, mockUrl: `/exams/${exam.slug}/mocks/${attempt.id}` };
+  const { finished, today, examDate, started } = mockHistory(account, exam);
+  const shown = finished.find((mock) => mock.attempt === (attempt?.id ?? id));
+  if (!shown) return findSample(account, exam, id);
+  const latest = finished.at(-1)!;
+  const mocks = finished.filter(({ n }) => n <= shown.n);
   return {
     isFinished: true,
-    n: number,
-    load: async () => factsOf(exam, attempt.id, mocks, { today: todayIn(timeZone), examDate: inputs && !inputs.noDate ? inputs.examDate : null }),
+    n: shown.n,
+    load: async () =>
+      factsOf(exam, shown.attempt, mocks, {
+        today,
+        examDate,
+        mocksLeft: Math.max(0, QUESTION_BANK.mocks - started),
+        newerUrl: latest === shown ? null : `/exams/${exam.slug}/mocks/${latest.attempt}/result`,
+      }),
   };
 }
