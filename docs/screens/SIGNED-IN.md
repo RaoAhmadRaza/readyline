@@ -60,7 +60,14 @@ Login ─► Set-up ─► Home ─► Practice / Reviews / Guide ─► Mock �
 3. Still unclear, and small (wording, spacing, an icon, a sample value)? Choose the simplest option, and list it in the pull request under "Choices I made".
 4. Ask the lead only about: image approval, a change to shared code or another person's screen, a new package, two documents that disagree about a rule, or anything about price, legal wording or real exam content.
 
-If screen 17's menu isn't in `main` yet, leave the menu out and use `AppTopBar`. Don't build your own.
+## The menu and login (screen 17)
+
+- Put a signed-in page in `src/app/(app)/`. Its layout adds the menu and the offline bar, so don't add them. Your page starts with its own `<main>`. The folder name isn't part of the address.
+- Call `requireAccount()` from `src/mocks/learner.ts` in the page, and add `export const instant = false` to that page file. Without that line, development shows an "uncached data" error.
+- Replace the placeholder page that is already at your address: `practice`, `my-plan`, `mocks` or `account`.
+- Where an address says `[exam]`, name the folder `[slug]`, as the existing pages do. Next stops with an error if two names are mixed.
+- Screens without the menu (19, 25 and 28) go outside `(app)`, in `src/app/exams/[slug]/…` or `src/app/checkout/`, and use `AppTopBar`. Screens 19 and 25 still call `requireAccount()`. Checkout doesn't: guests can open it.
+- To log in while developing, open `/dev/sign-in?next=/home`. It doesn't exist in a production build. Accounts live in memory, so restarting the server logs you out.
 
 Order: Minahil 19, 20, 18, 21, 22, 23. Haider 25, 26, 24, 27, 28, 29.
 

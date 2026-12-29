@@ -4,6 +4,7 @@ const LINKS = [
   { href: "/exams", label: "Exams" },
   { href: "/method", label: "Method" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/login", label: "Log in" },
 ];
 
 export const Nav = ({ startHref }: { startHref: string }) => (
@@ -12,9 +13,9 @@ export const Nav = ({ startHref }: { startHref: string }) => (
       <a href="#top" data-intro data-nav-item className="nav-wordmark">
         Readyline
       </a>
-      <nav aria-label="Main" className="flex items-center gap-2 md:gap-10 max-[22.4375rem]:gap-1">
+      <nav aria-label="Main" className="flex items-center gap-2 md:gap-5 lg:gap-10 max-[22.4375rem]:gap-1">
         {LINKS.map(({ href, label }) => (
-          <a key={href} href={href} data-intro data-nav-item className="nav-link max-md:hidden">
+          <a key={href} href={href} data-intro data-nav-item className="nav-link whitespace-nowrap max-md:hidden">
             {label}
           </a>
         ))}

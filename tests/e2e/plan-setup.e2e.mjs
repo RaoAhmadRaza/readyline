@@ -259,6 +259,7 @@ test("no email field, and axe finds nothing serious (filled and with errors)", a
   assert.deepEqual(await scan(), []);
   await page.getByRole("button", { name: "Build my plan" }).click();
   await page.locator("#plan-date-error").waitFor();
+  await page.waitForTimeout(300); // the errors have faded in
   assert.deepEqual(await scan(), []);
   await context.close();
 });

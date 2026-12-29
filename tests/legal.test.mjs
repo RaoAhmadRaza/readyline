@@ -178,7 +178,6 @@ test("every SDK that sends data off our servers has a processor", () => {
 // Rows for code on branches not merged into this one yet. Delete each line as its branch merges;
 // the test below then insists the code really uses the key.
 const ON_OTHER_BRANCHES = new Set([
-  "rl_session", // screen 8 (sign-in)
   "rl:check:abandon-queue", // screen 2
   "rl:plan:{exam}", // screen 7
   "rl:plan-draft:{exam}", // screen 7

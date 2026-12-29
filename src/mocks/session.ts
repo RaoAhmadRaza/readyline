@@ -2,13 +2,16 @@
 
 // A stand-in for the signed-in session until Supabase is connected. Read from this device only:
 // localStorage "rl:mock-session" = { "signedIn": true, "access": { "<exam slug>": "YYYY-MM-DD" } }.
-// It only changes what /pricing shows; it grants nothing. Replace with the real session.
+// Signed in means that value or the real login's hint cookie, so pricing and the report dialog agree with the menu.
+// It only changes what they show; it grants nothing. Replace with the real session.
 import { useSyncExternalStore } from "react";
+import { isSignedInHint } from "@/lib/signedInHint";
 
 export type MockSession = { signedIn: boolean; access: Record<string, string> };
 
 const KEY = "rl:mock-session";
 const NONE: MockSession = { signedIn: false, access: {} };
+const SIGNED_IN: MockSession = { signedIn: true, access: {} };
 let cache: { raw: string | null; session: MockSession } = { raw: null, session: NONE };
 
 /** "2027-02-30" or "2027-99-99" is not a day: formatting it would throw and take the page down. */
@@ -39,7 +42,7 @@ const read = () => {
     // storage blocked: signed out
   }
   if (raw !== cache.raw) cache = { raw, session: parse(raw) };
-  return cache.session;
+  return cache.session === NONE && isSignedInHint() ? SIGNED_IN : cache.session;
 };
 
 const subscribe = (listener: () => void) => {

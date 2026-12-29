@@ -21,6 +21,8 @@ const TAB = "Until you close the tab";
 
 export const STORAGE: StorageEntry[] = [
   { key: "rl_session", where: "Cookie", purpose: "necessary", why: "Keeps you signed in", lifetime: "30 days" },
+  { key: "rl_signed_in", where: "Cookie", purpose: "necessary", why: "Shows the right menu while a page loads. It says only that you're signed in", lifetime: "30 days" },
+  { key: "rl_exam", where: "Cookie", purpose: "functional", why: "The exam you chose in the menu", lifetime: "1 year" },
   { key: "rl_guest", where: "Cookie", purpose: "necessary", why: "An anonymous id that links a guest's check to our server and spots repeat reports", lifetime: "1 year" },
   { key: "rl:check:{exam}", where: "localStorage", purpose: "necessary", why: "Your check, so you can continue it", lifetime: progress },
   { key: "rl:check:abandon-queue", where: "localStorage", purpose: "necessary", why: "Checks you left while offline, to close them on our server", lifetime: "Until sent" },

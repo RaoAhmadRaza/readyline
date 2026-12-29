@@ -4,6 +4,8 @@
 export const LINK_TTL_MS = 60 * 60 * 1000;
 /** PROPOSAL: 5 sends per hour, per email and per device. */
 export const RATE_LIMIT = { max: 5, windowMs: 60 * 60 * 1000 };
+/** PROPOSAL: 30 sends per hour from one network address, which an office may share. */
+export const ADDRESS_RATE_LIMIT = { max: 30, windowMs: 60 * 60 * 1000 };
 /** "Send again" waits this long after a send. */
 export const RESEND_SECONDS = 30;
 

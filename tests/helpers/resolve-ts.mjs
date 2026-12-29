@@ -8,7 +8,8 @@ const SRC = new URL("../../src/", import.meta.url);
 
 registerHooks({
   resolve(specifier, context, next) {
-    if (specifier === "next/server") return next("next/server.js", context); // Next's package has no exports map
+    if (specifier === "server-only") return { url: "data:text/javascript,", shortCircuit: true }; // only a guard for the bundler
+    if (/^next\/\w+$/.test(specifier)) return next(`${specifier}.js`, context); // Next's package has no exports map
     const spec = specifier.startsWith("@/") ? new URL(specifier.slice(2), SRC).href : specifier;
     const isLocal = spec.startsWith(".") || spec.startsWith("file:");
     if (isLocal && !/\.(m?[jt]s|json)$/.test(spec)) {

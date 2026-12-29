@@ -91,7 +91,8 @@ These work in development, but are stand-ins.
 | Sign-in form at the end of guide sections | Sends nothing, and says so |
 | Contact messages and reports on a real server | Not accepted until an email provider and storage exist |
 | Price, "400 questions", "3 mocks" | Placeholders from the plan. The questions are not written |
-| `/home`, `/exams/[exam]/practice`, `/account/offer` | Placeholder pages |
+| `/home`, `/account`, `/account/offer`, and `practice`, `my-plan` and `mocks` under `/exams/[exam]/` | Placeholder pages |
+| Login, first set-up and the signed-in menu | Built, but accounts live in memory: restarting the server logs everyone out. Without an email provider nobody can log in on a production build |
 | Cart | Works, but there is no checkout |
 | Check questions and guide sections | Drafts no expert has checked. The B2C guide has 15 topics; the Agentforce guide has none yet |
 | Usage events | Listed in `src/config/events.ts`. Nothing is tracked yet |

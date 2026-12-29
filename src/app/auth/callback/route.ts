@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { redeemSignInLink, sessionCookie } from "@/mocks/auth";
+import { GUEST_COOKIE } from "@/data/checks/sessionStore";
+import { afterLogin } from "@/lib/afterLogin";
+import { redeemSignInLink, signInCookies } from "@/mocks/auth";
 
 const redirectTo = (request: NextRequest, path: string) => {
   const response = NextResponse.redirect(new URL(path, request.url), 303);
@@ -9,15 +11,16 @@ const redirectTo = (request: NextRequest, path: string) => {
   return response;
 };
 
-/** GET ?token= from the emailed link: signs in, moves the guest's plan and answers in, then goes home. */
+/** GET ?token= from the emailed link: signs in, moves the guest's plan and answers in, then goes where afterLogin() says. */
 export function GET(request: NextRequest) {
   const redeemed = redeemSignInLink(request.nextUrl.searchParams.get("token") ?? "");
   if (!redeemed) return redirectTo(request, "/auth/link-expired");
-  const { pendingExam, sessionToken } = redeemed;
-  const response = redirectTo(
-    request,
-    pendingExam ? `/auth/replace-plan?exam=${encodeURIComponent(pendingExam)}` : "/home?migrated=1#plan",
-  );
-  response.cookies.set(sessionCookie(sessionToken));
+  // Opened on another device than it was asked for on: nothing moved from here, so nothing here may be cleared.
+  const isSameDevice = request.cookies.get(GUEST_COOKIE)?.value === redeemed.guestId;
+  const response = redirectTo(request, afterLogin({ ...redeemed, moved: isSameDevice ? redeemed.moved : null }));
+  for (const cookie of signInCookies(redeemed.sessionToken)) response.cookies.set(cookie);
   return response;
 }
+
+/** Mail scanners ask for the headers first. Next would answer with GET, and spend the link. */
+export const HEAD = () => new Response(null, { headers: { "Cache-Control": "no-store" } });

@@ -8,6 +8,7 @@ import { parseFinishedSession } from "@/components/result/session";
 import { buildPlan, type Plan, type PlanMode } from "@/lib/planBuilder";
 import { PLAN_CONFIG } from "@/lib/planConfig";
 import { pointsAtRisk } from "@/lib/pointsAtRisk";
+import { CHECK_LENGTH } from "./check/logic";
 
 export { GUEST_COOKIE };
 
@@ -52,17 +53,38 @@ export function checkSummary(exam: ExamPageData, raw: unknown): CheckSummary | n
       return [question.id, { correct, dontKnow, at: isInstant(at) ? new Date(at).toISOString() : fallback }];
     }),
   );
+  return { sessionId: finished.sessionId, ...ranked(exam, answers), answers };
+}
+
+/** Sections by marks at risk, and the missed questions, from the answers to this exam's check questions. */
+function ranked(exam: ExamPageData, answers: CheckSummary["answers"]): Pick<CheckSummary, "result" | "missed"> {
+  const sectionOf = new Map(checkQuestions(exam.slug).map(({ id, section }) => [id, section]));
+  const items = Object.entries(answers).flatMap(([id, answer]) => {
+    const section = sectionOf.get(id);
+    return section ? [{ id, section, ...answer }] : [];
+  });
   const sections = exam.sections.map(({ name, approx, weight }) => ({ section: name, examQuestions: approx, weightPct: weight }));
-  const ranked = pointsAtRisk(
-    sections,
-    finished.items.map(({ question, correct, dontKnow }) => ({ section: question.section, correct, dontKnow })),
-  );
   return {
-    sessionId: finished.sessionId,
-    result: ranked.map(({ section, atRisk }) => ({ section, atRisk })),
-    missed: finished.items.filter(({ correct }) => !correct).map(({ question }) => ({ questionId: question.id, checkedAt: answers[question.id].at })),
-    answers,
+    result: pointsAtRisk(sections, items).map(({ section, atRisk }) => ({ section, atRisk })),
+    missed: items.filter(({ correct }) => !correct).map(({ id, at }) => ({ questionId: id, checkedAt: at })),
   };
+}
+
+/** The answers in a check this server saved, finished or not. */
+export function sessionAnswers(exam: ExamPageData, session: unknown): CheckSummary["answers"] {
+  const saved = (session as { answers?: Record<string, CheckSummary["answers"][string]> } | null)?.answers ?? {};
+  return Object.fromEntries(
+    checkQuestions(exam.slug).flatMap(({ id }) => {
+      const answer = saved[id];
+      return answer ? [[id, { correct: answer.correct, dontKnow: answer.dontKnow, at: answer.at }]] : [];
+    }),
+  );
+}
+
+/** An account's finished check for one exam, or null: the plan can then start with the weakest sections on any device. */
+export function accountCheck(exam: ExamPageData, answers: CheckSummary["answers"] = {}): CheckSummary | null {
+  if (Object.keys(answers).length < CHECK_LENGTH) return null;
+  return { sessionId: "account", ...ranked(exam, answers), answers };
 }
 
 const minutesOf = (inputs: PlanInputs) => Object.fromEntries(WEEKDAYS.map((day) => [day, inputs.minutes[day] ?? 0])) as Record<Weekday, number>;
@@ -85,11 +107,15 @@ function planFor(exam: ExamPageData, record: Omit<PlanRecord, "plan">, id: strin
   });
 }
 
-export function createPlan(exam: ExamPageData, guestId: string, inputs: PlanInputs, check: CheckSummary | null, today: string) {
-  const id = crypto.randomUUID();
+/** Builds a plan without keeping it. */
+export function newPlan(exam: ExamPageData, guestId: string, inputs: PlanInputs, check: CheckSummary | null, today: string): PlanRecord {
   const base = { guestId, exam: exam.slug, inputs, check };
-  const record: PlanRecord = { ...base, plan: planFor(exam, base, id, today, 1) };
-  plans.set(id, record);
+  return { ...base, plan: planFor(exam, base, crypto.randomUUID(), today, 1) };
+}
+
+export function createPlan(exam: ExamPageData, guestId: string, inputs: PlanInputs, check: CheckSummary | null, today: string) {
+  const record = newPlan(exam, guestId, inputs, check, today);
+  plans.set(record.plan.id, record);
   return record;
 }
 

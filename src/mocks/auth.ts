@@ -1,11 +1,12 @@
 // Mock email sign-in until the auth provider is chosen (screen 8): links, accounts, sessions, the guest migration.
 import "server-only";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { SESSION_COOKIE, SIGNED_IN_COOKIE } from "@/config/cookies";
 import { forgetLatestSession, latestSession } from "@/data/checks/sessionStore";
 import { examPages } from "@/data/exams/pages";
 import type { ExamPageData } from "@/data/exams/types";
-import { LINK_TTL_MS, maskEmail, RATE_LIMIT } from "@/lib/emailLink";
-import { checkSummary, deleteGuestPlans, plansForGuest, type PlanRecord } from "./planStore";
+import { ADDRESS_RATE_LIMIT, LINK_TTL_MS, maskEmail, RATE_LIMIT } from "@/lib/emailLink";
+import { checkSummary, deleteGuestPlans, plansForGuest, sessionAnswers, type PlanRecord } from "./planStore";
 import { mergeAnswers, mergeGuest, normalizeEmail, rateLimit, tokenStatus, type Answer, type Answers, type LinkToken } from "./authRules";
 
 export interface AuthProvider {
@@ -15,9 +16,10 @@ export interface AuthProvider {
 /** An address with this local part makes the dev provider fail, to show the offer's server-error state. */
 const FAIL_SEND_LOCAL_PART = "fail-send";
 
-/** Logs the link instead of emailing it. */
+/** Logs the link instead of emailing it. Never on a production build: a link in a log lets its reader sign in. */
 export const devAuthProvider: AuthProvider = {
   async sendSignInLink(to, link) {
+    if (process.env.NODE_ENV === "production") throw new Error("No email service is connected yet.");
     if (to.trim().split("@")[0] === FAIL_SEND_LOCAL_PART) throw new Error("Simulated email provider outage.");
     console.info(`[auth:dev] sign-in link for ${maskEmail(to)}: ${link}`);
   },
@@ -26,10 +28,10 @@ export const devAuthProvider: AuthProvider = {
 // ponytail: the dev provider is the only one; swap in the real provider here once it is chosen.
 const authProvider: AuthProvider = devAuthProvider;
 
-export const SESSION_COOKIE = "rl_session";
+export { SESSION_COOKIE };
 const SESSION_MAX_AGE_S = 30 * 24 * 60 * 60;
 
-export type Intent = "save-plan";
+export type Intent = "save-plan" | "log-in";
 export type PlanChoice = "replace" | "keep";
 export type Account = {
   id: string;
@@ -37,7 +39,8 @@ export type Account = {
   checks: Record<string, Record<string, Answer>>;
   plans: Record<string, PlanRecord>;
 };
-type SignInToken = LinkToken & { email: string; guestId: string; planId: string; exam: string; intent: Intent };
+/** `planId`: the plan the learner asked to keep, if any. `next`: where they were going, already checked by nextPath(). */
+type SignInToken = LinkToken & { email: string; guestId: string; planId: string | null; next: string | null; intent: Intent };
 /** A guest's plans waiting on "Replace it" or "Keep my saved plan", by exam. */
 type Pending = { guestId: string; plans: Record<string, PlanRecord> };
 type Session = { accountId: string; createdAt: number };
@@ -71,27 +74,55 @@ export const sessionCookie = (value: string) => ({
   maxAge: SESSION_MAX_AGE_S,
 });
 
+/** Both cookies of a new session. */
+export const signInCookies = (sessionToken: string) => [
+  sessionCookie(sessionToken),
+  { ...sessionCookie("1"), name: SIGNED_IN_COOKIE, httpOnly: false },
+];
+
+function openSession(accountId: string, now: number) {
+  const sessionToken = newToken();
+  store.sessions.set(sessionToken, { accountId, createdAt: now });
+  return sessionToken;
+}
+
+export const endSession = (sessionToken: string | undefined) => sessionToken !== undefined && store.sessions.delete(sessionToken);
+
 function pruneTokens(now: number) {
   for (const [token, link] of store.tokens) if (tokenStatus(link, now, LINK_TTL_MS) !== "ok") store.tokens.delete(token);
 }
 
 export type SendResult = { ok: true; link: string } | { ok: false; error: "rate_limited" | "send_failed" };
 
-/** Counts the send against the email and the device, then mails a single-use link to `<origin>/auth/callback`. */
-export async function requestSignInLink(
-  input: { email: string; guestId: string; plan: PlanRecord; intent: Intent; origin: string },
-  now = Date.now(),
-): Promise<SendResult> {
+const hitsFor = (keys: string[]) => Object.fromEntries(keys.map((key) => [key, store.hits.get(key) ?? []]));
+
+/** This computer, or a request with no address: nothing to limit. */
+const LOCAL_ADDRESS = /^(?:unknown|::1|(?:::ffff:)?127\..*)$/;
+/** Hashed: the store never holds an address. */
+const addressKeys = (ip: string) => (LOCAL_ADDRESS.test(ip) ? [] : [`ip:${createHash("sha256").update(ip).digest("base64url")}`]);
+
+/** Counts one send against the email, the device and the network address; false when any of them is over its limit. */
+function countSend(email: string, guestId: string, ip: string, now: number) {
+  const limits = [
+    rateLimit(hitsFor([`email:${email}`, `guest:${guestId}`]), now, RATE_LIMIT),
+    rateLimit(hitsFor(addressKeys(ip)), now, ADDRESS_RATE_LIMIT),
+  ];
+  if (!limits.every(({ allowed }) => allowed)) return false;
+  for (const { next } of limits) for (const [key, hits] of Object.entries(next)) store.hits.set(key, hits);
+  return true;
+}
+
+export type LinkRequest = { email: string; guestId: string; planId: string | null; next: string | null; intent: Intent; origin: string; ip: string };
+
+/** Counts the send, then mails a single-use link to `<origin>/auth/callback`. A new email and a known one get the same answer. */
+export async function requestSignInLink(input: LinkRequest, now = Date.now()): Promise<SendResult> {
+  const { guestId, planId, next, intent } = input;
   const email = normalizeEmail(input.email);
-  const keys = [`email:${email}`, `guest:${input.guestId}`];
-  const { allowed, next } = rateLimit(Object.fromEntries(keys.map((key) => [key, store.hits.get(key) ?? []])), now, RATE_LIMIT);
-  for (const [key, hits] of Object.entries(next)) store.hits.set(key, hits);
-  if (!allowed) return { ok: false, error: "rate_limited" };
+  if (!countSend(email, guestId, input.ip, now)) return { ok: false, error: "rate_limited" };
 
   pruneTokens(now);
   const token = newToken();
-  const { guestId, plan, intent } = input;
-  store.tokens.set(token, { email, guestId, planId: plan.plan.id, exam: plan.exam, intent, createdAt: now, usedAt: null });
+  store.tokens.set(token, { email, guestId, planId, next, intent, createdAt: now, usedAt: null });
   const link = `${input.origin}/auth/callback?token=${token}`;
   try {
     await authProvider.sendSignInLink(email, link);
@@ -106,12 +137,12 @@ export async function requestSignInLink(
 /** Every answer this guest gave for one exam: the checks behind their plans, then the server's latest check. */
 function guestAnswers(exam: ExamPageData, guestId: string, records: PlanRecord[]): Answers {
   const fromPlans = records.filter((record) => record.exam === exam.slug).map((record) => record.check?.answers ?? {});
-  const latest = checkSummary(exam, latestSession(guestId, exam.slug))?.answers ?? {};
+  const latest = sessionAnswers(exam, latestSession(guestId, exam.slug));
   return [...fromPlans, latest].reduce<Answers>(mergeAnswers, {});
 }
 
 /** One plan per exam (the newest, or the one in the link), and the answers per exam. */
-function guestData(guestId: string, planId: string) {
+function guestData(guestId: string, planId: string | null) {
   const records = plansForGuest(guestId);
   const linked = records.filter((record) => record.plan.id === planId);
   const plans = Object.fromEntries([...records.filter((record) => record.plan.id !== planId), ...linked].map((record) => [record.exam, record]));
@@ -123,33 +154,59 @@ function guestData(guestId: string, planId: string) {
   return { checks, plans };
 }
 
+const accountById = (id: string) => [...store.accounts.values()].find((account) => account.id === id) ?? null;
+
+/** Drops what moved into the account. An unfinished check stays: its answers moved, and the learner can still finish it. */
 function forgetGuest(guestId: string) {
   deleteGuestPlans(guestId);
-  for (const exam of examPages) forgetLatestSession(guestId, exam.slug);
+  for (const exam of examPages) if (checkSummary(exam, latestSession(guestId, exam.slug))) forgetLatestSession(guestId, exam.slug);
 }
 
-const accountById = (id: string) => [...store.accounts.values()].find((account) => account.id === id) ?? null;
+/** `record` as the account's newest plan: the last key is the exam the menu opens on. */
+const withPlan = (plans: Account["plans"], record: PlanRecord): Account["plans"] => ({
+  ...Object.fromEntries(Object.entries(plans).filter(([exam]) => exam !== record.exam)),
+  [record.exam]: record,
+});
+
+export function saveAccountPlan(accountId: string, record: PlanRecord) {
+  const account = accountById(accountId);
+  if (!account) return false;
+  store.accounts.set(account.email, { ...account, plans: withPlan(account.plans, record) });
+  return true;
+}
+
+/** What moved from the device into the account with this login. */
+export type Moved = "check-and-plan" | "check" | null;
+export type Redeemed = { sessionToken: string; guestId: string; pendingExam: string | null; next: string | null; hasPlan: boolean; moved: Moved; checkExam: string | null };
 
 /**
  * Checks the link, finds or creates the account, moves the guest in, opens a session and spends the link.
  * Null when the link is unknown, used or expired. `pendingExam`: an exam whose saved plan the learner must replace or keep.
  */
-export function redeemSignInLink(token: string, now = Date.now()): { sessionToken: string; pendingExam: string | null } | null {
+export function redeemSignInLink(token: string, now = Date.now()): Redeemed | null {
   const link = store.tokens.get(token);
   if (!link || tokenStatus(link, now, LINK_TTL_MS) !== "ok") return null;
 
   const account = store.accounts.get(link.email) ?? { id: randomUUID(), email: link.email, checks: {}, plans: {} };
-  const merged = mergeGuest(account, guestData(link.guestId, link.planId));
+  const guest = guestData(link.guestId, link.planId);
+  const merged = mergeGuest(account, guest);
   store.accounts.set(link.email, { ...account, checks: merged.checks, plans: merged.plans });
   const pendingExams = Object.keys(merged.pending);
   // ponytail: a second sign-in before the choice replaces the earlier pending choice; one per account is enough for now.
   if (pendingExams.length > 0) store.pending.set(account.id, { guestId: link.guestId, plans: merged.pending });
   else forgetGuest(link.guestId);
 
-  const sessionToken = newToken();
-  store.sessions.set(sessionToken, { accountId: account.id, createdAt: now });
   store.tokens.set(token, { ...link, usedAt: now });
-  return { sessionToken, pendingExam: pendingExams[0] ?? null };
+  const checkExam = Object.keys(guest.checks).at(-1) ?? null;
+  return {
+    sessionToken: openSession(account.id, now),
+    guestId: link.guestId,
+    pendingExam: pendingExams[0] ?? null,
+    next: link.next,
+    hasPlan: Object.keys(merged.plans).length > 0,
+    moved: Object.keys(guest.plans).length > 0 ? "check-and-plan" : checkExam ? "check" : null,
+    checkExam,
+  };
 }
 
 export function accountForSession(token: string | undefined): Account | null {
@@ -166,13 +223,13 @@ export function accountForSession(token: string | undefined): Account | null {
  * Applies "Replace it" or "Keep my saved plan" for one exam (the first waiting one when `exam` is null), clearing the
  * guest copies once nothing waits. Null when nothing waits for that exam; else the next exam still waiting, if any.
  */
-export function resolvePlanChoice(accountId: string, exam: string | null, choice: PlanChoice): { nextExam: string | null } | null {
+export function resolvePlanChoice(accountId: string, exam: string | null, choice: PlanChoice): { nextExam: string | null; guestId: string } | null {
   const pending = store.pending.get(accountId);
   const account = accountById(accountId);
   const target = exam ?? (pending ? Object.keys(pending.plans)[0] : undefined);
   if (!pending || !account || !target || !Object.hasOwn(pending.plans, target)) return null;
 
-  if (choice === "replace") store.accounts.set(account.email, { ...account, plans: { ...account.plans, [target]: pending.plans[target] } });
+  if (choice === "replace") store.accounts.set(account.email, { ...account, plans: withPlan(account.plans, pending.plans[target]) });
   const rest = Object.fromEntries(Object.entries(pending.plans).filter(([slug]) => slug !== target));
   const nextExam = Object.keys(rest)[0] ?? null;
   if (nextExam) {
@@ -181,5 +238,13 @@ export function resolvePlanChoice(accountId: string, exam: string | null, choice
     store.pending.delete(accountId);
     forgetGuest(pending.guestId);
   }
-  return { nextExam };
+  return { nextExam, guestId: pending.guestId };
+}
+
+/** Development only (/dev/sign-in): a session for `email`, whose account starts as `seed`. */
+export function signInForDev(email: string, seed: Pick<Account, "checks" | "plans">, now = Date.now()) {
+  if (process.env.NODE_ENV === "production") throw new Error("Development only.");
+  const account = store.accounts.get(email) ?? { id: randomUUID(), email, ...seed };
+  store.accounts.set(email, account);
+  return openSession(account.id, now);
 }

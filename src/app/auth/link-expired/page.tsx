@@ -9,9 +9,13 @@ export default function Page() {
     <main className="min-h-dvh bg-cloud text-navy">
       <div className="mx-auto max-w-[640px] px-6 py-20">
         <h1 className="font-display text-4xl font-extrabold">This link has expired</h1>
-        <p className="mt-4 text-lg text-slate">Sign-in links work once, for one hour. Open your plan and ask for a new one.</p>
-        <Link href="/exams" prefetch={false} className="mt-8 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-          Back to exams
+        <p className="mt-4 text-lg text-slate">Sign-in links work once, for one hour. Ask for a new one.</p>
+        <Link
+          href="/login"
+          prefetch={false}
+          className="mt-8 inline-flex min-h-14 items-center rounded-full bg-chartreuse px-8 text-lg font-semibold transition-colors duration-[120ms] hover:bg-[#93dfb6]"
+        >
+          Get a new link
         </Link>
       </div>
     </main>

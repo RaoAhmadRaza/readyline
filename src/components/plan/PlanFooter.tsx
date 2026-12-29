@@ -1,12 +1,21 @@
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Spinner } from "@/components/question/icons";
 import { AlertIcon } from "./DateQuestion";
 import { useKeyboardOpen } from "./hooks";
 
-type SubmitProps = { label: string; isPending: boolean; hasFailed: boolean };
+type SubmitProps = {
+  label: string;
+  isPending: boolean;
+  hasFailed: boolean;
+  /** Shown instead of the label and its arrow while sending. */
+  pendingLabel?: string;
+  hasArrow?: boolean;
+  /** Under the button, in the same bar on phones. */
+  children?: ReactNode;
+};
 
 /** The mint button. On phones it sits in a bar fixed to the bottom, hidden while the on-screen keyboard is open. */
-export function SubmitBar({ label, isPending, hasFailed }: SubmitProps) {
+export function SubmitBar({ label, isPending, hasFailed, pendingLabel, hasArrow = true, children }: SubmitProps) {
   const isKeyboardOpen = useKeyboardOpen();
   return (
     <div className="plan-submit-bar" data-keyboard={isKeyboardOpen || undefined}>
@@ -18,10 +27,15 @@ export function SubmitBar({ label, isPending, hasFailed }: SubmitProps) {
       )}
       <button type="submit" className="plan-submit" aria-busy={isPending || undefined} disabled={isPending}>
         {isPending && <Spinner />}
-        <span>
-          {label} <span aria-hidden="true">→</span>
-        </span>
+        {isPending && pendingLabel ? (
+          <span>{pendingLabel}</span>
+        ) : (
+          <span>
+            {label} {hasArrow && <span aria-hidden="true">→</span>}
+          </span>
+        )}
       </button>
+      {children}
     </div>
   );
 }

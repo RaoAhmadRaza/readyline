@@ -2,10 +2,12 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { noteMissingExam } from "@/components/status/missingExams";
 import { movedPaths, newPathFor, unknownExamPath } from "@/components/status/routing";
+import { PATH_HEADER, SESSION_COOKIE } from "@/config/cookies";
 import { IS_LAUNCH } from "@/config/launch";
 import { readMaintenance, retryAfterSeconds } from "@/config/maintenance";
 import { redirects } from "@/config/redirects";
 import { examPages } from "@/data/exams/pages";
+import { loginPath, needsLogin, nextPath } from "@/lib/nextPath";
 
 const MOVED = movedPaths(examPages, redirects);
 const knownExams = new Set(examPages.map(({ slug }) => slug));
@@ -53,6 +55,24 @@ async function maintenanceResponse(request: NextRequest, endsAt?: string) {
   return new NextResponse(await maintenanceHtml(request), { status: 503, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
 }
 
+/**
+ * Signed-in pages: without a session cookie, straight to the login. With one, the page gets its own address, so that
+ * src/app/(app)/layout.tsx, which checks the session itself, can send an expired one to the login and back.
+ */
+function signedInPage(request: NextRequest) {
+  const { pathname, searchParams } = request.nextUrl;
+  const query = new URLSearchParams([...searchParams].filter(([name]) => name !== "_rsc")).toString();
+  const path = nextPath(query ? `${pathname}?${query}` : pathname) ?? pathname;
+  if (!request.cookies.has(SESSION_COOKIE)) {
+    const response = NextResponse.redirect(new URL(loginPath(path), request.url), 303);
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  }
+  const headers = new Headers(request.headers);
+  headers.set(PATH_HEADER, path);
+  return NextResponse.next({ request: { headers } });
+}
+
 /** `moved` is for tests: no exam has a former name yet. */
 export async function route(request: NextRequest, moved = MOVED) {
   const { pathname } = request.nextUrl;
@@ -72,7 +92,7 @@ export async function route(request: NextRequest, moved = MOVED) {
   }
 
   const missing = unknownExamPath(pathname, knownExams);
-  if (!missing) return NextResponse.next();
+  if (!missing) return needsLogin(pathname) ? signedInPage(request) : NextResponse.next();
   if (request.method === "GET") noteMissingExam(missing);
   return NextResponse.rewrite(new URL(NOT_HERE, request.url));
 }
