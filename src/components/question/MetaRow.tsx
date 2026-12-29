@@ -1,17 +1,25 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { shownReported, subscribeReported } from "@/components/report/device";
 import { CheckIcon, FlagIcon } from "./icons";
 import { Tip } from "./Tip";
 
 const NOTE_MS = 1500;
 
-type Props = { section: string; questionRef: string; onReport: (button: HTMLButtonElement) => void };
+type Props = {
+  section?: string;
+  /** "Question 23 of 60" */
+  title?: string;
+  questionRef: string;
+  onReport: (button: HTMLButtonElement) => void;
+  /** The Flag button. Beside it, Report is a word without its own flag icon. */
+  flag?: ReactNode;
+};
 
 const NONE = {};
 
-export function MetaRow({ section, questionRef, onReport }: Props) {
+export function MetaRow({ section, title, questionRef, onReport, flag }: Props) {
   /** Reported from this device in the last 24 hours. */
   const isReported = questionRef in useSyncExternalStore(subscribeReported, shownReported, () => NONE);
   const [note, setNote] = useState<string | null>(null);
@@ -29,8 +37,15 @@ export function MetaRow({ section, questionRef, onReport }: Props) {
     );
 
   return (
-    <div className="qc-meta">
-      <span className="qc-section">{section}</span>
+    <div className="qc-meta" data-flag={flag ? true : undefined}>
+      {title ? (
+        <div>
+          <h2 className="qc-heading">{title}</h2>
+          {section && <span className="qc-section">{section}</span>}
+        </div>
+      ) : (
+        section && <span className="qc-section">{section}</span>
+      )}
       <div className="qc-meta-end">
         <Tip label={note ?? ""} open={note !== null}>
           <button type="button" className="qc-ref" onClick={copy} aria-label={`Copy reference ${questionRef}`}>
@@ -46,10 +61,11 @@ export function MetaRow({ section, questionRef, onReport }: Props) {
           </span>
         ) : (
           <button type="button" className="qc-report" onClick={(event) => onReport(event.currentTarget)} aria-label="Report this question">
-            <FlagIcon className="qc-report-icon" />
+            {!flag && <FlagIcon className="qc-report-icon" />}
             <span className="qc-report-label">Report</span>
           </button>
         )}
+        {flag}
       </div>
     </div>
   );

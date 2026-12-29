@@ -23,6 +23,13 @@ export const FlagIcon = ({ className }: { className?: string }) => (
   </Line>
 );
 
+/** Outlined, or filled once the question is flagged. */
+export const FlagMarkIcon = ({ isFilled }: { isFilled: boolean }) => (
+  <Line className="qc-flag-icon">
+    <path d="M5 21V4M5 4h13l-2.500 4.500 2.500 4.500H5" fill={isFilled ? "currentColor" : "none"} />
+  </Line>
+);
+
 /** ⊘. The disc fills navy when the option is ruled out (see .qc-ruleout). */
 export const RuleOutIcon = () => (
   <Line className="qc-ruleout-icon">

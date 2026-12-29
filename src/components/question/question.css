@@ -151,6 +151,18 @@
     color: var(--qc-slate);
   }
 
+  /* "Question 23 of 60" */
+  .qc-heading {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .qc-meta-end:only-child {
+    margin-left: auto;
+  }
+
   .qc-meta-end {
     flex: none;
     display: flex;
@@ -180,6 +192,46 @@
   .qc-report-icon {
     width: 22px;
     height: 22px;
+  }
+
+  .qc-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-inline: 16px;
+    border: 1.5px solid var(--qc-navy);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .qc-flag[aria-pressed="true"] {
+    background: var(--qc-pale);
+  }
+
+  .qc-flag[aria-disabled] {
+    cursor: default;
+  }
+
+  .qc-flag-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .qc-flag:not([aria-disabled], [aria-pressed="true"]):hover {
+      background: var(--qc-hover);
+    }
+  }
+
+  .qc-meta[data-flag] + .qc-text {
+    margin-top: 16px;
   }
 
   /* What Report becomes for 24 hours. Focus lands here after sending; it isn't a control. */
@@ -647,6 +699,39 @@
     }
   }
 
+  /* The page's Previous and Next. */
+  .qc-footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-top: 32px;
+  }
+
+  .qc-footer .qc-primary {
+    margin-left: auto;
+  }
+
+  .qc-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 30px;
+    border: 1.5px solid var(--qc-navy);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .qc-secondary:hover {
+      background: var(--qc-hover);
+    }
+  }
+
   .qc-check[aria-disabled]:not([aria-busy]) {
     opacity: 0.4;
     cursor: not-allowed;
@@ -1020,6 +1105,84 @@
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
+    }
+
+    /* With a Flag button: the title and Flag, then the code and Report as a word. */
+    .qc-meta[data-flag] {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 2px 12px;
+      margin-top: 0;
+    }
+
+    .qc-meta[data-flag] + .qc-text {
+      margin-top: 14px;
+    }
+
+    .qc-meta[data-flag] .qc-meta-end {
+      display: contents;
+    }
+
+    .qc-meta[data-flag] .qc-flag {
+      grid-area: 1 / 2;
+      gap: 6px;
+      padding-inline: 11px;
+      font-size: 14px;
+    }
+
+    .qc-meta[data-flag] .qc-flag-icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* Two slim rows, 32px each. Every tap area is still 44px: Flag's reaches up, the second row's reaches down. */
+    .qc-meta[data-flag] :is(.qc-flag, .qc-ref, .qc-report, .qc-reported) {
+      position: relative;
+      min-height: 32px;
+    }
+
+    .qc-meta[data-flag] :is(.qc-flag, .qc-ref, .qc-report)::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 -12px;
+    }
+
+    .qc-meta[data-flag] .qc-flag::after {
+      inset: -12px 0 0;
+    }
+
+    .qc-meta[data-flag] .qc-ref {
+      grid-area: 2 / 1;
+      justify-self: start;
+      margin-left: -6px; /* its text, not its tap area, lines up with the title */
+    }
+
+    .qc-meta[data-flag] :is(.qc-report, .qc-reported) {
+      grid-area: 2 / 2;
+      justify-self: end;
+      font-size: 14px;
+    }
+
+    .qc-meta[data-flag] .qc-report-label {
+      display: inline;
+    }
+
+    .qc-meta[data-flag] .qc-reported-label {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+
+    /* Fits "Question 23 of 60" on one line beside "Flagged" from 360px up. */
+    .qc-heading {
+      font-size: 20px;
+    }
+
+    /* On phones the page has its own bar for these. */
+    .qc-footer {
+      display: none;
     }
 
     .qc-text {
