@@ -5,7 +5,7 @@ import { test } from "node:test";
 import "./helpers/resolve-ts.mjs";
 
 const { datesFor, endsRefund, listView, longDate, pillText } = await import("@/components/mock-start/logic");
-const { EXAMPLE_MOCK, EXAMPLE_PICK, EXAMPLE_SQUARES, exampleResult } = await import("@/components/mock-start/example");
+const { EXAMPLE_MOCK, EXAMPLE_PICK, EXAMPLE_SQUARES, exampleResult } = await import("@/components/mock-start/exampleData");
 const { resultView, ruleTexts } = await import("@/components/mock-result/logic");
 const { REFUNDS } = await import("@/config/refunds");
 const { QUESTION_BANK } = await import("@/config/questionBank");
@@ -137,7 +137,7 @@ test("the dialog says what happens", () => {
       "You can flag questions and come back.",
       "Lost connection? Your answers are kept on this device and sent when you're back.",
     ],
-    refund: "This is your second mock. After you open it, a refund isn't possible.",
+    refund: "This is your second mock. Once you start the clock, a refund isn't possible.",
   });
   const slower = cardOf({ lengthSeconds: 105 * 60 * 1.25 });
   assert.equal(slower.clock.shown, "131:15");

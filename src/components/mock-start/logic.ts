@@ -50,7 +50,7 @@ function startDialog(n: number, input: MockListInput): StartDialogView {
       "You can flag questions and come back.",
       "Lost connection? Your answers are kept on this device and sent when you're back.",
     ],
-    refund: endsRefund(input) ? `This is your ${ORDINALS[started]} mock. After you open it, a refund isn't possible.` : null,
+    refund: endsRefund(input) ? `This is your ${ORDINALS[started]} mock. Once you start the clock, a refund isn't possible.` : null,
   };
 }
 

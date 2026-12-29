@@ -44,7 +44,7 @@ URL: `/exams/[exam]/mocks`. The folder is named `[slug]`.
 | `src/mocks/mock-exam/store.ts` | Changed. `startMock`, `attemptsOf`, `startedAt`, `finishedAt` (4.3) |
 | `src/app/api/mocks/route.ts` | Changed. Starts a real mock (4.4). The development sample keeps working |
 | `src/components/mock-start/logic.ts` | Pure rules and wording. No server-only import, so `node:test` can load it |
-| `src/components/mock-start/types.ts`, `example.ts`, `*.tsx`, `mock-start.css` | Types, the example's numbers, everything on screen |
+| `src/components/mock-start/types.ts`, `exampleData.ts`, `*.tsx`, `mock-start.css` | Types, the example's numbers, everything on screen |
 | `tests/mock-start.test.mjs`, `tests/e2e/mock-start.e2e.mjs` | Tests |
 
 CSS prefix `mock-start-`, in `@layer components`. `.mock-` belongs to the landing page, `.mock-exam-` to screen 25 and `.mock-result-` to screen 26. Don't restyle them.
@@ -400,7 +400,7 @@ A white card, 28 px radius, 32 px padding. Below 1024 px there is no outer card:
 - Under it, on three lines, 13 px: "Answered 57", "Flagged 5", "Blank 3". Count them from the lists.
 - Below 768 px leave out the grid and its line. On a phone the real mock shows the grid only when asked.
 
-Write these numbers in `example.ts`. **Never import `bank.ts` or `SAMPLE` for them:** that file holds the mock's questions and answers.
+Write these numbers in `exampleData.ts`. **Never import `bank.ts` or `SAMPLE` for them:** that file holds the mock's questions and answers.
 
 **Example 2, the result**
 
@@ -434,7 +434,7 @@ Exact wording:
 > - You can flag questions and come back.
 > - Lost connection? Your answers are kept on this device and sent when you're back.
 >
-> ⓘ This is your second mock. After you open it, a refund isn't possible.
+> ⓘ This is your second mock. Once you start the clock, a refund isn't possible.
 >
 > Not now · **Start the clock**
 
@@ -625,7 +625,7 @@ Load `./helpers/resolve-ts.mjs` first, as `mock-exam.test.mjs` does.
 
 - For every state, the page's HTML and data contain none of the 60 question texts, their options, their reasons or their codes. Check against the whole bank, also with a mock running and one finished.
 - The answer of `POST /api/mocks` holds only `url` or `reason`.
-- The page's JavaScript doesn't contain the bank. `example.ts` doesn't import it.
+- The page's JavaScript doesn't contain the bank. `exampleData.ts` doesn't import it.
 - Another learner's mocks never show. Signed out: the page goes to the login and back, and `POST` gives 404.
 - A free learner who sends the request by hand gets 403, and no attempt exists afterwards.
 - After `npm run build`, `?sample=` changes nothing and starting is refused.

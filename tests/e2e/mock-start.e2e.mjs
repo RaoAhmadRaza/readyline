@@ -52,6 +52,7 @@ async function openList(options, { sample, kind } = {}) {
   const page = await context.newPage();
   await page.goto(sample ? `${MOCKS}?sample=${sample}` : MOCKS);
   await list(page).waitFor();
+  await hearsClicks(page);
   return { context, page };
 }
 
@@ -69,6 +70,9 @@ async function until(check, message, ms = 10_000) {
   for (const end = Date.now() + ms; Date.now() < end; await new Promise((resolve) => setTimeout(resolve, 100))) if (await check()) return;
   assert.fail(message);
 }
+/** The server sends the button before React listens to it, and a press in between does nothing. */
+const hearsClicks = (page) =>
+  until(() => main(page).locator(".mock-start-button").evaluate((button) => Object.keys(button).some((key) => key.startsWith("__reactProps"))), "the page never got its scripts");
 /** Every request that could start a mock. */
 function watchStarts(page) {
   const sent = [];
@@ -86,7 +90,7 @@ describe("the mock list", { concurrency: 3 }, () => {
     const sent = watchStarts(page);
     assert.equal(await page.title(), "Full mocks | Readyline");
     await openDialog(page);
-    assert.match(await words(dialog(page)), /^Ready to start mock 2\?105 minutes\..*This is your second mock\. After you open it, a refund isn't possible\./);
+    assert.match(await words(dialog(page)), /^Ready to start mock 2\?105 minutes\..*This is your second mock\. Once you start the clock, a refund isn't possible\./);
     await clockButton(page).click();
     await inMock(page);
     assert.deepEqual(sent, [{ exam: EXAM, number: 2 }]);
@@ -141,6 +145,7 @@ describe("the mock list", { concurrency: 3 }, () => {
     await page.getByRole("button", { name: "Finish" }).click();
     await page.getByRole("button", { name: "Submit my mock" }).click();
     await page.waitForURL("**/result");
+    await page.locator("main.mock-result h1").filter({ hasText: "Not yet." }).waitFor();
     await page.getByRole("link", { name: "Mocks", exact: true }).first().click();
     await tryKeys(3);
     await context.close();
@@ -218,6 +223,7 @@ describe("the mock list", { concurrency: 3 }, () => {
     const { context, page } = await openList();
     const sent = watchStarts(page);
     await page.reload();
+    await hearsClicks(page);
     await startButton(page).focus();
     await page.keyboard.down("Enter");
     await dialog(page).waitFor();
@@ -228,7 +234,7 @@ describe("the mock list", { concurrency: 3 }, () => {
     await page.keyboard.press("Tab");
     assert.equal(await isFocused(clockButton(page)), true);
     await page.keyboard.press("Tab");
-    assert.equal(await isFocused(page.getByRole("button", { name: "Not now" })), true, "Tab stays inside");
+    await until(() => isFocused(page.getByRole("button", { name: "Not now" })), "Tab stays inside");
     await page.keyboard.press("Escape");
     await dialog(page).waitFor({ state: "detached" });
     assert.equal(await isFocused(startButton(page)), true, "the focus is back");

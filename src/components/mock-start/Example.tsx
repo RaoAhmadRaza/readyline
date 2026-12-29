@@ -3,7 +3,7 @@ import { EyeIcon } from "@/components/mock-exam/icons";
 import { FlagMarkIcon, RuleOutIcon } from "@/components/question/icons";
 import { SmallSwitch } from "@/components/ready-switch/SmallSwitch";
 import type { ExamPageData } from "@/data/exams/types";
-import { EXAMPLE_MOCK, EXAMPLE_PICK, EXAMPLE_SQUARES, exampleResult } from "./example";
+import { EXAMPLE_MOCK, EXAMPLE_PICK, EXAMPLE_SQUARES, exampleResult } from "./exampleData";
 
 const LETTERS = "ABCDEF";
 const { n, clock, current, flagged, blank } = EXAMPLE_MOCK;
