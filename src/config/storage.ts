@@ -45,6 +45,7 @@ export const STORAGE: StorageEntry[] = [
   { key: "readyline:cart", where: "localStorage", purpose: "functional", why: "Your cart", lifetime: UNTIL_CLEARED },
   { key: "readyline:vote", where: "localStorage", purpose: "functional", why: "Your vote for the next exam", lifetime: UNTIL_CLEARED },
   { key: "readyline:vote-email", where: "localStorage", purpose: "functional", why: "Remembers you left an email for the vote result", lifetime: UNTIL_CLEARED },
+  { key: "rl:mock-result-seen:{attempt}", where: "localStorage", purpose: "functional", why: "Plays a mock result's animation once", lifetime: UNTIL_CLEARED },
   { key: "rl:banner-dismissed:{exam}", where: "sessionStorage", purpose: "functional", why: "Hides the continue banner you closed", lifetime: TAB },
   { key: "rl:home-done", where: "sessionStorage", purpose: "functional", why: "Plays the tick once when you finish a task", lifetime: TAB },
   { key: "rl:result-intro-seen:{session}", where: "sessionStorage", purpose: "functional", why: "Plays the result intro once", lifetime: TAB },

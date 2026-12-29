@@ -16,6 +16,8 @@ export type MockAttempt = Progress & {
   current: number;
   /** Set once. Screen 26 reads it; no route returns it before then. */
   result?: ReturnType<typeof totals>;
+  /** Set with the result. A mock that is sent late still ended with its clock. */
+  finishedAt?: number;
 };
 
 // ponytail: one process's memory, lost on restart. Swap for Supabase tables behind these functions.
@@ -103,5 +105,5 @@ export function finishAttempt(id: string) {
   const complete = Object.fromEntries(
     Object.entries<Saved<string[]>>(attempt.answers).filter(([n, { value }]) => isValidAnswer(value, attempt.served[Number(n) - 1].question)),
   );
-  store.attempts.set(id, { ...attempt, result: totals(markAll(mockItems(), attempt.served, complete)) });
+  store.attempts.set(id, { ...attempt, result: totals(markAll(mockItems(), attempt.served, complete)), finishedAt: Math.min(Date.now(), attempt.endsAt) });
 }

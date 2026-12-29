@@ -491,12 +491,6 @@
     outline: none;
   }
 
-  /* The card's "Question 23 of 60", in the approved images' typeface. */
-  .mock-exam-page .qc-heading {
-    font-family: var(--font-display);
-    font-weight: 800;
-  }
-
   .mock-exam-message-title {
     font-family: var(--font-display);
     font-size: 26px;
@@ -709,13 +703,6 @@
     height: 44px;
     font-size: 16px;
     scroll-margin: 16px;
-  }
-
-  /* The card is at its narrowest here: this keeps its title on one line. */
-  @media (min-width: 1024px) and (max-width: 1079.98px) {
-    .mock-exam-page .qc-heading {
-      font-size: 20px;
-    }
   }
 
   /* ---------- Below 1024 px ---------- */

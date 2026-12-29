@@ -2,16 +2,16 @@
 // node:test can load it.
 import type { MockChange, MockQuestion } from "@/components/mock-exam/types";
 import { PLAN } from "@/config/plan";
+import type { SectionScore } from "@/lib/strength";
 import { answerSlots, arrangeOptions, seededRandom } from "@/mocks/check/logic";
 import { score, type AnswerKey } from "@/mocks/verdict";
-
-export type MockSection = "Application development" | "Data management" | "Setup" | "Work with a B2C site";
 
 export type MockItem = {
   /** Its place in the mock, from 1. */
   n: number;
   ref: string;
-  section: MockSection;
+  /** The exam data's name for it. */
+  section: string;
   text: string;
   code?: MockQuestion["code"];
   /** N for "Choose N". */
@@ -99,8 +99,8 @@ export function markAll(items: readonly MockItem[], served: readonly ServedQuest
   }));
 }
 
-export function totals(marks: { section: MockSection; isRight: boolean }[]) {
-  const sections: Partial<Record<MockSection, { right: number; of: number }>> = {};
+export function totals(marks: { section: string; isRight: boolean }[]) {
+  const sections: Record<string, SectionScore> = {};
   for (const { section, isRight } of marks) {
     const soFar = sections[section] ?? { right: 0, of: 0 };
     sections[section] = { right: soFar.right + Number(isRight), of: soFar.of + 1 };
