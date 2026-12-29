@@ -118,7 +118,7 @@ test("submitting the sample as it is gives 47 of 60", () => {
   assert.equal(result.right, 47);
   assert.deepEqual(result.sections, {
     "Application development": { right: 26, of: 32 },
-    "Data management": { right: 11, of: 14 },
+    "Data management using Business Manager": { right: 11, of: 14 },
     Setup: { right: 4, of: 7 },
     "Work with a B2C site": { right: 6, of: 7 },
   });
@@ -178,7 +178,7 @@ test("60 questions in the exam's proportions", () => {
   assert.equal(items.length, QUESTION_BANK.questionsPerMock);
   assert.deepEqual(items.map(({ n }) => n), Array.from({ length: 60 }, (_, i) => i + 1));
   const count = (section) => items.filter((item) => item.section === section).length;
-  assert.deepEqual(["Application development", "Data management", "Setup", "Work with a B2C site"].map(count), [32, 14, 7, 7]);
+  assert.deepEqual(["Application development", "Data management using Business Manager", "Setup", "Work with a B2C site"].map(count), [32, 14, 7, 7]);
   assert.ok(items.every(({ draft }) => draft), "nobody has checked them yet");
   for (const item of items) assert.equal(item.options.filter(({ correct }) => correct).length, item.choose ?? 1, `question ${item.n}`);
 });
