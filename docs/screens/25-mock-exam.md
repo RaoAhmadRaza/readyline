@@ -13,13 +13,13 @@
 2. **Question card** on the left: "Question 23 of 60", "Flag", the question and options, then "Previous" and "Next".
 3. **Question grid** on the right (desktop): 60 squares and a legend with counts: Answered, Flagged, Blank. On phones it opens as a bottom sheet from "23 of 60".
 
-Grid squares differ by shape as well as colour: answered is filled, blank is an outline, flagged has a corner flag, the current one has a ring.
+Grid squares differ by shape as well as colour: answered is filled, blank is an outline, flagged has a corner flag (on a filled or a blank square), the current one has a ring.
 
 ## Clock
 
 - The server owns the end time. The page only shows it.
 - Notices at 30 and 5 minutes: "30 minutes left." They sit beside the clock, never over the question, and are announced once.
-- "Hide clock" hides the digits. The two notices still show.
+- "Hide clock" hides the digits and changes to "Show clock". The two notices still show.
 - No red, no flashing, no ticking sound.
 - Extra time from the account (23) is included from the start.
 

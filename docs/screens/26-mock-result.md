@@ -23,7 +23,7 @@
    | No section under 60% over both mocks | Not yet · Setup 8 of 14, 57%, needs 9 |
    | Latest mock under 14 days old | ✓ Today |
 
-5. **Sections:** a bar for each, with right answers out of total, the 60% line, and the change from the last mock: "Data management 11 of 14 · 1 more than mock 1".
+5. **Sections:** a bar for each, with its share of the exam ("11% of exam"), right answers out of total, the 60% line, the words "Under 60%" when it is below, and the change from the last mock: "Data management 11 of 14 · 1 more than mock 1".
 6. **Look back:** "See all 60 questions" and "Gap report" (27).
 7. Small line: "This is our practice result, not a Salesforce score or a promise that you will pass."
 
@@ -31,12 +31,14 @@
 
 | Version | Sentence | Next step |
 |---|---|---|
-| Mock 1, 46 | "Not yet. One good mock so far, and Setup is under 60%." | Practise Setup |
+| Mock 1, 46 | "Not yet. One good mock so far." | Practise Setup |
 | Mock 2, 47 | "Not yet. Setup is under 60%." | Practise Setup |
 | Mock 3, 50 | "Ready. Two good mocks, no weak section." | Get ready for exam day |
 | Below the pass mark, for example 35 | "Not yet. You're 10 below the ready line." Then the section costing the most marks | Practise that section |
 
 Use the table of mocks in `SIGNED-IN.md` for every number. For mock 3, the section rule reads "Setup 10 of 14, 71%".
+
+After mock 1, the section rule is neither ✓ nor "Not yet". It reads "Checked after mock 2", because 7 Setup questions are too few to judge alone. The first rule reads "Not yet · 46, one more to go".
 
 If more than one rule fails, name the one that costs the most marks and list the rest under the rules.
 
