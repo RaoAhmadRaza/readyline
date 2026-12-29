@@ -11,7 +11,8 @@ export interface QuestionPublic {
   ref: string;
   /** Counts up from "1". Raise it with every change to the text or options, so a report names what the learner saw. */
   version: string;
-  section: string;
+  /** Left out in a mock: the learner must not see which section a question tests, so the server never sends it. */
+  section?: string;
   /** Supports inline `code` spans. */
   text: string;
   /** `tokens` are highlighted ahead of time (assets/source/reading/highlight.mjs), so no highlighter ships. */

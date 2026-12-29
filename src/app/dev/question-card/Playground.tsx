@@ -12,6 +12,7 @@ type Props = {
   q1: QuestionPublic;
   multi: QuestionPublic;
   code: QuestionPublic;
+  mock: QuestionPublic;
   results: Record<"correct" | "wrong" | "dontKnow", CheckResult>;
 };
 
@@ -28,7 +29,47 @@ function Cell({ title, note, className, children }: { title: string; note?: stri
   );
 }
 
-export function Playground({ q1, multi, code, results }: Props) {
+/** The mock's card, wired the way the mock page will: the page owns the flag, the arrows and the buttons. */
+function MockCard({ question, readOnly }: { question: QuestionPublic; readOnly?: boolean }) {
+  const [isFlagged, setIsFlagged] = useState(true);
+  const [turn, setTurn] = useState("none yet");
+  return (
+    <div
+      onKeyDown={({ key }) => {
+        if (key === "ArrowLeft") setTurn("previous");
+        if (key === "ArrowRight") setTurn("next");
+      }}
+    >
+      <p className="pg-note">
+        Page turn: <output>{turn}</output>
+      </p>
+      <QuestionCard
+        question={question}
+        context="mock"
+        title="Question 23 of 60"
+        isFlagged={isFlagged}
+        onFlagChange={setIsFlagged}
+        pageArrowKeys
+        readOnly={readOnly}
+        initial={{ selected: [question.options[0].id] }}
+        onCheck={offline}
+        onNext={() => {}}
+        footer={
+          <>
+            <button type="button" className="qc-secondary" onClick={() => setTurn("previous")}>
+              Previous
+            </button>
+            <button type="button" className="qc-primary" onClick={() => setTurn("next")}>
+              Next
+            </button>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+export function Playground({ q1, multi, code, mock, results }: Props) {
   const [saved, setSaved] = useState<string[]>([]);
   const [nextCount, setNextCount] = useState(0);
 
@@ -92,6 +133,12 @@ export function Playground({ q1, multi, code, results }: Props) {
         </Cell>
         <Cell title="Phone, 375 × 700: sticky action row" note="Scroll inside the frame." className="pg-phone">
           <iframe src="/exams/b2c-commerce-developer" title="Question 1 page at phone width" width={375} height={700} />
+        </Cell>
+        <Cell title="Mock: title, Flag, page buttons" note="No section. F flags, ← and → go to the page. Previous and Next hide on phones." className="pg-mock">
+          <MockCard question={mock} />
+        </Cell>
+        <Cell title="Mock: read only" note="Flag and F change nothing." className="pg-mock-locked">
+          <MockCard question={mock} readOnly />
         </Cell>
       </div>
 

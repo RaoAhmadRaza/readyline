@@ -76,12 +76,14 @@ export function isValidAnswer(selected: string[], question: Pick<QuestionPublic,
   return question.choose === undefined ? selected.length > 0 : selected.length === question.choose;
 }
 
-export const CONTEXT_RULES: Record<QuestionContext, { hasDontKnow: boolean; hasCheck: boolean; hasExplanation: boolean }> = {
-  q1: { hasDontKnow: true, hasCheck: true, hasExplanation: true },
-  check: { hasDontKnow: true, hasCheck: true, hasExplanation: true },
-  guide: { hasDontKnow: false, hasCheck: true, hasExplanation: true },
+type ContextRules = { hasDontKnow: boolean; hasCheck: boolean; hasExplanation: boolean; hasFlag: boolean };
+
+export const CONTEXT_RULES: Record<QuestionContext, ContextRules> = {
+  q1: { hasDontKnow: true, hasCheck: true, hasExplanation: true, hasFlag: false },
+  check: { hasDontKnow: true, hasCheck: true, hasExplanation: true, hasFlag: false },
+  guide: { hasDontKnow: false, hasCheck: true, hasExplanation: true, hasFlag: false },
   // The mock only saves the selection: no feedback until it is submitted.
-  mock: { hasDontKnow: false, hasCheck: false, hasExplanation: false },
+  mock: { hasDontKnow: false, hasCheck: false, hasExplanation: false, hasFlag: true },
 };
 
 export function nextLabel(context: QuestionContext, isLast = false): string | null {
@@ -89,6 +91,12 @@ export function nextLabel(context: QuestionContext, isLast = false): string | nu
   if (context === "check") return isLast ? "See my result →" : "Next question →";
   return null;
 }
+
+type KeyPress = Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey">;
+
+/** Left or right, which change the question in a mock. With Alt, Ctrl or Cmd it belongs to the browser (Alt+Left goes back). */
+export const isPageArrow = ({ key, altKey, ctrlKey, metaKey }: KeyPress) =>
+  (key === "ArrowLeft" || key === "ArrowRight") && !altKey && !ctrlKey && !metaKey;
 
 export type OptionResult = "correct" | "chosen-wrong" | "wrong";
 
