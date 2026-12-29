@@ -1,6 +1,7 @@
 // The 10-question check's questions WITH their answers. Server only: the browser gets questions one at a time
 // from GET /api/check/:session/question/:index, without any of the fields below except text and options.
 import "server-only";
+import { createHash } from "node:crypto";
 import type { QuestionPublic } from "@/components/question/types";
 import type { AnswerKey } from "@/mocks/verdict";
 import type { Version } from "./logic";
@@ -511,10 +512,21 @@ const afsB: BankItem[] = [
   },
 ];
 
+/**
+ * The ids written above follow the bank's order, which often starts with the right answer, so they never leave this file.
+ * The browser gets one made from the question and the option's own text, which it can already see.
+ * The seed is one that spreads the right answers evenly over the ids' alphabetical order. If new questions make
+ * tests/check-option-ids.test.mjs fail, pick another number.
+ */
+const ID_SEED = 188;
+const optionId = (questionId: string, text: string) => `opt_${createHash("sha256").update(`${ID_SEED}:${questionId}:${text}`).digest("hex").slice(0, 12)}`;
+const withSafeIds = (items: BankItem[]) =>
+  items.map((item) => ({ ...item, options: item.options.map((option) => ({ ...option, id: optionId(item.id, option.text) })) }));
+
 /** Order is fixed per version so results compare: mixed sections, an easier question first. */
 const VERSIONS: Record<string, Record<Version, BankItem[]>> = {
-  [B2C]: { A: b2cA, B: b2cB },
-  [AFS]: { A: afsA, B: afsB },
+  [B2C]: { A: withSafeIds(b2cA), B: withSafeIds(b2cB) },
+  [AFS]: { A: withSafeIds(afsA), B: withSafeIds(afsB) },
 };
 
 /** Section weights from the official guides: break ties for "costing you the most". */
@@ -536,6 +548,7 @@ export const checkItems = (exam: string, version: Version) => VERSIONS[exam]?.[v
 export const bankItem = (id: string) => byId.get(id);
 export const drafts = () => [...byId.values()].filter((item) => item.draft);
 
+/** Options go out in id order: the bank's own order would point at the right answer. */
 export const toPublic = (item: BankItem): QuestionPublic => ({
   id: item.id,
   ref: item.ref,
@@ -544,7 +557,9 @@ export const toPublic = (item: BankItem): QuestionPublic => ({
   text: item.text,
   mode: item.choose ? "multi" : "single",
   ...(item.choose ? { choose: item.choose } : {}),
-  options: item.options.map(({ id, text, isCode }) => ({ id, text, ...(isCode ? { isCode } : {}) })),
+  options: item.options
+    .map(({ id, text, isCode }) => ({ id, text, ...(isCode ? { isCode } : {}) }))
+    .sort((a, b) => (a.id < b.id ? -1 : 1)),
 });
 
 export const toAnswerKey = (item: BankItem): AnswerKey => ({
