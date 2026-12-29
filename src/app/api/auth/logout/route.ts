@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { EXAM_COOKIE, SESSION_COOKIE, SIGNED_IN_COOKIE } from "@/config/cookies";
+import { EXAM_COOKIE, HOME_CLOSED_COOKIE, SESSION_COOKIE, SIGNED_IN_COOKIE } from "@/config/cookies";
 import { isOwnSite } from "@/lib/request";
 import { endSession } from "@/mocks/auth";
 
@@ -9,6 +9,6 @@ export function POST(request: NextRequest) {
   endSession(request.cookies.get(SESSION_COOKIE)?.value);
   const response = NextResponse.redirect(new URL("/", request.url), 303);
   response.headers.set("Cache-Control", "no-store");
-  for (const name of [SESSION_COOKIE, SIGNED_IN_COOKIE, EXAM_COOKIE]) response.cookies.delete(name);
+  for (const name of [SESSION_COOKIE, SIGNED_IN_COOKIE, EXAM_COOKIE, HOME_CLOSED_COOKIE]) response.cookies.delete(name);
   return response;
 }

@@ -23,6 +23,7 @@ export const STORAGE: StorageEntry[] = [
   { key: "rl_session", where: "Cookie", purpose: "necessary", why: "Keeps you signed in", lifetime: "30 days" },
   { key: "rl_signed_in", where: "Cookie", purpose: "necessary", why: "Shows the right menu while a page loads. It says only that you're signed in", lifetime: "30 days" },
   { key: "rl_exam", where: "Cookie", purpose: "functional", why: "The exam you chose in the menu", lifetime: "1 year" },
+  { key: "rl_home_closed", where: "Cookie", purpose: "functional", why: "The last notice you closed on your home screen, so it stays closed", lifetime: "90 days" },
   { key: "rl_guest", where: "Cookie", purpose: "necessary", why: "An anonymous id that links a guest's check to our server and spots repeat reports", lifetime: "1 year" },
   { key: "rl:check:{exam}", where: "localStorage", purpose: "necessary", why: "Your check, so you can continue it", lifetime: progress },
   { key: "rl:check:abandon-queue", where: "localStorage", purpose: "necessary", why: "Checks you left while offline, to close them on our server", lifetime: "Until sent" },
@@ -45,5 +46,6 @@ export const STORAGE: StorageEntry[] = [
   { key: "readyline:vote", where: "localStorage", purpose: "functional", why: "Your vote for the next exam", lifetime: UNTIL_CLEARED },
   { key: "readyline:vote-email", where: "localStorage", purpose: "functional", why: "Remembers you left an email for the vote result", lifetime: UNTIL_CLEARED },
   { key: "rl:banner-dismissed:{exam}", where: "sessionStorage", purpose: "functional", why: "Hides the continue banner you closed", lifetime: TAB },
+  { key: "rl:home-done", where: "sessionStorage", purpose: "functional", why: "Plays the tick once when you finish a task", lifetime: TAB },
   { key: "rl:result-intro-seen:{session}", where: "sessionStorage", purpose: "functional", why: "Plays the result intro once", lifetime: TAB },
 ];

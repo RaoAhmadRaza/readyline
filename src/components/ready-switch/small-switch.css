@@ -1,0 +1,53 @@
+/* The small, flat switch. No motion: it shows an answer, it doesn't perform one. */
+@layer components {
+  .small-switch {
+    display: block;
+    flex: none;
+  }
+
+  .small-switch text {
+    fill: var(--color-navy);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  .small-switch-plate {
+    fill: #eef1f6;
+    stroke: #c9d3e0;
+  }
+
+  .small-switch-slot {
+    fill: #a9b6c8;
+  }
+
+  .small-switch-pivot {
+    fill: var(--color-navy);
+  }
+
+  .small-switch-lever {
+    stroke: var(--color-slate);
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+
+  .small-switch-not-yet,
+  .small-switch-ready {
+    fill: #c9d3e0;
+    stroke: #8b9bb3;
+  }
+
+  /* Tangerine on the plate is only 2.4:1, so a lit lamp has a navy edge. */
+  .small-switch:not([data-ready]) .small-switch-not-yet {
+    fill: var(--color-tangerine);
+    stroke: var(--color-navy);
+    stroke-width: 1.5;
+  }
+
+  .small-switch[data-ready] .small-switch-ready {
+    fill: var(--color-chartreuse);
+    stroke: var(--color-navy);
+    stroke-width: 1.5;
+  }
+}

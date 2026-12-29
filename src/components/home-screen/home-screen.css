@@ -1,0 +1,1112 @@
+/* Home screen (30). App screen: no clouds, CSS-only motion of 200 ms or less, none with reduced motion. */
+@layer components {
+  .hs-page {
+    --hs-border: #c9d3e0;
+    --hs-mint-hover: #93dfb6;
+    --hs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    min-height: calc(100dvh - 64px);
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .hs-page :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  /* Focused by script when a card is closed. */
+  .hs-page .hs-title:focus-visible {
+    outline: none;
+  }
+
+  .hs-in {
+    max-width: 680px;
+    margin-inline: auto;
+    padding: 24px 20px 40px;
+  }
+
+  .hs-date {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 20px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .hs-date-dot {
+    display: none;
+  }
+
+  .hs-date-rest {
+    color: var(--color-slate);
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .hs-cards,
+  .hs-left,
+  .hs-right {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  /* Far enough that the date line stays in view. */
+  .hs-left {
+    scroll-margin-top: 240px;
+  }
+
+  /* The rows inside look at the card's own width, not the screen's. */
+  .hs-card {
+    display: block;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--hs-border);
+    border-radius: 24px;
+    background: var(--color-white);
+    container-type: inline-size;
+    animation: hs-rise 200ms var(--hs-ease) backwards;
+  }
+
+  .hs-label {
+    color: var(--color-slate);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .hs-title,
+  .hs-heading {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .hs-title {
+    font-size: 34px;
+    line-height: 1.08;
+  }
+
+  .hs-heading {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  .hs-line {
+    margin-top: 6px;
+    color: var(--color-slate);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  /* ---------- Buttons and links ---------- */
+
+  .hs-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      background-color 120ms ease-out,
+      transform 100ms ease-out;
+  }
+
+  .hs-button-wide {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 24px;
+  }
+
+  .hs-button-line {
+    width: 100%;
+    border: 1.5px solid var(--color-navy);
+    background: var(--color-white);
+  }
+
+  .hs-button:active,
+  .hs-button:has([data-waiting]) {
+    transform: scale(0.98);
+  }
+
+  .hs-button:has([data-waiting]) {
+    background: var(--hs-mint-hover);
+  }
+
+  .hs-button-line:has([data-waiting]) {
+    background: var(--color-pale-blue);
+  }
+
+  .hs-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-sky);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: underline 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-thickness 100ms ease-out;
+  }
+
+  .hs-link-big {
+    margin-top: 16px;
+    font-size: 18px;
+  }
+
+  .hs-link:has([data-waiting]) {
+    text-decoration-thickness: 2px;
+  }
+
+  .hs-arrow {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    transition: transform 120ms ease-out;
+  }
+
+  .hs-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 100ms ease-out;
+  }
+
+  .hs-cross {
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (scripting: none) {
+    .hs-close {
+      display: none;
+    }
+  }
+
+  /* ---------- Today ---------- */
+
+  .hs-label + .hs-title {
+    margin-top: 2px;
+  }
+
+  .hs-tasks {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .hs-row {
+    --icon: 37px;
+    display: grid;
+    grid-template-columns: var(--icon) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    min-height: 72px;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+  }
+
+  .hs-row-next {
+    background: var(--color-pale-blue);
+  }
+
+  .hs-row-next .hs-button {
+    grid-column: 1 / -1;
+    min-height: 52px;
+    margin-top: 12px;
+  }
+
+  .hs-row-open,
+  .hs-weak-open,
+  .hs-link-card {
+    transition:
+      border-color 120ms ease-out,
+      background-color 80ms ease-out;
+  }
+
+  .hs-row-open {
+    border-color: var(--hs-border);
+  }
+
+  .hs-task-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    width: var(--icon, 45px);
+    height: 36px;
+    border-right: 1px solid var(--hs-border);
+  }
+
+  .hs-row-next .hs-task-icon,
+  .hs-notice .hs-task-icon {
+    border-color: #a9bbd6;
+  }
+
+  .hs-task-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .hs-task-name {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .hs-task-detail {
+    display: block;
+    color: var(--color-slate);
+    font-size: 15px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .hs-task-minutes,
+  .hs-task-comma {
+    display: none;
+  }
+
+  .hs-row-done {
+    grid-template-columns: 32px minmax(0, 1fr);
+    min-height: 56px;
+    padding-inline: 0;
+    border-radius: 0;
+  }
+
+  .hs-task:has(+ .hs-row-done) {
+    margin-bottom: -12px;
+  }
+
+  .hs-row-done:not(:last-child),
+  .hs-row-done:has(~ .hs-tomorrow) {
+    border-bottom-color: var(--hs-border);
+  }
+
+  .hs-row-next + .hs-row-done,
+  .hs-task:not(.hs-row-done) + .hs-row-done {
+    margin-top: 12px;
+  }
+
+  .hs-row-done .hs-task-words {
+    line-height: 1.4;
+  }
+
+  .hs-row-done :is(.hs-task-name, .hs-task-detail) {
+    display: inline;
+  }
+
+  .hs-task-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+  }
+
+  .hs-task-mark .hs-task-icon {
+    position: absolute;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    opacity: 0;
+  }
+
+  .hs-tick {
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+
+  .hs-tomorrow {
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hs-border);
+    font-size: 17px;
+  }
+
+  @container (min-width: 480px) {
+    .hs-row {
+      --icon: 45px;
+      padding: 14px 20px;
+      column-gap: 16px;
+      grid-template-columns: var(--icon) minmax(0, 1fr) 60px 24px;
+    }
+
+    /* The button's column is there in every row, so the minutes stand in one line. */
+    .hs-tasks:has(.hs-row-next) .hs-row {
+      grid-template-columns: var(--icon) minmax(0, 1fr) 60px 164px;
+    }
+
+    .hs-row-next .hs-button {
+      grid-column: auto;
+      min-height: 48px;
+      margin: 0;
+      padding-inline: 12px;
+    }
+
+    .hs-tasks .hs-row.hs-row-done {
+      grid-template-columns: 45px minmax(0, 1fr);
+      padding: 12px 20px;
+    }
+
+    .hs-row .hs-arrow {
+      justify-self: end;
+    }
+
+    .hs-task-minutes {
+      display: block;
+      color: var(--color-slate);
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .hs-task-comma {
+      display: inline;
+    }
+
+    .hs-task-inline {
+      display: none;
+    }
+
+    .hs-task-detail {
+      font-size: 16px;
+    }
+  }
+
+  /* ---------- Am I ready? ---------- */
+
+  .hs-card .small-switch {
+    margin-top: 14px;
+  }
+
+  .hs-card > .small-switch:first-child {
+    margin: 0 0 16px;
+  }
+
+  .hs-verdict {
+    margin-top: 14px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .hs-rules {
+    margin-block: 12px 8px;
+  }
+
+  .hs-button + .hs-rules {
+    margin-block: 16px 0;
+  }
+
+  .hs-rule {
+    display: grid;
+    gap: 2px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--hs-border);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .hs-button + .hs-rules .hs-rule:last-child {
+    border-bottom: 0;
+  }
+
+  .hs-rule dt {
+    font-weight: 600;
+  }
+
+  .hs-rule dd {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-slate);
+  }
+
+  @container (min-width: 400px) {
+    .hs-rule {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      font-size: 16px;
+    }
+
+    .hs-rule dt {
+      font-weight: 500;
+    }
+
+    .hs-rule dd {
+      min-height: 32px;
+      padding-left: 16px;
+      border-left: 1px solid var(--hs-border);
+      color: var(--color-navy);
+    }
+  }
+
+  /* ---------- What is still weak ---------- */
+
+  .hs-weak-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .hs-weak {
+    display: grid;
+    grid-template-areas:
+      "name tag . pct"
+      "bar bar bar bar"
+      "marks marks link link";
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .hs-weak-open {
+    border-color: var(--hs-border);
+  }
+
+  .hs-weak-under {
+    padding-bottom: 4px;
+    background: var(--color-pale-blue);
+  }
+
+  .hs-weak-name {
+    grid-area: name;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .hs-weak-pct {
+    grid-area: pct;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .hs-weak-marks {
+    grid-area: marks;
+    color: var(--color-slate);
+    white-space: nowrap;
+  }
+
+  .hs-tag {
+    grid-area: tag;
+    justify-self: start;
+    padding: 1px 9px;
+    border: 1.25px solid var(--color-navy);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+
+  .hs-weak-link {
+    grid-area: link;
+    display: inline-block;
+    min-height: 0;
+    padding-block: 11px;
+    justify-self: end;
+    font-size: 15px;
+    line-height: 22px;
+    white-space: nowrap;
+  }
+
+  .hs-weak .hs-arrow {
+    grid-area: link;
+    justify-self: end;
+  }
+
+  .hs-bar {
+    position: relative;
+    grid-area: bar;
+    padding-block: 7px;
+  }
+
+  .hs-bar-track {
+    display: block;
+    height: 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #cfe2fd;
+  }
+
+  .hs-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-navy);
+    transform-origin: left;
+    animation: hs-grow 200ms var(--hs-ease) backwards;
+  }
+
+  /* White edges keep the line visible on the navy part. */
+  .hs-bar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--line) - 1px);
+    width: 2px;
+    background: var(--color-navy);
+    box-shadow: 0 0 0 1.5px var(--color-white);
+  }
+
+  .hs-weak-check {
+    grid-template-areas:
+      "name link"
+      "marks link";
+    grid-template-columns: minmax(0, 1fr) 20px;
+    gap: 0 12px;
+    min-height: 56px;
+  }
+
+  @container (min-width: 440px) {
+    .hs-weak-check {
+      grid-template-areas: "name marks link";
+      grid-template-columns: minmax(0, 1fr) auto 20px;
+    }
+  }
+
+  @container (min-width: 600px) {
+    .hs-weak:not(.hs-weak-check) {
+      grid-template-areas:
+        "name bar pct marks link"
+        "tag bar pct marks link";
+      grid-template-columns: 164px minmax(0, 1fr) 42px 100px 112px;
+      gap: 4px 12px;
+      min-height: 64px;
+      padding: 8px 16px;
+    }
+
+    /* No tag under the name: centre it. */
+    .hs-weak-open:not(.hs-weak-check) .hs-weak-name {
+      grid-row: 1 / -1;
+    }
+  }
+
+  /* ---------- One-line cards ---------- */
+
+  .hs-link-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+  }
+
+  .hs-link-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .hs-link-card .hs-label + .hs-link-row:has(.hs-task-icon) {
+    margin-top: 6px;
+  }
+
+  .hs-link-card {
+    padding-block: 14px;
+  }
+
+  /* ---------- The other main cards ---------- */
+
+  .hs-big-line {
+    margin-top: 10px;
+    color: var(--color-slate);
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .hs-tips {
+    margin-top: 12px;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .hs-tips li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-block: 14px;
+  }
+
+  .hs-tips li + li {
+    border-top: 1px solid var(--hs-border);
+  }
+
+  .hs-tips li::before {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--color-navy);
+  }
+
+  .hs-mock {
+    text-align: center;
+  }
+
+  .hs-clock {
+    width: 56px;
+    height: 56px;
+    margin: 4px auto 12px;
+  }
+
+  .hs-left-time {
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hs-no-script {
+    display: none;
+  }
+
+  @media (scripting: none) {
+    .hs-live {
+      display: none;
+    }
+
+    .hs-no-script {
+      display: inline;
+    }
+  }
+
+  .hs-after {
+    position: relative;
+  }
+
+  .hs-after .hs-title {
+    padding-right: 48px;
+  }
+
+  .hs-after .hs-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+
+  .hs-answers {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  @container (min-width: 480px) {
+    .hs-answers {
+      grid-template-columns: 1fr 1fr 1.35fr;
+    }
+
+    .hs-answers .hs-button {
+      padding-inline: 10px;
+    }
+  }
+
+  .hs-swap {
+    animation: hs-fade 150ms ease-out backwards;
+  }
+
+  .hs-swap .hs-card {
+    animation: none;
+  }
+
+  /* ---------- Notice ---------- */
+
+  .hs-notice-slot {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 180ms var(--hs-ease) 100ms;
+  }
+
+  .hs-notice-clip {
+    min-height: 0;
+    overflow: hidden;
+    transition: opacity 100ms ease-out;
+  }
+
+  .hs-notice {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    padding: 8px 8px 8px 18px;
+    border-radius: 16px;
+    background: var(--color-pale-blue);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .hs-notice p {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hs-notice-clip .hs-close:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .hs-notice-slot[data-closed] {
+    grid-template-rows: 0fr;
+  }
+
+  .hs-notice-slot[data-closed] .hs-notice-clip {
+    opacity: 0;
+  }
+
+  /* ---------- Loading ---------- */
+
+  .hs-loading .hs-in {
+    animation: hs-fade 120ms ease-out 150ms backwards;
+  }
+
+  .hs-page.hs-loading .hs-card {
+    animation: none;
+  }
+
+  /* A script puts the page in the shapes' place. Without one, show the page that was sent and drop the shapes. */
+  @media (scripting: none) {
+    .hs-loading {
+      display: none;
+    }
+  }
+
+  .hs-shape {
+    display: block;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--color-pale-blue);
+  }
+
+  .hs-loading .hs-card > .hs-shape + .hs-shape {
+    margin-top: 16px;
+  }
+
+  .hs-shape[data-tall] {
+    height: 36px;
+  }
+
+  .hs-shape-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .hs-shape-switch {
+    width: 200px;
+    height: 68px;
+    border-radius: 22px;
+  }
+
+  /* ---------- Wider screens ---------- */
+
+  @media (max-width: 359px) {
+    .hs-in {
+      padding-inline: 16px;
+    }
+
+    .hs-card {
+      padding: 16px;
+    }
+  }
+
+  @media (max-width: 999px) {
+    .hs-cards[data-pair] {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .hs-cards[data-pair] > :first-child,
+    .hs-cards[data-pair] > :nth-child(n + 4) {
+      grid-column: 1 / -1;
+    }
+
+    .hs-cards[data-pair] > :nth-child(-n + 3):not(:first-child) {
+      align-content: stretch;
+    }
+
+    .hs-cards[data-pair] > :not(:first-child) .hs-heading {
+      font-size: 20px;
+    }
+  }
+
+  @media (min-width: 560px) {
+    .hs-date {
+      display: block;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .hs-date-dot {
+      display: inline;
+    }
+
+    .hs-date-rest {
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+    }
+
+    .hs-card {
+      padding: 28px;
+      border-radius: 28px;
+    }
+
+    .hs-link-card {
+      padding-block: 18px;
+    }
+
+    .hs-title {
+      font-size: 48px;
+      line-height: 1.05;
+    }
+
+    .hs-heading {
+      font-size: 26px;
+    }
+
+    .hs-line,
+    .hs-big-line {
+      font-size: 16px;
+    }
+
+    .hs-big-line {
+      font-size: 18px;
+    }
+
+    .hs-after .hs-close {
+      top: 28px;
+      right: 20px;
+    }
+
+    .hs-big > .hs-button-wide,
+    .hs-mock .hs-button-wide,
+    .hs-card > .hs-button-wide {
+      width: auto;
+      min-width: 220px;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .hs-in {
+      max-width: 1264px;
+      padding: 40px 32px 80px;
+    }
+
+    .hs-page[data-single] .hs-in {
+      max-width: 760px;
+    }
+
+    .hs-page:not([data-single]) .hs-cards {
+      display: flow-root;
+    }
+
+    /* Floats, so each side is its own stack while the reading order stays the phone's. */
+    .hs-page:not([data-single]) :is(.hs-left, .hs-right) {
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .hs-page:not([data-single]) .hs-left {
+      float: left;
+      clear: left;
+      width: calc((100% - 24px) * 0.592);
+    }
+
+    .hs-page:not([data-single]) .hs-right {
+      float: right;
+      clear: right;
+      width: calc((100% - 24px) * 0.408);
+    }
+  }
+
+  /* ---------- Hover: only where there is a pointer that hovers ---------- */
+
+  @media (hover: hover) {
+    .hs-button:hover {
+      background: var(--hs-mint-hover);
+    }
+
+    .hs-button-line:hover {
+      background: var(--color-pale-blue);
+    }
+
+    .hs-link:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    .hs-row-open:hover,
+    .hs-weak-open:hover,
+    .hs-link-card:hover {
+      border-color: rgb(3 45 96 / 0.4);
+    }
+
+    :is(.hs-row-open, .hs-weak-open, .hs-link-card):hover .hs-arrow {
+      transform: translateX(3px);
+    }
+
+    .hs-weak-open:hover .hs-weak-name {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .hs-close:hover {
+      background: var(--color-pale-blue);
+    }
+
+    .hs-notice .hs-close:hover {
+      background: var(--color-white);
+    }
+  }
+
+  :is(.hs-row-open, .hs-weak-open, .hs-link-card):is(:active, :has([data-waiting])) {
+    background: var(--color-pale-blue);
+  }
+
+  :is(.hs-row-open, .hs-weak-open, .hs-link-card):active .hs-arrow {
+    transform: none;
+  }
+
+  /* ---------- A task just finished ---------- */
+
+  .hs-row-done[data-fresh] .hs-task-icon {
+    animation: hs-fade-out 80ms ease-out both;
+  }
+
+  .hs-row-done[data-fresh] .hs-tick {
+    animation: hs-pop 200ms var(--hs-ease) backwards;
+  }
+
+  .hs-row-done[data-fresh] .hs-tick path {
+    stroke-dasharray: 1;
+    animation: hs-draw 160ms ease-out 40ms backwards;
+  }
+
+  .hs-today[data-fresh] .hs-title,
+  .hs-today[data-fresh] .hs-tomorrow {
+    animation: hs-fade 150ms ease-out backwards;
+  }
+
+  .hs-today[data-fresh] .hs-row-next {
+    animation: hs-next 160ms ease-out 200ms backwards;
+  }
+
+  .hs-today[data-fresh] .hs-row-next .hs-button {
+    animation: hs-fade 160ms ease-out 200ms backwards;
+  }
+
+  /* Later visits: a short fade over the loading shapes. After Back: nothing. */
+  .hs-page[data-arrived="again"] .hs-card {
+    animation: hs-fade 160ms ease-out backwards;
+  }
+
+  .hs-page[data-arrived="still"] .hs-card,
+  .hs-page[data-arrived] .hs-bar-fill {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hs-page,
+    .hs-page *,
+    .hs-page *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  @media print {
+    .hs-page:not([data-single]) :is(.hs-left, .hs-right) {
+      float: none;
+      width: auto;
+    }
+
+    .hs-card {
+      break-inside: avoid;
+    }
+  }
+}
+
+@keyframes hs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes hs-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hs-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hs-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes hs-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes hs-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes hs-next {
+  from {
+    background: transparent;
+  }
+}
+
+/* In the base layer because its own "hidden" rule is !important, and there the earliest layer wins. */
+@layer base {
+  @media (scripting: none) {
+    [hidden]:has(> .hs-page) {
+      display: block !important;
+    }
+  }
+}

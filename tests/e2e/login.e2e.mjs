@@ -17,6 +17,8 @@ const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 375, height: 740 };
 const DAY_NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 const SEND = "Send me a sign-in link";
+/** The home screen of a learner with a new plan. */
+const PLAN_SAVED = "Start here: your first practice set.";
 
 let browser;
 before(async () => (browser = await chromium.launch()));
@@ -124,7 +126,9 @@ describe("login", { concurrency: 4 }, () => {
     await page.getByRole("button", { name: "Make my plan" }).click();
     await page.getByText("Your check and plan are here.").waitFor();
     assert.equal(pathOf(page), "/home#plan");
-    assert.match(await page.locator("#plan").innerText(), /B2C Commerce Developer plan is saved/);
+    assert.equal(await page.locator(".hs-page h1").innerText(), PLAN_SAVED);
+    assert.match(await page.locator(".hs-date").innerText(), /34 days to your exam/);
+    assert.match(await page.locator(".hs-page").innerText(), /From your check\. An early estimate\./);
     assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter((key) => /^rl:(check|plan)/.test(key))), []);
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await page.getByText("Your check and plan are here.").count(), 0, "once");
@@ -396,7 +400,7 @@ describe("login", { concurrency: 4 }, () => {
     await fillPlan(page);
     await page.locator(".plan-submit").click();
     await page.waitForURL(`${BASE}/home`);
-    assert.match(await page.locator("#plan").innerText(), /plan is saved/);
+    assert.equal(await page.locator(".hs-page h1").innerText(), PLAN_SAVED);
     await page.locator(".menu-links").getByRole("link", { name: "Plan" }).click();
     await page.waitForURL(`${BASE}/exams/${SLUG}/my-plan`);
     await page.locator(".menu-bar .menu-account-plain").click();
@@ -446,7 +450,8 @@ describe("first set-up", { concurrency: 4 }, () => {
     assert.equal(await page.getByLabel("When is your exam?").inputValue(), dateFromToday(34));
     await page.getByRole("button", { name: "Make my plan" }).click();
     await page.waitForURL(`${BASE}/home#plan`);
-    assert.match(await page.locator("#plan").innerText(), /Agentforce Sales Consultant plan is saved/);
+    assert.equal(await page.locator(".hs-page h1").innerText(), PLAN_SAVED);
+    assert.match(await page.locator("#plan .hs-button").getAttribute("href"), /^\/exams\/agentforce-sales-consultant\/practice/);
     assert.equal(await page.locator(".menu-toast").count(), 0, "no check, no welcome message");
     await ctx.close();
   });

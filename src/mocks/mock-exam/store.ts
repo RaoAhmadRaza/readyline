@@ -61,6 +61,10 @@ export function getAttempt(id: string, accountId: string): MockAttempt | null {
   return attempt?.accountId === accountId ? attempt : null;
 }
 
+/** The attempt this account started and hasn't finished, running or out of time. The home screen leads back to it. */
+export const unfinishedAttempt = (accountId: string, exam: string) =>
+  [...store.attempts.values()].find((attempt) => attempt.accountId === accountId && attempt.exam === exam && !attempt.result) ?? null;
+
 export const resultUrlOf = ({ exam, id }: MockAttempt) => `/exams/${exam}/mocks/${id}/result`;
 
 export const statusOf = (attempt: MockAttempt, now = Date.now()) => (attempt.result ? "finished" : now >= attempt.endsAt ? "timeUp" : "running");

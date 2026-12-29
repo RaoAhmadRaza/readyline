@@ -50,6 +50,8 @@ Login ─► Set-up ─► Home ─► Practice / Reviews / Guide ─► Mock �
 - Reuse what exists: `QuestionCard`, `ReportDialog`, `AppTopBar`, `OfflineBar`, the plan's week cards, the section bars, buttons and icons. Don't make a second version.
 - Shared code has one owner. Only screen 19 changes `src/components/question/`. Only screen 17 changes the menu. For anything else shared, ask first.
 - Two shared lists need one new line when you use them: `src/config/storage.ts` (anything kept in the browser) and `src/config/events.ts` (usage events). Tests check both.
+- Two answers have one home. "Am I ready?" comes from `readyAnswer()` in `src/lib/ready.ts`, and a section's strength from `src/lib/strength.ts`. The small switch is `src/components/ready-switch/`. Use them on 18, 26 and 27; don't work the answer out again.
+- The home screen shows your screen's results. When 21, 22, 26 or 29 has its own data, replace the matching sample in `src/mocks/home.ts`.
 - Read numbers from `src/config/` (`ready.ts`, `reviews.ts`, `questionBank.ts`, `refunds.ts`, `pricing.ts`, `plan.ts`). Never type them into a page.
 - **Right answers never reach the browser early.** In practice they arrive after the learner checks an answer. In a mock they arrive only after it is finished. Sample answers live in a server-only file, as `src/mocks/answers.ts` does.
 
@@ -64,7 +66,7 @@ Login ─► Set-up ─► Home ─► Practice / Reviews / Guide ─► Mock �
 
 - Put a signed-in page in `src/app/(app)/`. Its layout adds the menu and the offline bar, so don't add them. Your page starts with its own `<main>`. The folder name isn't part of the address.
 - Call `requireAccount()` from `src/mocks/learner.ts` in the page, and add `export const instant = false` to that page file. Without that line, development shows an "uncached data" error.
-- Replace the placeholder page that is already at your address: `practice`, `my-plan`, `mocks` or `account`.
+- Replace the placeholder page that is already at your address: `practice`, `reviews`, `my-plan`, `mocks`, `exam-day` or `account`.
 - Where an address says `[exam]`, name the folder `[slug]`, as the existing pages do. Next stops with an error if two names are mixed.
 - Screens without the menu (19, 25 and 28) go outside `(app)`, in `src/app/exams/[slug]/…` or `src/app/checkout/`, and use `AppTopBar`. Screens 19 and 25 still call `requireAccount()`. Checkout doesn't: guests can open it.
 - To log in while developing, open `/dev/sign-in?next=/home`. It doesn't exist in a production build. Accounts live in memory, so restarting the server logs you out.
@@ -105,14 +107,17 @@ Pass mark 39 of 60. Ready line 45 of 60.
 - [ ] No right answers in the page or network responses before they are allowed
 - [ ] `npm test`, `npm run lint`, `npx tsc --noEmit` and `npm run build` pass
 
+## Decided
+
+- **A free learner's day:** 10 practice questions, reviews and reading. No mocks. Paid parts are listed separately and clearly marked.
+
 ## Still to decide
 
 These change some screens. Build the proposal and mark it, so it is easy to change.
 
-1. **What a free learner gets each day.** Proposal: a smaller plan with only what they can do: 10 questions a day, reading and reviews. Paid parts are listed separately and clearly marked.
-2. **Enough questions for small sections.** 200 practice questions give Setup only 22. Proposal: at least 40 for each small section. The plan never asks for more new questions than the bank has, and fills the time with reading and reviews.
-3. **More mocks.** "Ready" can need more than the three we plan. Proposal: when none are left, say so honestly and offer practice until a new one is ready.
-4. **Price, payment company, and which exam opens first.**
+1. **Enough questions for small sections.** 200 practice questions give Setup only 22. Proposal: at least 40 for each small section. The plan never asks for more new questions than the bank has, and fills the time with reading and reviews.
+2. **More mocks.** "Ready" can need more than the three we plan. Proposal: when none are left, say so honestly and offer practice until a new one is ready.
+3. **Price, payment company, and which exam opens first.**
 
 ## Second round
 

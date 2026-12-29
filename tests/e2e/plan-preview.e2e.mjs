@@ -265,7 +265,7 @@ test("sign-in link: a new account lands home; the same email from another device
   const first = await openPreview();
   await first.page.goto(await sendAndGetLink(first.page, address), { waitUntil: "networkidle" });
   assert.match(first.page.url(), /\/home(#plan)?$/);
-  await first.page.getByRole("heading", { level: 1, name: "Your home" }).waitFor();
+  await first.page.getByRole("heading", { level: 1, name: "Start here: your first practice set." }).waitFor();
   assert.equal(await first.page.evaluate((slug) => localStorage.getItem(`rl:plan:${slug}`), SLUG), null);
   // Signed in now: the guest preview sends them to their plan.
   await first.page.goto(`${BASE}${first.url}`, { waitUntil: "networkidle" });

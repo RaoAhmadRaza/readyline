@@ -4,4 +4,6 @@ export const QUESTION_BANK = {
   mocks: 3,
   questionsPerMock: 60,
   practice: 200,
+  /** New practice questions a free account gets each day. Proposal. */
+  freePerDay: 10,
 };
