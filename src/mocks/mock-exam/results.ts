@@ -28,6 +28,7 @@ type Sample = Partial<ResultFacts> & { wait?: number; fails?: boolean };
 function samplesFor(exam: ExamPageData): Record<string, Sample> {
   const [one, two, three] = sampleMocks(exam);
   const [below] = sampleMocks(exam, [{ n: 1, date: one.date, rights: [16, 9, 5, 5] }]);
+  const [perfect] = sampleMocks(exam, [{ n: 2, date: two.date, rights: [32, 14, 7, 7] }]);
   const late = { mocks: [one, two, three], today: LATE, examDate: null };
   return {
     "sample-1": { mocks: [one] },
@@ -40,6 +41,11 @@ function samplesFor(exam: ExamPageData): Record<string, Sample> {
     "sample-earlier": { mocks: [one, two], today: three.date, newerUrl: `/exams/${exam.slug}/mocks/sample-3/result` },
     "sample-scoring": { mocks: [one, two], wait: SCORING_MS },
     "sample-failed": { mocks: [one, two], fails: true },
+    // For looking back (27): review.ts holds the answers behind these.
+    "sample-perfect": { mocks: [one, perfect] },
+    "sample-no-flags": { mocks: [one, two] },
+    "sample-ended": { mocks: [one, two], today: "2028-01-05" },
+    "sample-corrected": { mocks: [one, two], today: "2027-01-20" },
   };
 }
 

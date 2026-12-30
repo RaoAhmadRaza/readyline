@@ -1,0 +1,620 @@
+/* Look back at a mock (27). App screen: no clouds, CSS-only motion, 160 ms at most. */
+@layer components {
+  .look-back {
+    --look-back-border: #c9d3e0;
+    --look-back-edge: #7d8da6;
+    --look-back-hover: #f7faff;
+    min-height: calc(100dvh - 64px);
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .look-back :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  /* Focused by script when a phone opens a question. */
+  .look-back .look-back-panel:focus-visible {
+    outline: none;
+  }
+
+  .look-back-in {
+    max-width: 1264px;
+    margin-inline: auto;
+    padding: 12px 16px 40px;
+  }
+
+  .look-back-back,
+  .look-back-all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: pre;
+  }
+
+  .look-back-title {
+    margin-block: 8px 20px;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  /* ---------- Filters ---------- */
+
+  .look-back-filters {
+    display: grid;
+    gap: 12px;
+  }
+
+  .look-back-shows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .look-back-show {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding-inline: 11px;
+    border: 1.5px solid var(--look-back-border);
+    border-radius: 999px;
+    background: var(--color-white);
+    color: var(--color-navy);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 120ms ease-out;
+  }
+
+  /* Two rows of two. */
+  @media (max-width: 359.98px) {
+    .look-back-show {
+      flex-basis: 40%;
+    }
+  }
+
+  .look-back-show[aria-pressed="true"] {
+    border-color: var(--color-navy);
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .look-back-section {
+    position: relative;
+  }
+
+  .look-back-section select {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 44px 0 16px;
+    border: 1.5px solid var(--look-back-border);
+    border-radius: 12px;
+    background: var(--color-white);
+    font-size: 16px;
+    text-overflow: ellipsis;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .look-back-section svg {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    pointer-events: none;
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .look-back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 8px 26px;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    transition:
+      background-color 120ms ease-out,
+      transform 100ms ease-out;
+  }
+
+  .look-back-line {
+    border-color: var(--color-navy);
+    background: var(--color-white);
+  }
+
+  .look-back-button:not([aria-disabled]):active {
+    transform: scale(0.98);
+  }
+
+  .look-back-button[aria-disabled] {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .look-back-show:not([aria-pressed="true"], :disabled):hover,
+    .look-back-row:not([aria-current]):hover,
+    .look-back-line:not([aria-disabled]):hover {
+      background: var(--look-back-hover);
+    }
+
+    .look-back-button:not([aria-disabled], .look-back-line):hover {
+      background: #93dfb6;
+    }
+  }
+
+  /* ---------- List ---------- */
+
+  .look-back-columns {
+    margin-top: 20px;
+  }
+
+  .look-back-list,
+  .look-back-panel,
+  .look-back-ended {
+    border: 1px solid var(--look-back-border);
+    border-radius: 28px;
+    background: var(--color-white);
+    box-shadow:
+      0 1px 2px rgb(3 45 96 / 0.06),
+      0 8px 24px rgb(3 45 96 / 0.08);
+  }
+
+  .look-back-list {
+    overflow: hidden;
+  }
+
+  .look-back-list li + li {
+    border-top: 1px solid var(--look-back-border);
+  }
+
+  .look-back-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 64px;
+    padding: 14px 16px 14px 14px;
+    text-align: left;
+    scroll-margin-block: 80px;
+    transition: background-color 120ms ease-out;
+  }
+
+  /* The list cuts off what is outside it. */
+  .look-back .look-back-row:focus-visible {
+    outline-offset: -4px;
+    border-radius: 12px;
+  }
+
+  .look-back-number {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .look-back-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .look-back-mark svg {
+    width: 58%;
+    height: 58%;
+  }
+
+  .look-back-mark[data-state="right"] {
+    background: var(--color-chartreuse);
+  }
+
+  .look-back-mark[data-state="wrong"] {
+    background: var(--color-tangerine);
+    color: var(--color-white);
+  }
+
+  .look-back-mark[data-state="blank"] {
+    border: 1.5px solid var(--look-back-edge);
+  }
+
+  .look-back-words {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .look-back-text {
+    display: block;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .look-back-row-section {
+    display: block;
+    color: var(--color-slate);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .look-back-row svg {
+    flex: none;
+  }
+
+  .look-back-chevron svg {
+    transform: rotate(90deg);
+  }
+
+  /* ---------- Question ---------- */
+
+  .look-back-panel {
+    scroll-margin-top: 80px;
+  }
+
+  /* The panel is the card here. */
+  .look-back-panel .qc-card {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .look-back-corrected {
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--color-pale-blue);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .look-back-corrected a {
+    display: inline-block;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .look-back-practise {
+    margin-top: 20px;
+  }
+
+  .look-back-moves {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  /* ---------- Waiting for a question ---------- */
+
+  .look-back-heading {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .look-back-waiting {
+    min-height: 420px;
+  }
+
+  .look-back-says {
+    margin-top: 16px;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  .look-back-hint {
+    margin-top: 4px;
+    color: var(--color-slate);
+    font-size: 16px;
+  }
+
+  .look-back-waiting .look-back-button {
+    margin-top: 20px;
+  }
+
+  /* A quick answer never shows these. */
+  .look-back-shapes {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+    animation: look-back-late 0s 300ms backwards;
+  }
+
+  .look-back-shapes span {
+    height: 58px;
+    border-radius: 16px;
+    background: var(--color-pale-blue);
+  }
+
+  .look-back-shapes span:first-child {
+    width: 70%;
+    height: 28px;
+    margin-bottom: 10px;
+  }
+
+  /* ---------- Other states ---------- */
+
+  .look-back-nothing {
+    margin-top: 24px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .look-back-empty {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+    padding-block: 64px;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .look-back-ended {
+    margin-top: 28px;
+    padding: 56px 24px;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .look-back-small {
+    margin-top: 32px;
+    color: var(--color-slate);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* ---------- Phone and tablet: the question takes the place of the list ---------- */
+
+  @media (max-width: 1023.98px) {
+    .look-back:not([data-open]) .look-back-panel,
+    .look-back[data-open] :is(.look-back-back, .look-back-filters, .look-back-nothing, .look-back-list) {
+      display: none;
+    }
+
+    .look-back[data-open] {
+      background: var(--color-white);
+    }
+
+    .look-back[data-open] .look-back-in {
+      padding: 0 20px 24px;
+    }
+
+    .look-back[data-open] .look-back-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .look-back-columns {
+      max-width: 720px;
+      margin-inline: auto;
+    }
+
+    .look-back[data-open] .look-back-columns {
+      margin-top: 0;
+    }
+
+    .look-back-panel {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* Its line runs from edge to edge. */
+    .look-back-all {
+      position: relative;
+      width: 100%;
+      min-height: 52px;
+      margin-bottom: 20px;
+    }
+
+    .look-back-all::after {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 100vw;
+      border-bottom: 1px solid var(--look-back-border);
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    .look-back {
+      overflow-x: clip;
+    }
+
+    /* Runs when the panel appears, not from one question to the next. Never on an ancestor of the fixed bar. */
+    .look-back-question {
+      animation: look-back-in 160ms ease-out;
+    }
+
+    .look-back-moves {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--look-back-border);
+    }
+  }
+
+  @media (max-width: 767.98px) and (min-height: 480px) {
+    .look-back-moves {
+      --look-back-tabs: 0px;
+      position: fixed;
+      inset: auto 0 calc(var(--look-back-tabs) + env(safe-area-inset-bottom));
+      z-index: 5;
+      min-height: 73px;
+      margin: 0;
+      padding: 12px 20px;
+      background: var(--color-white);
+      font-size: 15px;
+    }
+
+    .look-back[data-open] .look-back-in {
+      padding-bottom: 97px;
+    }
+
+    /* What has the focus never hides behind the two bars. */
+    html:has(.look-back[data-open]) {
+      scroll-padding-bottom: 150px;
+    }
+  }
+
+  /* From here down the menu's tabs are at the bottom of the screen. */
+  @media (max-width: 699px) and (min-height: 480px) {
+    .look-back-moves {
+      --look-back-tabs: 65px;
+    }
+  }
+
+  /* ---------- Side by side ---------- */
+
+  @media (min-width: 768px) {
+    .look-back-in {
+      padding: 24px 32px 40px;
+    }
+
+    .look-back-title {
+      font-size: 44px;
+      margin-block: 8px 26px;
+    }
+
+    .look-back-filters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .look-back-shows {
+      gap: 8px;
+    }
+
+    .look-back-show {
+      flex: none;
+      padding-inline: 20px;
+      font-size: 16px;
+    }
+
+    .look-back-section select {
+      width: auto;
+      min-width: 176px;
+      max-width: 360px;
+      field-sizing: content; /* as wide as the chosen section; elsewhere as wide as the longest one */
+    }
+
+    .look-back-moves .look-back-button {
+      min-height: 52px;
+      padding-inline: 30px;
+    }
+
+    .look-back-moves .look-back-button:last-child {
+      padding-inline: 44px;
+    }
+
+    .look-back-heading {
+      font-size: 26px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .look-back-in {
+      padding-top: 32px;
+    }
+
+    .look-back-columns {
+      display: grid;
+      grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+      align-items: start;
+      gap: 24px;
+      margin-top: 28px;
+    }
+
+    .look-back-list {
+      position: sticky;
+      top: 80px;
+      max-height: calc(100dvh - 96px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .look-back-row {
+      padding: 14px 20px;
+    }
+
+    .look-back-row[aria-current] {
+      background: var(--color-pale-blue);
+      box-shadow: inset 4px 0 0 var(--color-navy);
+    }
+
+    .look-back-chevron,
+    .look-back-all {
+      display: none;
+    }
+
+    .look-back-panel {
+      padding: 32px 36px 36px;
+    }
+
+    .look-back-moves {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--look-back-border);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .look-back *,
+    .look-back-question {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+  @keyframes look-back-in {
+    from {
+      opacity: 0;
+      transform: translateX(8px);
+    }
+  }
+
+  @keyframes look-back-late {
+    from {
+      visibility: hidden;
+    }
+  }
+}

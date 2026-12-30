@@ -1,0 +1,520 @@
+/* Gap report (27). One card on screen, one black and white page on paper. No motion. */
+@layer components {
+  .gap-report {
+    --gap-report-border: #c9d3e0;
+    --gap-report-soft: var(--color-slate);
+    min-height: calc(100dvh - 64px);
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .gap-report :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .gap-report-in {
+    max-width: 912px;
+    margin-inline: auto;
+    padding: 12px 16px 40px;
+  }
+
+  .gap-report-top {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+  }
+
+  .gap-report-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: pre;
+  }
+
+  .gap-report-print {
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 30px;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    font-size: 16px;
+    font-weight: 600;
+    transition:
+      background-color 120ms ease-out,
+      transform 100ms ease-out;
+  }
+
+  .gap-report-print:active {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    .gap-report-print:hover {
+      background: #93dfb6;
+    }
+  }
+
+  .gap-report-sheet {
+    margin-top: 20px;
+    padding: 24px 20px;
+    border: 1px solid var(--gap-report-border);
+    border-radius: 28px;
+    background: var(--color-white);
+    box-shadow:
+      0 1px 2px rgb(3 45 96 / 0.06),
+      0 8px 24px rgb(3 45 96 / 0.08);
+  }
+
+  .gap-report-label {
+    color: var(--gap-report-soft);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .gap-report-title {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .gap-report-score {
+    margin-top: 14px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--gap-report-border);
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  .gap-report h2 {
+    margin-block: 32px 4px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  /* ---------- Rows ---------- */
+
+  .gap-report-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--gap-report-soft);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .gap-report-table,
+  .gap-report-table tbody {
+    display: block;
+  }
+
+  .gap-report-table tbody tr,
+  .gap-report-steps li {
+    display: grid;
+    align-items: center;
+    gap: 2px 14px;
+    padding-block: 12px;
+  }
+
+  .gap-report-table tbody tr + tr,
+  .gap-report-steps li + li {
+    border-top: 1px solid var(--gap-report-border);
+  }
+
+  .gap-report-table tbody th {
+    grid-column: 1 / -1;
+    color: var(--color-navy);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .gap-report-table tbody .gap-report-section {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .gap-report-section th {
+    width: 100%;
+  }
+
+  .gap-report-section td {
+    white-space: nowrap;
+  }
+
+  .gap-report-section td:last-child {
+    margin-left: auto;
+  }
+
+  .gap-report-pct {
+    color: var(--color-navy);
+    font-weight: 700;
+  }
+
+  .gap-report-pct span {
+    margin-right: 6px;
+    font-size: 14px;
+  }
+
+  .gap-report-steps {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .gap-report-steps li {
+    grid-template-columns: 20px auto 1fr;
+    column-gap: 8px;
+  }
+
+  .gap-report-number {
+    align-self: start;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    line-height: 24px;
+  }
+
+  .gap-report-topic {
+    grid-column: 2 / -1;
+  }
+
+  .gap-report-topic strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .gap-report-topic span {
+    color: var(--gap-report-soft);
+    font-size: 14px;
+  }
+
+  .gap-report-guide {
+    grid-column: 2;
+  }
+
+  .gap-report-guide a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 5px;
+  }
+
+  .gap-report-on-paper {
+    display: none;
+  }
+
+  .gap-report-practice {
+    color: var(--gap-report-soft);
+    font-size: 15px;
+    text-align: right;
+  }
+
+  /* ---------- Rules ---------- */
+
+  .gap-report-rule {
+    grid-template-columns: 1fr auto;
+    text-wrap: pretty;
+  }
+
+  .gap-report-status {
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+
+  .gap-report-met {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-chartreuse);
+  }
+
+  .gap-report-met svg {
+    width: 58%;
+    height: 58%;
+  }
+
+  /* The tick says it on screen; on paper the word does too. */
+  .gap-report-met span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .gap-report-not-yet {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding-inline: 14px;
+    border: 1.5px solid var(--color-navy);
+    border-radius: 999px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .gap-report-not-yet::before {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--color-tangerine);
+    content: "";
+  }
+
+  .gap-report-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 24px;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--gap-report-border);
+    color: var(--gap-report-soft);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  /* ---------- Wider ---------- */
+
+  @media screen and (min-width: 768px) {
+    .gap-report-in {
+      padding-top: 32px;
+    }
+
+    .gap-report-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .gap-report-print {
+      width: auto;
+    }
+
+    .gap-report-sheet {
+      padding: 52px 56px;
+    }
+
+    .gap-report-title {
+      font-size: 40px;
+    }
+
+    .gap-report h2 {
+      margin-block: 38px 6px;
+    }
+  }
+
+  @media screen and (min-width: 768px), print {
+    .gap-report-table tbody th {
+      grid-column: auto;
+    }
+
+    .gap-report-table tbody .gap-report-section {
+      display: grid;
+      grid-template-columns: 1fr 72px 150px 112px;
+    }
+
+    .gap-report-section th {
+      width: auto;
+    }
+
+    .gap-report-rule {
+      grid-template-columns: 1fr auto 100px;
+    }
+
+    .gap-report-table td {
+      text-align: right;
+    }
+
+    .gap-report-status {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .gap-report-steps li {
+      grid-template-columns: 28px 1fr auto 158px;
+      column-gap: 14px;
+    }
+
+    .gap-report-number {
+      align-self: center;
+    }
+
+    .gap-report-practice {
+      font-size: inherit;
+    }
+
+    .gap-report-topic,
+    .gap-report-guide {
+      grid-column: auto;
+    }
+  }
+
+  @media screen and (min-width: 768px) {
+    .gap-report-table tbody tr {
+      min-height: 49px;
+      padding-block: 6px;
+    }
+
+    .gap-report-steps li {
+      padding-block: 9px;
+    }
+  }
+
+  /* ---------- Paper ---------- */
+
+  @media print {
+    /* On the body: a named page further in would end in a page break, and an empty second page. */
+    body:has(.gap-report) {
+      page: gap-report;
+    }
+
+    body:has(.gap-report) .offline,
+    .gap-report-top {
+      display: none;
+    }
+
+    .gap-report {
+      --gap-report-border: #bbb;
+      --gap-report-soft: #444;
+      --color-navy: #000;
+      min-height: 0;
+      background: none;
+      color: #000;
+    }
+
+    .gap-report-in {
+      max-width: none;
+      padding: 0;
+    }
+
+    .gap-report-sheet {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .gap-report-label,
+    .gap-report-foot,
+    .gap-report-topic span,
+    .gap-report-pct span {
+      font-size: 9.5pt;
+    }
+
+    .gap-report-title {
+      margin-top: 8pt;
+      font-size: 24pt;
+    }
+
+    .gap-report-score {
+      margin-top: 8pt;
+      padding-bottom: 0;
+      border: 0;
+      font-size: 12pt;
+    }
+
+    .gap-report h2 {
+      margin-block: 20pt 2pt;
+      font-size: 15pt;
+      break-after: avoid;
+    }
+
+    .gap-report-table,
+    .gap-report-steps {
+      font-size: 10.5pt;
+    }
+
+    .gap-report-topic strong {
+      font-size: 11.5pt;
+    }
+
+    .gap-report-table tbody tr,
+    .gap-report-steps li,
+    .gap-report-foot {
+      break-inside: avoid;
+    }
+
+    .gap-report-table tbody tr,
+    .gap-report-steps li {
+      padding-block: 7pt;
+    }
+
+    /* A link is no use on paper. */
+    .gap-report-guide {
+      color: var(--gap-report-soft);
+    }
+
+    .gap-report-guide a {
+      display: none;
+    }
+
+    .gap-report-on-paper {
+      display: inline;
+    }
+
+    .gap-report-met {
+      display: flex;
+      gap: 4pt;
+      width: auto;
+      height: auto;
+      background: none;
+    }
+
+    .gap-report-met svg {
+      width: 9pt;
+      height: 9pt;
+    }
+
+    .gap-report-met span {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+
+    .gap-report-not-yet {
+      min-height: 0;
+      padding: 2pt 8pt;
+      border-width: 1pt;
+      font-size: 10.5pt;
+    }
+
+    .gap-report-not-yet::before {
+      display: none;
+    }
+
+    .gap-report-foot {
+      margin-top: 24pt;
+      padding-top: 10pt;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gap-report-print {
+      transition: none;
+    }
+  }
+}
+
+/* Named, so no other page's print changes. No paper size: A4, Letter and A5 all work. */
+@page gap-report {
+  margin: 14mm;
+}
