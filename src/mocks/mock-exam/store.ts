@@ -92,10 +92,6 @@ export function getAttempt(id: string, accountId: string): MockAttempt | null {
   return attempt?.accountId === accountId ? attempt : null;
 }
 
-/** The question with this code in the account's own mocks, running or finished, once for each mock. Only what the browser already had. */
-export const ownQuestionsByRef = (accountId: string, ref: string) =>
-  attemptsOf(accountId).flatMap((attempt) => attempt.served).map(({ question }) => question).filter((question) => question.ref === ref);
-
 /** The attempt this account started and hasn't finished, running or out of time. The home screen leads back to it. */
 export const unfinishedAttempt = (accountId: string, exam: string) =>
   [...store.attempts.values()].find((attempt) => attempt.accountId === accountId && attempt.exam === exam && !attempt.result) ?? null;
@@ -103,6 +99,10 @@ export const unfinishedAttempt = (accountId: string, exam: string) =>
 export const resultUrlOf = ({ exam, id }: MockAttempt) => `/exams/${exam}/mocks/${id}/result`;
 
 export const statusOf = (attempt: MockAttempt, now = Date.now()) => (attempt.result ? "finished" : now >= attempt.endsAt ? "timeUp" : "running");
+
+/** The question with this code in the account's own mocks, running or finished, once for each mock. Only what the browser already had. */
+export const ownQuestionsByRef = (accountId: string, ref: string) =>
+  attemptsOf(accountId).flatMap((attempt) => attempt.served).map(({ question }) => question).filter((question) => question.ref === ref);
 
 /** What the browser may know about the attempt. */
 export function toSession(attempt: MockAttempt): MockSession {
