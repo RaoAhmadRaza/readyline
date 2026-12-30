@@ -5,7 +5,7 @@ import type { MockChange, MockSession } from "@/components/mock-exam/types";
 import { isValidAnswer } from "@/components/question/logic";
 import { QUESTION_BANK } from "@/config/questionBank";
 import { mockItems, SAMPLE } from "./bank";
-import { answerKey, applyChanges, markAll, mockLengthMs, serve, totals, type ExtraTime, type Progress, type Saved, type ServedQuestion } from "./logic";
+import { answerKey, applyChanges, markAll, mockLengthMs, serve, totals, type ExtraTime, type MockItem, type Progress, type Saved, type ServedQuestion } from "./logic";
 
 export type MockAttempt = Progress & {
   id: string;
@@ -30,6 +30,13 @@ const store = (globalStore.__rlMockExams ??= { attempts: new Map(), samples: new
 
 export const hasSample = () => process.env.NODE_ENV !== "production";
 
+/** A right or a wrong answer to one sample question, with the ids this attempt uses. */
+export function sampleAnswer(item: MockItem, served: ServedQuestion, isRight: boolean) {
+  const right = answerKey(item, served).correctOptionIds;
+  if (isRight) return right;
+  return served.question.options.map(({ id }) => id).filter((id) => !right.includes(id)).slice(0, item.choose ?? 1);
+}
+
 export type SampleOptions = { secondsLeft?: number; blank?: readonly number[]; flagged?: readonly number[] };
 
 /** A fresh sample: 21:40 left, question 23 open, 57 answered. It takes the place of any mock 2 this account has. */
@@ -43,10 +50,7 @@ export function newSample(accountId: string, options: SampleOptions = {}): MockA
   const answers: Progress["answers"] = {};
   for (const [index, item] of items.entries()) {
     if (blank.includes(item.n)) continue;
-    const { question } = served[index];
-    const right = answerKey(item, served[index]).correctOptionIds;
-    const wrong = question.options.map((option) => option.id).filter((option) => !right.includes(option));
-    answers[item.n] = { value: SAMPLE.wrong.includes(item.n) ? wrong.slice(0, item.choose ?? 1) : right, at };
+    answers[item.n] = { value: sampleAnswer(item, served[index], !SAMPLE.wrong.includes(item.n)), at };
   }
   const flags = Object.fromEntries(flagged.map((n) => [n, { value: true, at }]));
   const attempt: MockAttempt = { id, accountId, exam: SAMPLE.exam, number: SAMPLE.number, startedAt: at, endsAt, served, current: SAMPLE.current, answers, flags };
