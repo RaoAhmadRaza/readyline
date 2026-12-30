@@ -60,6 +60,9 @@ function calendarOf(account: Learner, exam: string): Calendar {
   };
 }
 
+/** The learner's date for one exam, now or at another time. */
+export const dayFor = (account: Learner, exam: string, time?: number) => calendarOf(account, exam).dayOf(time);
+
 // ponytail: every sample mock is made of the same 60 questions, so "repeated" would be true after the first. Count them
 // once each mock has its own.
 const toFinished = ({ id, number, result, finishedAt, endsAt }: MockAttempt, dayOf: Calendar["dayOf"]): FinishedMock[] =>
