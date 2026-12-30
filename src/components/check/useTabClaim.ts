@@ -24,16 +24,23 @@ function writeLock(key: string, tab: string) {
   }
 }
 
+/** What a tab can hold. Each has its own key and channel, so a check and a practice set never lock each other. */
+const LOCKS = {
+  check: (id: string) => ({ key: `rl:check-lock:${id}`, channel: `rl-check-${id}` }),
+  practice: (id: string) => ({ key: `rl:practice-lock:${id}`, channel: `rl-practice-${id}` }),
+};
+
 /**
  * One tab runs the check. A tab that opens while another holds a fresh lock loses; "Use this tab instead" takes it
  * back, and the other tab hears it on the BroadcastChannel (or sees the lock change on its next heartbeat).
+ * `id` is the check's exam, or the practice set.
  */
-export function useTabClaim(exam: string) {
+export function useTabClaim(id: string, kind: keyof typeof LOCKS = "check") {
   const [isOwner, setOwner] = useState(true);
   const owns = useRef(true);
   const tab = useRef("");
   const channel = useRef<BroadcastChannel | null>(null);
-  const key = `rl:check-lock:${exam}`;
+  const { key, channel: channelName } = LOCKS[kind](id);
 
   const setIsOwner = useCallback((value: boolean) => {
     owns.current = value;
@@ -48,7 +55,7 @@ export function useTabClaim(exam: string) {
 
   useEffect(() => {
     tab.current = crypto.randomUUID();
-    channel.current = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(`rl-check-${exam}`);
+    channel.current = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(channelName);
     channel.current?.addEventListener("message", (event: MessageEvent<{ type: string; tab: string }>) => {
       if (event.data?.type === "claim" && event.data.tab !== tab.current) setIsOwner(false);
     });
@@ -78,7 +85,7 @@ export function useTabClaim(exam: string) {
       window.removeEventListener("pagehide", release);
       channel.current?.close();
     };
-  }, [exam, key, claim, setIsOwner]);
+  }, [channelName, key, claim, setIsOwner]);
 
   return { isOwner, takeOver: claim };
 }

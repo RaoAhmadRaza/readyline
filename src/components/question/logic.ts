@@ -84,6 +84,7 @@ export const CONTEXT_RULES: Record<QuestionContext, ContextRules> = {
   guide: { hasDontKnow: false, hasCheck: true, hasExplanation: true, hasFlag: false },
   // The mock only saves the selection: no feedback until it is submitted.
   mock: { hasDontKnow: false, hasCheck: false, hasExplanation: false, hasFlag: true },
+  practice: { hasDontKnow: true, hasCheck: true, hasExplanation: true, hasFlag: true },
 };
 
 export function nextLabel(context: QuestionContext, isLast = false): string | null {

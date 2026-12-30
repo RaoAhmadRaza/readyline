@@ -1,6 +1,6 @@
 import type { Token } from "@/components/reading/tokens.generated";
 
-export type QuestionContext = "q1" | "check" | "guide" | "mock";
+export type QuestionContext = "q1" | "check" | "guide" | "mock" | "practice";
 
 export type QuestionOption = { id: string; text: string; isCode?: boolean };
 
