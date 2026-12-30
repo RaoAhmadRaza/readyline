@@ -3,15 +3,18 @@ import "server-only";
 import type { ListedMock, MockListInput } from "@/components/mock-start/types";
 import { getExamPage } from "@/data/exams/pages";
 import type { ExamPageData } from "@/data/exams/types";
+import { boughtAccess } from "@/mocks/checkout/orders";
 import { sampleMocks } from "@/mocks/home";
 import { SAMPLE } from "./bank";
-import { isSampleLearner, mockHistory, SAMPLE_LEARNER, type FinishedMock, type Learner } from "./history";
+import { mockHistory, SAMPLE_LEARNER, type FinishedMock, type Learner } from "./history";
 import { mockLengthMs } from "./logic";
 import { hasSample, type MockAttempt } from "./store";
 
-/** ponytail: nothing stores yet who has paid, so only the sample learner has. Read it from the account once it is there. */
-export const accessOf = (account: Pick<Learner, "email">, exam: string): MockListInput["access"] =>
-  isSampleLearner(account, exam) ? { paidOn: SAMPLE_LEARNER.paidOn } : null;
+/** Paid access that hasn't ended. */
+export function accessOf(account: Learner, exam: string): MockListInput["access"] {
+  const access = boughtAccess(account, exam);
+  return access && { paidOn: access.paidOn };
+}
 
 // Field by field: an attempt holds the 60 questions and the answers.
 const toListed = ({ attempt, n, date, right }: FinishedMock): ListedMock => ({ attempt, n, date, right });
