@@ -45,7 +45,7 @@ export function SummaryCard({ plan, examName, setupHref }: { plan: Plan; examNam
           </Link>
         </p>
       ) : (
-        <p className="pp-summary-foot">Weak sections first, reviews on their dates, mocks in the final two weeks.</p>
+        <p className="pp-summary-foot">Weak sections first, reviews on their dates, mocks near the end.</p>
       )}
     </section>
   );

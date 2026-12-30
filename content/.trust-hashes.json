@@ -1,10 +1,10 @@
 {
   "method": {
-    "updated": "2026-12-21",
-    "hash": "3c91ff71e7ec803d92aa682e932d9540e5a5e86f8b80d4890f993b5d1833f38a"
+    "updated": "2026-12-29",
+    "hash": "16c3ee80a965396c6d48edf175c4c6d2adf639364c9ccd6d44e8455e1632170e"
   },
   "refunds": {
-    "updated": "2026-12-21",
-    "hash": "12c9e57efb171001e05edf8776feab7a1c6149577d546a402172f1bd9e7e1006"
+    "updated": "2026-12-29",
+    "hash": "e9c29e485fe359fb287d06ed7b35b4545213c00829e1c935365f3d77873ecd82"
   }
 }

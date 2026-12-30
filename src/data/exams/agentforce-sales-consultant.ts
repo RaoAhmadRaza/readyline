@@ -28,6 +28,8 @@ export const agentforceSalesConsultant: ExamSource = {
   ],
   // TODO confirm: the official exam guide URL.
   factsSource: { url: "https://trailhead.salesforce.com/credentials", checkedAt: "12 Dec 2026" },
+  // From Salesforce's help page "Schedule a Salesforce Certification Exam", checked 29 Dec 2026.
+  bookingUrl: "https://trailheadacademy.salesforce.com/home",
   // No section page is written yet, so all link to the overview. tests/guide-links.test.mjs says when to change one.
   sections: [
     { name: "Consulting and implementation strategies", weight: 25, approx: 15, guideHref: GUIDE },

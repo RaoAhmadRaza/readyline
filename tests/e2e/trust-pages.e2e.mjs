@@ -228,7 +228,7 @@ test("refunds prints the rule from config; the legal note is dev-only", async ()
   assert.ok(body.includes(`Full refund within ${REFUNDS.windowDays} days if you started fewer than two mocks.`));
   assert.ok(body.includes(`We reply within ${REFUNDS.replyTime}.`));
   assert.ok(body.includes("Account → Receipts → Request refund"));
-  assert.ok(body.includes('"Started a mock" means you opened its first question.'));
+  assert.ok(body.includes('"Started a mock" means you pressed "Start the clock" on it.'));
   assert.ok(!body.includes("Wording to be checked"));
   assert.deepEqual(await page.$$eval("h2", (h2s) => h2s.map((h) => h.textContent)), ["The rule", "How to ask", "How long it takes", "Your access", "Outside the rule"]);
   await page.context().close();
