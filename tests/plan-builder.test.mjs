@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { b2cCommerceDeveloper as exam } from "../src/data/exams/b2c-commerce-developer.ts";
 import { addDays, buildPlan } from "../src/lib/planBuilder.ts";
 import { PLAN_CONFIG } from "../src/lib/planConfig.ts";
+import { QUESTION_BANK } from "../src/config/questionBank.ts";
 
 const APP = "Application development";
 const DATA = "Data management using Business Manager";
@@ -36,10 +37,12 @@ const build = (overrides = {}) =>
     timeZone: "Asia/Karachi",
     today: "2026-12-21",
     config: PLAN_CONFIG,
+    practiceQuestions: QUESTION_BANK.practice,
     topics: TOPICS,
     ...overrides,
   });
 
+const LAST_DAYS = ["2027-01-22", "2027-01-23"];
 const day = (plan, date) => plan.days.find((d) => d.date === date);
 const types = (d) => d.tasks.map(({ type }) => type);
 const studyDays = (plan) => plan.days.filter((d) => !d.isExam);
@@ -68,13 +71,13 @@ test("the reference fixture: 34 days, 6 h 45 a week, the image's reviews, mocks 
     { n: 2, date: "2027-01-16" },
     { n: 3, date: "2027-01-17" },
   ]);
-  assert.deepEqual(types(day(plan, "2027-01-23")), ["reviews"]);
+  for (const date of LAST_DAYS) assert.deepEqual(types(day(plan, date)), ["reviews"], date);
   assert.ok(day(plan, "2027-01-24").isExam);
   assert.deepEqual(plan.weekSummaries.map(({ week }) => week), [2, 3, 4, 5]);
-  assert.equal(plan.weekSummaries[0].label, `${APP} and Setup · 6 h 45 · reviews on 1 day`);
+  assert.equal(plan.weekSummaries[0].label, `${APP} and ${DATA} · 6 h 45 · reviews on 1 day`);
   assert.match(plan.weekSummaries[1].label, /Mock 1 on Sun 10 Jan$/);
   assert.match(plan.weekSummaries[2].label, /Mock 2 on Sat 16 Jan · Mock 3 on Sun 17 Jan$/);
-  assert.equal(plan.weekSummaries[3].label, "Light review · Sat 23 Jan reviews only · Exam on Sun 24 Jan");
+  assert.equal(plan.weekSummaries[3].label, "Light review · Fri 22 Jan and Sat 23 Jan reviews only · Exam on Sun 24 Jan");
   assert.equal(plan.timeShort, undefined);
   assert.equal(plan.mockShortfall, undefined);
 });
@@ -113,27 +116,66 @@ test("rest days are never scheduled", () => {
 test("a review due on a rest day moves to the next study day", () => {
   // Missed on Tue 22 Dec: day 1 is Wed 23 (rest), so it moves to Thu 24; day 3 is Fri 25; day 7 is Tue 29.
   const plan = build({ missed: [{ questionId: "q1", checkedAt: "2026-12-22T10:00:00Z" }] });
-  const reviewDates = plan.days.filter((d) => d.tasks.some(({ type }) => type === "reviews") && d.date !== "2027-01-23").map(({ date }) => date);
+  const reviewDates = plan.days.filter((d) => d.tasks.some(({ type }) => type === "reviews") && d.tasks[0].dueCount).map(({ date }) => date);
   assert.deepEqual(reviewDates, ["2026-12-24", "2026-12-25", "2026-12-29"]);
   assert.ok(!day(plan, "2026-12-23").tasks.length);
 });
 
-test("mocks: only in the final two weeks, on days of 105 minutes or more, never the day before", () => {
+test("mocks: only in the final two weeks, on days of 105 minutes or more, never in the last two days", () => {
   for (const minutes of [WEEK, { ...WEEK, sat: 0, mon: 120, wed: 120 }, { mon: 120, tue: 120, wed: 120, thu: 120, fri: 120, sat: 120, sun: 120 }]) {
     const plan = build({ minutes });
     assert.equal(plan.mocks.length, 3);
     for (const { date } of plan.mocks) {
-      assert.ok(date >= addDays("2027-01-24", -14) && date < "2027-01-23", date);
+      assert.ok(date >= addDays("2027-01-24", -14) && date < LAST_DAYS[0], date);
       assert.ok(day(plan, date).minutes >= 105, date);
       assert.ok(types(day(plan, date)).includes("mock"));
     }
   }
 });
 
+test("the last two days hold reviews only, however long they are", () => {
+  const all = Object.fromEntries(Object.keys(WEEK).map((name) => [name, 120]));
+  for (const plan of [build(), build({ minutes: all }), build({ minutes: all, mode: "focus" }), build({ examDate: "2026-12-23" })]) {
+    const last = studyDays(plan).slice(-2).filter((d) => !d.rest);
+    assert.ok(last.length > 0);
+    for (const d of last) assert.deepEqual(types(d), ["reviews"], d.date);
+  }
+  // A rest day isn't named as a review day.
+  assert.match(build({ minutes: { ...WEEK, fri: 0 } }).weekSummaries.at(-1).label, /^Light review · Sat 23 Jan reviews only · /);
+});
+
+test("the plan never asks for more new questions than the bank has, and no study day is left empty", () => {
+  const all = Object.fromEntries(Object.keys(WEEK).map((name) => [name, 120]));
+  const plans = [build(), build({ minutes: all }), build({ topics: {} }), build({ mode: "focus" }), build({ examDate: null }), build({ result: [], missed: [] })];
+  for (const plan of plans) {
+    for (const { name, weight } of exam.sections) {
+      const asked = plan.days.flatMap(({ tasks }) => tasks).filter((t) => t.type === "drill" && t.section === name).reduce((sum, t) => sum + t.questions, 0);
+      assert.ok(asked <= (QUESTION_BANK.practice * weight) / 100, `${name}: ${asked}`);
+    }
+    for (const d of studyDays(plan)) assert.ok(d.rest || d.tasks.length > 0, `${d.date} is empty`);
+    for (const d of studyDays(plan)) assert.ok(d.tasks.reduce((sum, t) => sum + t.minutes, 0) <= d.minutes, `${d.date} is too long`);
+  }
+});
+
+test("an exam on any weekday keeps three mocks for a learner who is free at weekends only", () => {
+  for (let i = 0; i < 7; i++) {
+    const examDate = addDays("2027-01-24", i);
+    const plan = build({ examDate });
+    assert.equal(plan.mocks.length, 3, examDate);
+    for (const { date } of plan.mocks) assert.ok(date >= addDays(examDate, -16) && date < addDays(examDate, -2), `${examDate}: ${date}`);
+  }
+});
+
+test("a day filled by reviews gets no practice on top", () => {
+  const missed = Array.from({ length: 10 }, (_, i) => ({ questionId: `q${i}`, checkedAt: "2026-12-21T09:00:00Z" }));
+  const plan = build({ missed, minutes: { ...WEEK, tue: 15 } });
+  assert.deepEqual(day(plan, "2026-12-22").tasks, [{ type: "reviews", dueCount: 10, minutes: 15 }]);
+});
+
 test("no long days: no mocks, and the plan says why", () => {
   const plan = build({ minutes: { ...WEEK, sat: 60, sun: 15 } });
   assert.deepEqual(plan.mocks, []);
-  assert.deepEqual(plan.mockShortfall, { needed: 3, scheduled: 0, reason: "No day in your last two weeks has 105 minutes" });
+  assert.deepEqual(plan.mockShortfall, { needed: 3, scheduled: 0, reason: "No day has 105 minutes in the two weeks before your reviews-only days" });
 });
 
 test("time short: coverage under 85% gives the percentage and the earliest date that covers the plan", () => {
@@ -184,7 +226,7 @@ test("an exam 7 days away or less: only the days left, ending on the exam, and n
 test("without a check the sections follow the exam's weights", () => {
   const plan = build({ result: [], missed: [] });
   assert.equal(plan.topSection, APP);
-  assert.ok(plan.days.every((d) => !d.tasks.some(({ type }) => type === "reviews") || d.date === "2027-01-23"));
+  assert.ok(plan.days.every((d) => !d.tasks.some(({ dueCount }) => dueCount)));
 });
 
 test("the week strip's spoken names follow the brief word for word", async () => {

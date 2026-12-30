@@ -303,6 +303,41 @@ describe("taking the mock", { concurrency: 4 }, () => {
     await context.close();
   });
 
+  for (const [name, button] of [["review", "Finish"], ["report", "Report"]]) {
+    it(`a key pressed just as the ${name} opens, before the focus has moved, changes nothing`, async () => {
+      const { page, context } = await openReady();
+      const card = page.locator(".mock-exam-stage .qc-card");
+      const before = [await card.locator("[data-selected]").textContent(), await card.locator("[data-ruled-out]").count(), await legend(page)];
+      const opener = await page.getByRole("button", { name: button }).first().elementHandle();
+      const pressed = await opener.evaluate(async (element) => {
+        document.querySelectorAll(".mock-exam-stage [data-option-id]")[1].focus();
+        const option = document.activeElement;
+        const isThere = new Promise((resolve) => {
+          const watcher = new MutationObserver(() => {
+            if (!document.querySelector("[role='dialog']")) return;
+            watcher.disconnect();
+            const hadFocus = document.activeElement === option;
+            for (const key of ["3", "x", "f", "ArrowDown", "ArrowRight"]) option.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+            resolve(hadFocus);
+          });
+          watcher.observe(document.body, { childList: true, subtree: true });
+        });
+        element.click();
+        return isThere;
+      });
+      assert.equal(pressed, true, "the focus was still on the option");
+      await page.waitForTimeout(200);
+      assert.deepEqual([await card.locator("[data-selected]").textContent(), await card.locator("[data-ruled-out]").count(), await legend(page)], before);
+      // Closed again, the very next key counts: the dialog is still fading out.
+      await page.keyboard.press("Escape");
+      await page.locator("[role='dialog'][data-open]").waitFor({ state: "detached" });
+      await page.locator(".mock-exam-stage [data-option-id]").nth(2).focus();
+      await page.keyboard.press("3");
+      assert.equal(await card.locator(".qc-option[data-selected] .qc-badge").textContent(), "C");
+      await context.close();
+    });
+  }
+
   it("offline: the learner keeps going, and “All answers saved” waits until they are", async () => {
     const { page, context, api } = await openReady({ sample: { blank: [23, 24, 25] } });
     // Everything is loaded early, so every question opens without a connection.

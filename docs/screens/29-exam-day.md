@@ -12,7 +12,7 @@ One page with two faces: **before** the exam date and **after** it.
 1. **Title:** "Your exam is in 7 days." · "Sunday 24 January 2027"
 2. **Book it:** three steps: check your name matches your ID; choose online or a test centre; pick a time when you are usually awake and calm. Button: "Book on the official site", with an icon and the words "opens a new tab". The link comes from the exam's data file.
 3. **The exam in short:** 60 questions, 5 extra that don't count, 105 minutes, pass mark 65%. From the exam's data file, with "Checked on" and its date.
-4. **The last days:** a short list from the plan. "Sat 23 Jan: reviews only, nothing new."
+4. **The last days:** a short list from the plan. "Fri 22 and Sat 23 Jan: reviews only, nothing new."
 5. **In the exam:** three tips: answer every question; flag and move on when stuck; use the last minutes for flagged ones.
 
 Facts about ID, rules and fees change. Link to the official page for them. Don't write them here.

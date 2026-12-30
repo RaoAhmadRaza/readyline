@@ -75,7 +75,7 @@ H1: "Updates." Summary: "What we changed after each Salesforce release and exam 
 H1: "Refunds." Summary: "Full refund within 14 days if you started fewer than two mocks."
 
 Sections:
-1. **The rule**, in one sentence, then what counts: "Started a mock" means you opened its first question.
+1. **The rule**, in one sentence, then what counts: "Started a mock" means you pressed "Start the clock" on it.
 2. **How to ask**: "From your account: Account → Receipts → Request refund. Or email [support address] with your receipt number." No reason required.
 3. **How long**: "We reply within one working day. The money goes back to the card you paid with; your bank decides how long that takes."
 4. **What happens to access**: ends when the refund is issued.

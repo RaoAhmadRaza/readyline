@@ -27,7 +27,7 @@ Title: "Ready to start mock 2?" Four short lines:
 - "You can flag questions and come back."
 - "Lost connection? Your answers are kept on this device and sent when you're back."
 
-If this start affects the refund, say so here: "This is your second mock. After you open it, a refund isn't possible." The rule comes from `src/config/refunds.ts`.
+If this start affects the refund, say so here: "This is your second mock. Once you start the clock, a refund isn't possible." The rule comes from `src/config/refunds.ts`.
 
 Buttons: mint "Start the clock", text "Not now". Focus starts on "Not now".
 

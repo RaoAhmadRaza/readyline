@@ -1,4 +1,5 @@
 // Mock plan storage until Supabase: plans by id, each owned by one guest. Screen 8.
+import { QUESTION_BANK } from "@/config/questionBank";
 import { checkQuestions } from "@/data/checks";
 import { GUEST_COOKIE } from "@/data/checks/sessionStore";
 import { guideFor } from "@/components/guide/load";
@@ -102,6 +103,7 @@ function planFor(exam: ExamPageData, record: Omit<PlanRecord, "plan">, id: strin
     today,
     mode,
     config: PLAN_CONFIG,
+    practiceQuestions: QUESTION_BANK.practice,
     // Published topics only, so a Read task always opens a real page.
     topics: Object.fromEntries((guideFor(exam.slug)?.sections ?? []).map(({ title, topics }) => [title, topics])),
   });

@@ -1,7 +1,9 @@
 // The sample mock's 60 questions WITH their answers. Server only: the browser gets the fields listed in logic.ts toPublic.
 // All original, written for this sample. Every one is a draft: a subject expert must check it before launch.
 import "server-only";
-import type { MockItem, MockSection } from "./logic";
+import { sectionSlug } from "@/components/home-screen/logic";
+import { getExamPage } from "@/data/exams/pages";
+import type { MockItem } from "./logic";
 
 /** What the approved images show, and the numbers in docs/screens/SIGNED-IN.md: submitting as it is gives 47 of 60. */
 export const SAMPLE = {
@@ -14,10 +16,12 @@ export const SAMPLE = {
   wrong: [4, 11, 14, 19, 30, 38, 41, 49, 52, 56],
 };
 
-const APP: MockSection = "Application development";
-const DATA: MockSection = "Data management";
-const SETUP: MockSection = "Setup";
-const SITE: MockSection = "Work with a B2C site";
+/** Section names come from the exam's data, found by their address, so every screen names them alike. */
+const section = (slug: string) => getExamPage(SAMPLE.exam)!.sections.find((candidate) => sectionSlug(candidate) === slug)!.name;
+const APP = section("application-development");
+const DATA = section("data-management");
+const SETUP = section("setup");
+const SITE = section("work-with-a-b2c-site");
 
 type Option = MockItem["options"][number];
 const right = (text: string, reason: string): Option => ({ text, reason, correct: true });
@@ -25,7 +29,7 @@ const wrong = (text: string, reason: string): Option => ({ text, reason });
 /** The option is code, so the card shows it in the code font. */
 const code = (option: Option): Option => ({ ...option, isCode: true });
 
-const q = (n: number, ref: string, section: MockSection, text: string, options: Option[], extra: Pick<MockItem, "choose" | "keepsOrder"> = {}): MockItem => ({
+const q = (n: number, ref: string, section: string, text: string, options: Option[], extra: Pick<MockItem, "choose" | "keepsOrder"> = {}): MockItem => ({
   n, ref, section, text, options, ...extra, draft: true,
 });
 

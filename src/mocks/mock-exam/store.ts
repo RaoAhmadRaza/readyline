@@ -3,19 +3,23 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { MockChange, MockSession } from "@/components/mock-exam/types";
 import { isValidAnswer } from "@/components/question/logic";
+import { QUESTION_BANK } from "@/config/questionBank";
 import { mockItems, SAMPLE } from "./bank";
-import { answerKey, applyChanges, markAll, mockLengthMs, serve, totals, type Progress, type Saved, type ServedQuestion } from "./logic";
+import { answerKey, applyChanges, markAll, mockLengthMs, serve, totals, type ExtraTime, type MockItem, type Progress, type Saved, type ServedQuestion } from "./logic";
 
 export type MockAttempt = Progress & {
   id: string;
   accountId: string;
   exam: string;
   number: number;
+  startedAt: number;
   endsAt: number;
   served: ServedQuestion[];
   current: number;
   /** Set once. Screen 26 reads it; no route returns it before then. */
   result?: ReturnType<typeof totals>;
+  /** Set with the result. A mock that is sent late still ended with its clock. */
+  finishedAt?: number;
 };
 
 // ponytail: one process's memory, lost on restart. Swap for Supabase tables behind these functions.
@@ -26,9 +30,16 @@ const store = (globalStore.__rlMockExams ??= { attempts: new Map(), samples: new
 
 export const hasSample = () => process.env.NODE_ENV !== "production";
 
+/** A right or a wrong answer to one sample question, with the ids this attempt uses. */
+export function sampleAnswer(item: MockItem, served: ServedQuestion, isRight: boolean) {
+  const right = answerKey(item, served).correctOptionIds;
+  if (isRight) return right;
+  return served.question.options.map(({ id }) => id).filter((id) => !right.includes(id)).slice(0, item.choose ?? 1);
+}
+
 export type SampleOptions = { secondsLeft?: number; blank?: readonly number[]; flagged?: readonly number[] };
 
-/** Replaces this account's sample with a fresh one: 21:40 left, question 23 open, 57 answered. */
+/** A fresh sample: 21:40 left, question 23 open, 57 answered. It takes the place of any mock 2 this account has. */
 export function newSample(accountId: string, options: SampleOptions = {}): MockAttempt {
   const { secondsLeft = SAMPLE.secondsLeft, blank = SAMPLE.blank, flagged = SAMPLE.flagged } = options;
   const id = randomUUID();
@@ -39,19 +50,39 @@ export function newSample(accountId: string, options: SampleOptions = {}): MockA
   const answers: Progress["answers"] = {};
   for (const [index, item] of items.entries()) {
     if (blank.includes(item.n)) continue;
-    const { question } = served[index];
-    const right = answerKey(item, served[index]).correctOptionIds;
-    const wrong = question.options.map((option) => option.id).filter((option) => !right.includes(option));
-    answers[item.n] = { value: SAMPLE.wrong.includes(item.n) ? wrong.slice(0, item.choose ?? 1) : right, at };
+    answers[item.n] = { value: sampleAnswer(item, served[index], !SAMPLE.wrong.includes(item.n)), at };
   }
   const flags = Object.fromEntries(flagged.map((n) => [n, { value: true, at }]));
-  const attempt: MockAttempt = { id, accountId, exam: SAMPLE.exam, number: SAMPLE.number, endsAt, served, current: SAMPLE.current, answers, flags };
+  const attempt: MockAttempt = { id, accountId, exam: SAMPLE.exam, number: SAMPLE.number, startedAt: at, endsAt, served, current: SAMPLE.current, answers, flags };
 
-  const old = store.samples.get(accountId);
-  if (old) store.attempts.delete(old);
+  for (const old of attemptsOf(accountId)) if (old.exam === SAMPLE.exam && old.number === SAMPLE.number) store.attempts.delete(old.id);
   store.samples.set(accountId, id);
   store.attempts.set(id, attempt);
   return attempt;
+}
+
+/** This account's attempts, the newest first. There is one for each exam and number. */
+export const attemptsOf = (accountId: string) =>
+  [...store.attempts.values()].filter((attempt) => attempt.accountId === accountId).toSorted((a, b) => b.startedAt - a.startedAt);
+
+export type StartResult = { attempt: MockAttempt; isNew: boolean } | { refused: "changed" };
+
+/**
+ * Starts mock `number`, or returns it when it is already open. `next` is the only number that may start. There is no
+ * `await` in here, so two requests can't both start one; with a database, a unique key on account, exam and number does
+ * that, together with one open attempt for each account.
+ */
+export function startMock(accountId: string, exam: string, number: number, next: number, extraTime: ExtraTime = 0): StartResult {
+  const open = attemptsOf(accountId).find(({ result }) => !result);
+  if (open && open.exam === exam && open.number === number) return { attempt: open, isNew: false };
+  if (open || number !== next || number > QUESTION_BANK.mocks) return { refused: "changed" };
+  const id = randomUUID();
+  const startedAt = Date.now();
+  // ponytail: one draft set of 60, so every mock serves it with its options in another order. Give each number its own.
+  const served = serve(mockItems(exam), id);
+  const attempt: MockAttempt = { id, accountId, exam, number, startedAt, endsAt: startedAt + mockLengthMs(extraTime), served, current: 1, answers: {}, flags: {} };
+  store.attempts.set(id, attempt);
+  return { attempt, isNew: true };
 }
 
 /** This account's attempt, or null: one that doesn't exist and one that belongs to someone else look the same. */
@@ -103,5 +134,5 @@ export function finishAttempt(id: string) {
   const complete = Object.fromEntries(
     Object.entries<Saved<string[]>>(attempt.answers).filter(([n, { value }]) => isValidAnswer(value, attempt.served[Number(n) - 1].question)),
   );
-  store.attempts.set(id, { ...attempt, result: totals(markAll(mockItems(), attempt.served, complete)) });
+  store.attempts.set(id, { ...attempt, result: totals(markAll(mockItems(attempt.exam), attempt.served, complete)), finishedAt: Math.min(Date.now(), attempt.endsAt) });
 }

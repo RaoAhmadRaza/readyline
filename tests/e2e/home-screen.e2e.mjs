@@ -226,9 +226,11 @@ describe("home screen", { concurrency: 4 }, () => {
     page.on("request", (request) => (reads += Number(new URL(request.url()).pathname === "/home")));
     await page.clock.fastForward("02:00");
     assert.equal(reads, 0, "not on the same day");
+    const read = page.waitForRequest((request) => new URL(request.url()).pathname === "/home");
     await page.clock.fastForward("24:00:00");
+    await read;
     await page.waitForTimeout(500);
-    assert.equal(reads, 1);
+    assert.equal(reads, 1, "once");
     await ctx.close();
   });
 
