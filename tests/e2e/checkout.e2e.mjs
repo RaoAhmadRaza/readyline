@@ -362,6 +362,8 @@ describe("for everyone", () => {
       await page.setViewportSize({ width, height });
       for (const url of [SAMPLE, `${CHECKOUT}&sample=guest`, `${DONE}?sample=paid`, `${DONE}?sample=slow`, RECEIPT]) {
         await page.goto(url);
+        // Open, so the company fields are measured as a learner sees them.
+        await page.evaluate(() => document.querySelectorAll("main details").forEach((details) => (details.open = true)));
         const { over, small, short } = await page.evaluate(() => ({
           over: document.documentElement.scrollWidth - innerWidth,
           small: [...document.querySelectorAll("main *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map((e) => e.textContent),
