@@ -15,8 +15,8 @@ The guest sees the **whole first week in full** and a **summary of the rest**. N
 1. Days with 0 minutes are rest days.
 2. Weak sections first, in points-at-risk order, with more time to bigger risks.
 3. Missed-question reviews on their 1, 3 and 7-day dates.
-4. The three full mocks in the final two weeks, on days with at least 105 minutes; if no such day exists, the plan says so.
-5. The last day before the exam is light: reviews only.
+4. The three full mocks in the final two weeks (up to two days sooner if they don't fit), on days with at least 105 minutes; if no such day exists, the plan says so.
+5. The last two days before the exam are light: reviews only.
 6. If the time available is short of what the plan needs, it says so and offers the best partial plan or a later date. The "minutes needed" figure is a proposal to tune with real learners, and the method page says so.
 
 ## Content, top to bottom

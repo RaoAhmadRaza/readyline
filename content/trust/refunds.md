@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-21
+updated: 2026-12-29
 eyebrow: "Refunds"
 title: "Refunds."
 summary: "Full refund within {windowDays} days if you started fewer than {mockLimit} mocks."
@@ -9,7 +9,7 @@ summary: "Full refund within {windowDays} days if you started fewer than {mockLi
 
 > Full refund within {windowDays} days of paying, if you started fewer than {mockLimit} full mocks.
 
-"Started a mock" means you opened its first question.
+"Started a mock" means you pressed "Start the clock" on it.
 
 ## How to ask {#ask}
 

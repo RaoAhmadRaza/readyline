@@ -106,7 +106,7 @@ With three mocks, a learner can fail one and still show two good results in a ro
 ### Step 4. Plan and account
 
 - Two questions: exam date, and time available on each weekday. "No date yet" is a valid answer.
-- The result is a day-by-day plan: weak sections first, reviews on their dates, mocks in the final two weeks.
+- The result is a day-by-day plan: weak sections first, reviews on their dates, mocks in the final two weeks, or up to two days sooner if they don't fit.
 - If there is too little time, it says so and offers the best partial plan or a later date.
 - Creating a free account saves the plan. Guest answers move into it.
 - The plan adapts after missed days. It can be added to the learner's calendar.

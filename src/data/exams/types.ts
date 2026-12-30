@@ -26,6 +26,8 @@ export interface ExamPageData {
   factsCheckedAt: string;
   facts: { label: string; value: string | null }[];
   factsSource: { url: string; checkedAt: string };
+  /** Where a learner books the real exam. */
+  bookingUrl: string;
   /** Sorted by weight, largest first. */
   sections: ExamSection[];
   sectionsNote?: string;

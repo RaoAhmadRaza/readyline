@@ -23,6 +23,8 @@ export type BuildInput = {
   today: string;
   mode?: PlanMode;
   config: PlanConfig;
+  /** Practice questions written for this exam, shared between its sections by exam weight. */
+  practiceQuestions: number;
   /** Guide topics per section name, in reading order. */
   topics: Record<string, { id: string; title: string }[]>;
 };
@@ -96,6 +98,7 @@ export function hoursLabel(minutes: number) {
 export const daysWithMinutes = (n: number) => (n === 0 ? "No day" : `Only ${n} ${n === 1 ? "day" : "days"}`);
 
 const roundTo5 = (value: number) => Math.max(ROUND_TO, Math.round(value / ROUND_TO) * ROUND_TO);
+const floorTo5 = (value: number) => Math.floor(value / ROUND_TO) * ROUND_TO;
 
 /** Study minutes from `from` up to (not including) `to`. */
 const minutesBetween = (from: string, to: string, minutes: Record<Weekday, number>) => {
@@ -140,14 +143,19 @@ function reviewsByDate(input: BuildInput, end: string) {
 }
 
 function pickMocks(input: BuildInput, end: string) {
-  const { mockMinutes, mockWindowDays, mocks } = input.config;
-  const dayBefore = addDays(end, -1);
-  const windowStart = addDays(end, -mockWindowDays) > input.today ? addDays(end, -mockWindowDays) : input.today;
-  const candidates: string[] = [];
-  for (let date = windowStart; date < dayBefore; date = addDays(date, 1)) {
-    if (input.minutes[weekdayOf(date)] >= mockMinutes) candidates.push(date);
-  }
-  const dates = spread(candidates, mocks);
+  const { mockMinutes, mockWindowDays, mocks, reviewOnlyDays } = input.config;
+  const lastDays = addDays(end, -reviewOnlyDays);
+  const longDays = (windowDays: number) => {
+    const windowStart = addDays(end, -windowDays);
+    const candidates: string[] = [];
+    for (let date = windowStart > input.today ? windowStart : input.today; date < lastDays; date = addDays(date, 1)) {
+      if (input.minutes[weekdayOf(date)] >= mockMinutes) candidates.push(date);
+    }
+    return candidates;
+  };
+  // An exam on a Monday loses its last weekend to reviews, so the window may open that much sooner.
+  const usual = longDays(mockWindowDays);
+  const dates = spread(usual.length < mocks ? longDays(mockWindowDays + reviewOnlyDays) : usual, mocks);
   return dates.map((date, i) => ({ n: i + 1, date }));
 }
 
@@ -159,12 +167,15 @@ function makeAllocator(input: BuildInput) {
   const assigned = new Map(sections.map(({ name }) => [name, 0]));
   const reads = new Map(sections.map(({ name }) => [name, 0]));
   const drills = new Map(sections.map(({ name }) => [name, 0]));
+  // New questions still unasked in each section. A section with none left, and nothing to read, is finished.
+  const left = new Map(input.exam.sections.map(({ name, weight }) => [name, floorTo5((input.practiceQuestions * weight) / 100)]));
   let total = 0;
 
   return (slotMinutes: number, usedToday: Set<string>): Task | null => {
     // In focus mode the smaller sections still get their one Read, if the guide has one for them.
     const canRead = (name: string) => reads.get(name) === 0 && (input.topics[name] ?? []).length > 0;
-    const open = sections.filter(({ name }) => !usedToday.has(name) && (!focus || focus.has(name) || canRead(name)));
+    const hasNew = (name: string) => (left.get(name) ?? 0) > 0 || (reads.get(name) ?? 0) < (input.topics[name] ?? []).length;
+    const open = sections.filter(({ name }) => !usedToday.has(name) && (focus && !focus.has(name) ? canRead(name) : hasNew(name)));
     if (!open.length) return null;
     const behind = ({ name, weight }: { name: string; weight: number }) =>
       (weight / totalWeight) * (total + slotMinutes) - (assigned.get(name) ?? 0);
@@ -174,10 +185,15 @@ function makeAllocator(input: BuildInput) {
     const readCount = reads.get(name) ?? 0;
     const drillCount = drills.get(name) ?? 0;
     const isFocusOnly = focus !== null && !focus.has(name);
-    const shouldRead = readCount < topics.length && (isFocusOnly || readCount <= drillCount / 2);
+    const questionsLeft = left.get(name) ?? 0;
+    const shouldRead = readCount < topics.length && (isFocusOnly || !questionsLeft || readCount <= drillCount / 2);
+    const { drillMinutesPerQuestion } = input.config;
+    const wanted = roundTo5(slotMinutes / drillMinutesPerQuestion);
+    const questions = Math.min(wanted, questionsLeft);
+    const minutes = shouldRead || questions === wanted ? slotMinutes : Math.ceil(questions * drillMinutesPerQuestion);
 
-    assigned.set(name, (assigned.get(name) ?? 0) + slotMinutes);
-    total += slotMinutes;
+    assigned.set(name, (assigned.get(name) ?? 0) + minutes);
+    total += minutes;
     usedToday.add(name);
     if (shouldRead) {
       reads.set(name, readCount + 1);
@@ -186,14 +202,16 @@ function makeAllocator(input: BuildInput) {
       return { type: "read", section: name, topic: topic.title, href: `${section?.guideHref ?? ""}#${topic.id}`, minutes: slotMinutes };
     }
     drills.set(name, drillCount + 1);
-    return { type: "drill", section: name, questions: roundTo5(slotMinutes / input.config.drillMinutesPerQuestion), minutes: slotMinutes };
+    left.set(name, questionsLeft - questions);
+    return { type: "drill", section: name, questions, minutes };
   };
 }
 
-function weekLabel(days: PlanDay[], end: string, isTarget: boolean, mocks: Plan["mocks"]) {
+function weekLabel(days: PlanDay[], end: string, isTarget: boolean, mocks: Plan["mocks"], reviewOnly: string[]) {
   const inWeek = (date: string) => days.some((day) => day.date === date);
   if (inWeek(end)) {
-    return ["Light review", `${shortDate(addDays(end, -1))} reviews only`, `${isTarget ? "Target" : "Exam"} on ${shortDate(end)}`].join(" · ");
+    const only = reviewOnly.length ? `${reviewOnly.map(shortDate).join(" and ")} reviews only` : "";
+    return ["Light review", only, `${isTarget ? "Target" : "Exam"} on ${shortDate(end)}`].filter(Boolean).join(" · ");
   }
   const bySection = new Map<string, number>();
   for (const task of days.flatMap(({ tasks }) => tasks)) {
@@ -226,7 +244,7 @@ export function buildPlan(input: BuildInput): Plan {
   const { config, today } = input;
   const isTarget = input.examDate === null;
   const end = input.examDate ?? addDays(today, config.targetWeeksNoDate * WEEK);
-  const dayBefore = addDays(end, -1);
+  const lastDays = addDays(end, -config.reviewOnlyDays);
   const reviews = reviewsByDate(input, end);
   const mocks = pickMocks(input, end);
   const allocate = makeAllocator(input);
@@ -240,7 +258,7 @@ export function buildPlan(input: BuildInput): Plan {
 
     const dueCount = reviews.get(date) ?? 0;
     const reviewMinutes = Math.ceil(dueCount * config.reviewMinutesPerQuestion);
-    if (date === dayBefore) {
+    if (date >= lastDays) {
       day.tasks.push({ type: "reviews", dueCount, minutes });
       continue;
     }
@@ -251,19 +269,22 @@ export function buildPlan(input: BuildInput): Plan {
       continue;
     }
     const free = minutes - (dueCount ? reviewMinutes : 0);
-    const slots = Math.min(minutes >= config.twoTaskMinutes ? 2 : 1, 2 - day.tasks.length);
+    const slots = free <= 0 ? 0 : Math.min(minutes >= config.twoTaskMinutes ? 2 : 1, 2 - day.tasks.length);
     const usedToday = new Set<string>();
     for (let slot = 0; slot < slots; slot++) {
       const task = allocate(Math.floor(free / slots), usedToday);
       if (task) day.tasks.push(task);
     }
+    // Nothing new is left to read or practise: the day is for reviews.
+    if (!day.tasks.length) day.tasks.push({ type: "reviews", dueCount, minutes });
   }
 
   const daysToGo = daysBetween(today, end);
   const weekSummaries: Plan["weekSummaries"] = [];
   if (daysToGo > WEEK) {
+    const reviewOnly = days.filter(({ date, rest, isExam }) => date >= lastDays && !rest && !isExam).map(({ date }) => date);
     for (let week = 2; (week - 1) * WEEK < days.length; week++) {
-      weekSummaries.push({ week, label: weekLabel(days.slice((week - 1) * WEEK, week * WEEK), end, isTarget, mocks) });
+      weekSummaries.push({ week, label: weekLabel(days.slice((week - 1) * WEEK, week * WEEK), end, isTarget, mocks, reviewOnly) });
     }
   }
 
@@ -273,7 +294,7 @@ export function buildPlan(input: BuildInput): Plan {
       ? {
           needed: config.mocks,
           scheduled: mocks.length,
-          reason: `${daysWithMinutes(mocks.length)} in your last two weeks ${mocks.length === 1 || mocks.length === 0 ? "has" : "have"} ${config.mockMinutes} minutes`,
+          reason: `${daysWithMinutes(mocks.length)} ${mocks.length > 1 ? "have" : "has"} ${config.mockMinutes} minutes in the two weeks before your reviews-only days`,
         }
       : undefined;
   const timeShort = timeCheck(input, end);

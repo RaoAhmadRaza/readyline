@@ -35,7 +35,7 @@
 
 ## Sample data
 
-Today Thu 14 Jan: reviews (6), then 20 Setup questions. Sat 16 Jan: mock 2. Sun 17 Jan: mock 3. Sat 23 Jan: reviews only. Sun 24 Jan: exam.
+Today Thu 14 Jan: reviews (6), then 20 Setup questions. Sat 16 Jan: mock 2. Sun 17 Jan: mock 3. Fri 22 and Sat 23 Jan: reviews only. Sun 24 Jan: exam.
 
 ## Images to make
 

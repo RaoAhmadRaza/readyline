@@ -226,10 +226,10 @@ These are the fixture values the designs use. Real exam facts (pass marks, quest
 - **Points at risk example:** App development 32 exam questions × 30% missed ≈ 10; Setup 7 × 60% ≈ 4. Formula: points at risk = exam questions × share you miss.
 - **Check result sample:** 6/10, points at risk 13 / 7 / 5 / 0 (total 25, sum of rounded values). Landing section 2 used −10 / −4 / −3 / −1 (offered to align; not decided).
 - **Mocks and LCD:** LCD sample 47/60 → 50/60 after improvement; mock grid sample flagged 07, 14, 23, 27, 52; blank 33, 46, 59; current 23; timer 00:21:40; submit → 47/60; progress 312 → 332 of 400.
-- **Plan fixture:** today Mon 21 Dec 2026, exam Sun 24 Jan 2027 (34 days); minutes Mon 45 · Tue 45 · Wed 0 · Thu 45 · Fri 30 · Sat 120 · Sun 120 (6 h 45 a week); mocks Sun 10 Jan, Sat 16 Jan, Sun 17 Jan; Sat 23 Jan reviews only; a mock needs a day with ≥ 105 minutes.
+- **Plan fixture:** today Mon 21 Dec 2026, exam Sun 24 Jan 2027 (34 days); minutes Mon 45 · Tue 45 · Wed 0 · Thu 45 · Fri 30 · Sat 120 · Sun 120 (6 h 45 a week); mocks Sun 10 Jan, Sat 16 Jan, Sun 17 Jan; Fri 22 and Sat 23 Jan reviews only; a mock needs a day with ≥ 105 minutes.
 - **Reviews of missed questions:** after 1, 3 and 7 days; a wrong answer goes back to 1 day.
 - **Price:** $24 per exam placeholder (spec range $19–29), one payment, 12 months of access, nothing renews.
-- **Refunds:** full refund within 14 days if fewer than two mocks started ("started" = opened its first question). Path: Account → Receipts → Request refund.
+- **Refunds:** full refund within 14 days if fewer than two mocks started ("started" = pressed "Start the clock"). Path: Account → Receipts → Request refund.
 - **Guests:** progress kept on the device, 30 days after the last answer (`GUEST_TTL_DAYS = 30`).
 - **Reference codes:** `#B2C-0142` (Application development; question "A new cartridge's templates never render on the storefront. Where is the cartridge path set?"; correction: "Option C's reason said dw.json sets the cartridge path."), `#B2C-0217` (Data management; outdated source link; Winter '27 recheck), `#B2C-0325` (rescored yes, 27 Nov 2026).
 - **Releases:** Summer '26 ✓, Winter '27 ✓, Spring '27 in review. Sample recheck counts "60 rechecked · 2 updated · 0 retired · 12 added" (samples; real counts are computed).
