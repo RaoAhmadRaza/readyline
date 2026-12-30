@@ -21,8 +21,19 @@ import { useMockQuestions } from "./useMockQuestions";
 
 const DESKTOP = "(min-width: 1024px)";
 const TEXT_ENTRY = "input:not([type='radio'], [type='checkbox']), textarea, select, [contenteditable]:not([contenteditable='false'])";
-/** Any dialog, wherever the focus is: ours, or the report. */
-const isDialogOpen = () => document.querySelector("[role='dialog']") !== null;
+/** Any dialog, wherever the focus is: ours, or the report. Not one on a page the learner left: Next keeps those in memory, hidden. */
+const isDialogShown = (state = "") =>
+  [...document.querySelectorAll(`[role='dialog']${state}`)].some((dialog) => dialog.getClientRects().length > 0);
+/**
+ * The focus reaches a dialog a moment after it opens. Until then the card still has it, and a key would change the answer
+ * behind the dialog. Escape and Tab belong to the dialog.
+ */
+function keepFromCard(event: KeyboardEvent) {
+  if (event.key === "Escape" || event.key === "Tab" || !isDialogShown("[data-open]")) return;
+  if (event.target instanceof Element && event.target.closest("[role='dialog']")) return;
+  event.preventDefault();
+  event.stopPropagation();
+}
 const questionText = () => document.querySelector<HTMLElement>(".mock-exam-stage .qc-text");
 const NO_NEEDS: number[] = [];
 
@@ -86,7 +97,7 @@ export function MockRunner({ exam, attempt }: Props) {
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (!isWorking || event.metaKey || event.ctrlKey || event.altKey) return;
     const target = event.target instanceof HTMLElement ? event.target : document.body;
-    if (isDialogOpen() || target.closest(TEXT_ENTRY)) return;
+    if (isDialogShown() || target.closest(TEXT_ENTRY)) return;
     const isInGrid = target.closest(".mock-exam-grid") !== null;
     if (event.key === "Escape" && isInGrid) return questionText()?.focus();
     // The card marks the arrows with preventDefault, so `defaultPrevented` says nothing about whether to act.
@@ -103,7 +114,12 @@ export function MockRunner({ exam, attempt }: Props) {
   useEffect(() => {
     const listener = (event: KeyboardEvent) => onKey(event);
     document.addEventListener("keydown", listener);
-    return () => document.removeEventListener("keydown", listener);
+    // On the way down, before the card and its options hear the key.
+    window.addEventListener("keydown", keepFromCard, true);
+    return () => {
+      document.removeEventListener("keydown", listener);
+      window.removeEventListener("keydown", keepFromCard, true);
+    };
   }, []);
 
   // ---------- Finishing

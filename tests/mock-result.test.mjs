@@ -16,7 +16,7 @@ const B2C = getExamPage("b2c-commerce-developer");
 const SALES = getExamPage("agentforce-sales-consultant");
 const [ONE, TWO, THREE] = sampleMocks(B2C);
 const PATH = "/exams/b2c-commerce-developer";
-const learner = (id, inputs) => ({ id, plans: inputs ? { [B2C.slug]: { inputs } } : {} });
+const learner = (id, inputs) => ({ id, email: `${id}@example.com`, plans: inputs ? { [B2C.slug]: { inputs } } : {} });
 
 const view = (mocks, rest = {}) =>
   resultView({ exam: B2C, mocks, attempt: "a1", total: 60, today: mocks.at(-1).date, examDate: null, mocksLeft: 3 - mocks.length, newerUrl: null, ...rest });
