@@ -5,9 +5,11 @@ import { test } from "node:test";
 import "./helpers/resolve-ts.mjs";
 
 const { examDayView, examFacts, inDays, lastDays, longDate, lowest, newOutcome, nextStep, readPercent } = await import("@/components/exam-day/logic");
+const { homeState } = await import("@/components/home-screen/logic");
 const { emptyMinutes } = await import("@/components/plan/logic");
 const { getExamPage } = await import("@/data/exams/pages");
 const { EXAM_DAY_SAMPLES, examDayFacts, examDaySample, moveExamDate, saveOutcome } = await import("@/mocks/exam-day/facts");
+const { homeFacts } = await import("@/mocks/home");
 const { newPlan } = await import("@/mocks/planStore");
 
 const B2C = "b2c-commerce-developer";
@@ -156,6 +158,14 @@ test("a new date moves the plan; a date that can't be used doesn't", () => {
   assert.deepEqual([moved.title, moved.date, moved.days.at(-1).day], ["Your exam is in 13 days.", "Sunday 7 February 2027", "Sun 7 Feb"]);
   assert.equal(moveExamDate(account, exam, "not-yet", null), "saved");
   assert.equal(see(account, "not-yet").face, "no-date");
+});
+
+test("home asks once: not again after an answer", (t) => {
+  clock(t);
+  const account = learner("home");
+  assert.equal(homeState(homeFacts(account, exam)), "after");
+  saveOutcome(account, exam, null, EXAM_DATE, newOutcome("not-this-time"));
+  assert.equal(homeState(homeFacts(account, exam)), "after-closed");
 });
 
 // ---------------------------------------------------------------- Samples and promises
