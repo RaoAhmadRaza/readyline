@@ -15,11 +15,15 @@ type Props = {
   onReport: (button: HTMLButtonElement) => void;
   /** The Flag button. Beside it, Report is a word without its own flag icon. */
   flag?: ReactNode;
+  /** The Save button, in practice. */
+  save?: ReactNode;
+  /** "Review · 3 days later" */
+  review?: string;
 };
 
 const NONE = {};
 
-export function MetaRow({ section, title, questionRef, onReport, flag }: Props) {
+export function MetaRow({ section, title, questionRef, onReport, flag, save, review }: Props) {
   /** Reported from this device in the last 24 hours. */
   const isReported = questionRef in useSyncExternalStore(subscribeReported, shownReported, () => NONE);
   const [note, setNote] = useState<string | null>(null);
@@ -37,11 +41,16 @@ export function MetaRow({ section, title, questionRef, onReport, flag }: Props) 
     );
 
   return (
-    <div className="qc-meta" data-flag={flag ? true : undefined}>
+    <div className="qc-meta" data-flag={flag ? true : undefined} data-save={save ? true : undefined}>
       {title ? (
         <div>
           <h2 className="qc-heading">{title}</h2>
           {section && <span className="qc-section">{section}</span>}
+        </div>
+      ) : review ? (
+        <div className="qc-meta-start">
+          {section && <span className="qc-section">{section}</span>}
+          <span className="qc-review">{review}</span>
         </div>
       ) : (
         section && <span className="qc-section">{section}</span>
@@ -65,6 +74,7 @@ export function MetaRow({ section, title, questionRef, onReport, flag }: Props) 
             <span className="qc-report-label">Report</span>
           </button>
         )}
+        {save}
         {flag}
       </div>
     </div>

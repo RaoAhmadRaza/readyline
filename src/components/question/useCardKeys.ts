@@ -7,14 +7,16 @@ type Handlers = {
   onRuleOut: (optionId: string) => void;
   /** Only while the card shows its Flag button. */
   onFlag?: () => void;
-  onEnter: () => void;
+  /** Only while the card shows its Save button. */
+  onSave?: () => void;
+  onEnter: (isRepeat: boolean) => void;
   onAnyKey: () => void;
 };
 
 const TEXT_ENTRY = "input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='dialog']";
 
 /**
- * 1–6 pick, X rules out the focused option, F flags (mock), ↑/↓ move (Base UI does it for one answer), Enter checks or goes on.
+ * 1–6 pick, X rules out the focused option, F flags (mock, practice), S saves (practice), ↑/↓ move (Base UI does it for one answer), Enter checks or goes on.
  * Listens on the page so keys work before anything is focused, but only one card answers: the one holding focus,
  * or the first card when focus is outside every card. Ignored while typing or inside a dialog.
  */
@@ -46,6 +48,10 @@ export function useCardKeys(card: RefObject<HTMLDivElement | null>, handlers: Ha
       if (!handlers.onFlag) return;
       event.preventDefault();
       if (!event.repeat) handlers.onFlag(); // holding F must not flicker the flag
+    } else if (key === "s" || key === "S") {
+      if (!handlers.onSave) return;
+      event.preventDefault();
+      if (!event.repeat) handlers.onSave();
     } else if ((key === "ArrowDown" || key === "ArrowUp") && question.mode === "multi" && focused >= 0) {
       event.preventDefault();
       rows[(focused + (key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length].focus();
@@ -53,7 +59,7 @@ export function useCardKeys(card: RefObject<HTMLDivElement | null>, handlers: Ha
       // A focused link or button does its own thing.
       if (target.closest("a, button")) return;
       event.preventDefault();
-      handlers.onEnter();
+      handlers.onEnter(event.repeat);
     }
   });
 
