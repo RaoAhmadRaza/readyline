@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AppTopBar } from "@/components/app-bar/AppTopBar";
 import { Checkout } from "@/components/checkout/Checkout";
 import { fullDate } from "@/components/checkout/logic";
+import { Look } from "@/components/look/Look";
 import { products } from "@/data/products";
 import { boughtAccess, confirmingOrder, draftFor, quoteFor } from "@/mocks/checkout/orders";
 import { COUNTRIES, countryName } from "@/mocks/checkout/tax";
@@ -42,6 +43,7 @@ export default async function Page({ searchParams }: PageProps<"/checkout">) {
   const hasQuoteFailed = sampleName === "tax";
   return (
     <>
+      <Look />
       <AppTopBar backHref={learner && exams?.length === 1 ? `/exams/${exams[0]}/mocks` : "/pricing"} backLabel="Back" context="Checkout" contextNarrow="Checkout" />
       <Checkout
         exams={exams}

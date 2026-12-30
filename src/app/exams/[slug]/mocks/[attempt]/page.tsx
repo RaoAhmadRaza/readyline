@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Look } from "@/components/look/Look";
 import { MockRunner } from "@/components/mock-exam/MockRunner";
 import { exams } from "@/data/exams";
 import { requireAccount } from "@/mocks/learner";
@@ -19,5 +20,10 @@ export default async function Page({ params }: PageProps<"/exams/[slug]/mocks/[a
   const { slug, attempt } = await params;
   const exam = examFor(slug);
   if (!exam) notFound();
-  return <MockRunner key={attempt} exam={{ slug: exam.slug, name: exam.name }} attempt={attempt} />;
+  return (
+    <>
+      <Look />
+      <MockRunner key={attempt} exam={{ slug: exam.slug, name: exam.name }} attempt={attempt} />
+    </>
+  );
 }

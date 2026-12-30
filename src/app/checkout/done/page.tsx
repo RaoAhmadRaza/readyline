@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { AppTopBar } from "@/components/app-bar/AppTopBar";
 import { Done, type DoneView } from "@/components/checkout/Done";
 import { checkoutPath, NOTICE, SLOW_AFTER_MS } from "@/components/checkout/logic";
+import { Look } from "@/components/look/Look";
 import { loginPath, nextPath } from "@/lib/nextPath";
 import type { Account } from "@/mocks/auth";
 import { getOrder, getReceipt, sampleReceipt, type Order } from "@/mocks/checkout/orders";
@@ -48,6 +49,7 @@ export default async function Page({ searchParams }: PageProps<"/checkout/done">
   }
   return (
     <>
+      <Look />
       <AppTopBar backHref="/home" backLabel="Home" context="Checkout" contextNarrow="Checkout" />
       <main className="checkout">
         <div className="checkout-in">

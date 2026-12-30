@@ -8,6 +8,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { flushSync } from "react-dom";
 import { FieldError, Notice } from "@/components/contact/parts";
 import { isRef, maskEmail, normalizeRef } from "@/components/contact/rules";
+import { wantsLessMovement } from "@/components/look/lookSettings";
 import { CheckIcon, InfoIcon } from "@/components/question/icons";
 import { useMockSession } from "@/mocks/session";
 import { keep, letGo, markReported, recentSends, recordSend, refreshReported, sendReport, settle, wasReported } from "./device";
@@ -340,7 +341,7 @@ function useEaseHeight(popup: RefObject<HTMLDivElement | null>, phase: Phase) {
     if (!node) return;
     const { phase: before, height } = last.current;
     const isSwap = before === "sending" && phase !== "form" && phase !== "sending";
-    if (isSwap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (isSwap && !wantsLessMovement()) {
       node.animate([{ height: `${height}px` }, { height: `${node.offsetHeight}px` }], { duration: RESIZE_MS, easing: "ease-out" });
     }
     last.current = { phase, height: node.offsetHeight };

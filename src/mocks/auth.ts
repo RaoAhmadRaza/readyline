@@ -88,6 +88,11 @@ function openSession(accountId: string, now: number) {
 
 export const endSession = (sessionToken: string | undefined) => sessionToken !== undefined && store.sessions.delete(sessionToken);
 
+/** Logs this account out on every device. */
+export function endEverySession(accountId: string) {
+  for (const [token, session] of store.sessions) if (session.accountId === accountId) store.sessions.delete(token);
+}
+
 function pruneTokens(now: number) {
   for (const [token, link] of store.tokens) if (tokenStatus(link, now, LINK_TTL_MS) !== "ok") store.tokens.delete(token);
 }
@@ -245,6 +250,68 @@ export function resolvePlanChoice(accountId: string, exam: string | null, choice
     forgetGuest(pending.guestId);
   }
   return { nextExam, guestId: pending.guestId };
+}
+
+// ---------- A new email address (screen 23)
+
+type EmailToken = LinkToken & { accountId: string; email: string };
+const emailHolder = globalThis as typeof globalThis & { __rlEmailLinks?: Map<string, EmailToken> };
+const emailTokens = (emailHolder.__rlEmailLinks ??= new Map());
+
+/**
+ * Mails a single-use link to the new address, and the old one keeps working until that link is used. The answer never
+ * says that an address already has an account: only whoever opens the link finds out. A second request replaces the first.
+ */
+export async function requestEmailChange(account: Pick<Account, "id">, input: { email: string; origin: string; ip: string }, now = Date.now()): Promise<SendResult> {
+  const email = normalizeEmail(input.email);
+  if (!countSend(email, account.id, input.ip, now)) return { ok: false, error: "rate_limited" };
+  const token = newToken();
+  const link = `${input.origin}/auth/new-email?token=${token}`;
+  try {
+    await authProvider.sendSignInLink(email, link);
+  } catch (error) {
+    console.error(`[auth] sending the new-address link to ${maskEmail(email)} failed:`, error);
+    return { ok: false, error: "send_failed" };
+  }
+  for (const [old, { accountId }] of emailTokens) if (accountId === account.id) emailTokens.delete(old);
+  emailTokens.set(token, { accountId: account.id, email, createdAt: now, usedAt: null });
+  return { ok: true, link };
+}
+
+/** The new address behind a link that still works, or null. Doesn't use the link. */
+export function openEmailLink(token: string, now = Date.now()): string | null {
+  const link = emailTokens.get(token);
+  return link && tokenStatus(link, now, LINK_TTL_MS) === "ok" && accountById(link.accountId) ? link.email : null;
+}
+
+/** The new address this account hasn't confirmed yet, if any. */
+export const waitingEmail = (accountId: string, now = Date.now()) =>
+  [...emailTokens.values()].find((link) => link.accountId === accountId && tokenStatus(link, now, LINK_TTL_MS) === "ok")?.email ?? null;
+
+/** Uses the link. "taken": the address has an account of its own by now, so nothing changed. */
+export function changeEmail(token: string, now = Date.now()): "changed" | "taken" | "expired" {
+  const link = emailTokens.get(token);
+  const email = openEmailLink(token, now);
+  const account = link && email ? accountById(link.accountId) : null;
+  if (!link || !email || !account) return "expired";
+  emailTokens.delete(token);
+  if (store.accounts.has(email)) return "taken";
+  store.accounts.delete(account.email);
+  store.accounts.set(email, { ...account, email });
+  // Sign-in links sent to the old address must not open a new, empty account there.
+  for (const [old, sent] of store.tokens) if (sent.email === account.email) store.tokens.delete(old);
+  return "changed";
+}
+
+/** The account with its answers and plans, its sessions, and every link still on its way. */
+export function deleteAccount(accountId: string) {
+  const account = accountById(accountId);
+  if (!account) return;
+  endEverySession(accountId);
+  store.accounts.delete(account.email);
+  store.pending.delete(accountId);
+  for (const [token, { email }] of store.tokens) if (email === account.email) store.tokens.delete(token);
+  for (const [token, link] of emailTokens) if (link.accountId === accountId) emailTokens.delete(token);
 }
 
 /** Development only (/dev/sign-in): a session for `email`, whose account starts as `seed`. */

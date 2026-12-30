@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { QUESTION_BANK } from "@/config/questionBank";
 import { getExamPage } from "@/data/exams/pages";
 import type { Account } from "@/mocks/auth";
+import { settingsOf } from "@/mocks/account/settings";
 import { currentAccount } from "@/mocks/learner";
 import { mockItems } from "@/mocks/mock-exam/bank";
 import { mockHistory } from "@/mocks/mock-exam/history";
@@ -21,7 +22,7 @@ function start(account: Account, slug: unknown, number: unknown) {
   if (!exam) return notFound();
   if (!accessOf(account, slug)) return reply({ reason: "access" }, 403);
   if (mockItems(slug).length === 0) return notFound();
-  const started = startMock(account.id, slug, number, mockHistory(account, exam).started + 1);
+  const started = startMock(account.id, slug, number, mockHistory(account, exam).started + 1, settingsOf(account.id).extraTime);
   if ("refused" in started) return reply({ reason: started.refused }, 409);
   return reply({ url: urlOf(started.attempt) }, started.isNew ? 201 : 200);
 }
