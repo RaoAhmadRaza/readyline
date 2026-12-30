@@ -19,11 +19,14 @@ export function TimeCheck({
   isOpen,
   setupHref,
   onRebuild,
+  onChangeTimes,
 }: {
   notice: Notice;
   isOpen: boolean;
   setupHref: string;
   onRebuild: (change: RebuildChange) => Promise<boolean>;
+  /** The saved plan (22) asks for other study days in a dialog, not in plan set-up. */
+  onChangeTimes?: () => void;
 }) {
   const [pending, setPending] = useState<"focus" | "date" | null>(null);
   const run = async (which: "focus" | "date", change: RebuildChange) => {
@@ -73,9 +76,15 @@ export function TimeCheck({
                 {mockShortfall.scheduled > 1 ? "have" : "has"} that in the two weeks before your reviews-only days.
               </p>
               <div className="pp-check-actions">
-                <Link href={setupHref} prefetch={false} className="pp-pill pp-pill-outline">
-                  Change my times
-                </Link>
+                {onChangeTimes ? (
+                  <button type="button" className="pp-pill pp-pill-outline" aria-haspopup="dialog" onClick={onChangeTimes}>
+                    Change my times
+                  </button>
+                ) : (
+                  <Link href={setupHref} prefetch={false} className="pp-pill pp-pill-outline">
+                    Change my times
+                  </Link>
+                )}
               </div>
             </div>
           </div>

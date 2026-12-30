@@ -30,6 +30,9 @@ export function lcdHours(minutes: number) {
   if (!hours) return `${rest} M`;
   return rest ? `${hours} H ${rest}` : `${hours} H`;
 }
+/** "6 h 45 min", for the saved plan's card. */
+export const shortHours = (minutes: number) =>
+  [minutes >= 60 && `${Math.floor(minutes / 60)} h`, (minutes % 60 || !minutes) && `${minutes % 60} min`].filter(Boolean).join(" ");
 /** "6 hours 45 minutes", for screen readers. */
 export function spokenHours(minutes: number) {
   const hours = Math.floor(minutes / 60);
@@ -45,11 +48,12 @@ export const shortDay = (iso: string) => fmt(iso, { weekday: "short", day: "nume
 /** Card head: "Mon 21". */
 export const cardDate = (iso: string) => fmt(iso, { weekday: "short", day: "numeric" });
 
-/** "21–27 Dec", or "28 Dec – 3 Jan" across a month. */
+/** "21–27 Dec", "28 Dec – 3 Jan" across a month, or "24 Jan" for one day. */
 export function rangeLabel(days: PlanDay[]) {
   const first = days[0]?.date;
   const last = days.at(-1)?.date;
   if (!first || !last) return "";
+  if (first === last) return dayMonth(first);
   if (first.slice(0, 7) === last.slice(0, 7)) return `${fmt(first, { day: "numeric" })}–${dayMonth(last)}`;
   return `${dayMonth(first)} – ${dayMonth(last)}`;
 }

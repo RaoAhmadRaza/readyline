@@ -3,15 +3,16 @@
 import "server-only";
 import { todayIn } from "@/components/plan/logic";
 import { sectionSlug, type HomeExam, type HomeFacts, type HomeTask } from "@/components/home-screen/logic";
-import { QUESTION_BANK } from "@/config/questionBank";
 import { getExamPage } from "@/data/exams/pages";
 import { addDays, type Task } from "@/lib/planBuilder";
 import { PLAN_CONFIG } from "@/lib/planConfig";
+import { freeDay, taskId, trackPlan } from "@/lib/planProgress";
 import { readyAnswer } from "@/lib/ready";
 import type { MockResult } from "@/lib/strength";
 import type { Account } from "./auth";
 import { examOutcome } from "./exam-day/answers";
 import { unfinishedAttempt } from "./mock-exam/store";
+import { progressOf, tickedIds } from "./my-plan/progress";
 import { accountCheck } from "./planStore";
 
 type Learner = Pick<Account, "id" | "email" | "checks" | "plans">;
@@ -27,18 +28,7 @@ const withIds = (tasks: readonly Task[], doneCount = 0): HomeTask[] =>
   tasks.map((task, i) => ({ ...task, id: [i, task.type, task.section ?? task.n].filter((part) => part !== undefined).join("-"), isDone: i < doneCount }));
 const sumMinutes = (tasks: readonly Task[]) => tasks.reduce((sum, { minutes }) => sum + minutes, 0);
 
-/** What a free account can do of one day: a few new questions, and practice in the weakest section instead of a mock. */
-function freeDay(tasks: readonly Task[], weakest: string): Task[] {
-  let left = QUESTION_BANK.freePerDay;
-  return tasks.flatMap((task): Task[] => {
-    if (task.type !== "drill" && task.type !== "mock") return [task];
-    const questions = Math.min(task.questions ?? left, left);
-    left -= questions;
-    return questions > 0 ? [{ type: "drill", section: task.section ?? weakest, questions, minutes: minutesFor(questions) }] : [];
-  });
-}
-
-/** A learner's own plan. Practice, mocks and payment aren't saved yet, so nothing is done and access is free. */
+/** A learner's own plan, as My plan (22) follows it. Practice and payment aren't saved yet, so access is free. */
 function realFacts(account: Learner, exam: HomeExam, today?: string): Facts {
   const record = Object.hasOwn(account.plans, exam.slug) ? account.plans[exam.slug] : null;
   const nothingYet = { mocks: [], unfinishedSet: null, moved: null, hasPractised: false, access: "free" as const };
@@ -47,7 +37,8 @@ function realFacts(account: Learner, exam: HomeExam, today?: string): Facts {
   const { plan, inputs, check } = record;
   const { timeZone } = inputs;
   const now = today ?? todayIn(timeZone);
-  const dayOf = (date: string) => plan.days.find((day) => day.date === date);
+  const { days, moved } = trackPlan({ plan, progress: progressOf({ account, exam: exam.slug, sample: null }, plan), mocks: [], today: now, isFree: true, config: PLAN_CONFIG });
+  const dayOf = (date: string) => days.find((day) => day.date === date);
   const tomorrow = dayOf(addDays(now, 1));
   return {
     ...nothingYet,
@@ -55,8 +46,9 @@ function realFacts(account: Learner, exam: HomeExam, today?: string): Facts {
     timeZone,
     // Mocks need full access, so none is announced.
     plan: { examDate: plan.examDate, isTarget: plan.isTarget, topSection: plan.topSection, nextMock: null },
-    tasks: withIds(freeDay(dayOf(now)?.tasks ?? [], plan.topSection)),
-    tomorrowMinutes: tomorrow && !tomorrow.isExam ? sumMinutes(freeDay(tomorrow.tasks, plan.topSection)) : null,
+    tasks: (dayOf(now)?.tasks ?? []).map((task) => ({ ...task, isDone: task.doneOn !== null })),
+    tomorrowMinutes: tomorrow && !tomorrow.isExam ? sumMinutes(tomorrow.tasks) : null,
+    moved,
     hasExamAnswer: examOutcome(account.id, exam.slug, plan.examDate) !== null,
     runningMock: null,
     check: check?.result ?? null,
@@ -101,13 +93,21 @@ export function sampleMocks(exam: Pick<HomeExam, "sections">, results: readonly 
   }));
 }
 
+/** Thursday 14 January. My plan (22) shows the same tasks. */
+export function sampleTasks(exam: Pick<HomeExam, "sections">): [Task, Task, Task] {
+  const { setup } = sampleSections(exam);
+  return [
+    { type: "reviews", dueCount: 6, minutes: 9 },
+    { type: "drill", section: setup.name, questions: 20, minutes: minutesFor(20) },
+    { type: "read", section: setup.name, topic: "Cartridge paths", href: `${setup.guideHref}#cartridge-paths`, minutes: 6 },
+  ];
+}
+
 function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
   const { setup, order } = sampleSections(exam);
   const mocks = sampleMocks(exam);
-  const reviews: Task = { type: "reviews", dueCount: 6, minutes: 9 };
-  const read: Task = { type: "read", section: setup.name, topic: "Cartridge paths", href: `${setup.guideHref}#cartridge-paths`, minutes: 6 };
-  const drill = (questions: number): Task => ({ type: "drill", section: setup.name, questions, minutes: minutesFor(questions) });
-  const tasks = [reviews, drill(20), read];
+  const tasks = sampleTasks(exam);
+  const [reviews] = tasks;
   const plan = { examDate: EXAM_DATE, isTarget: false, topSection: setup.name, nextMock: { n: 2, date: SECOND_MOCK } };
   const day: Facts = {
     today: DAY,
@@ -140,7 +140,7 @@ function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
         access: "free",
         mocks: [],
         plan: { ...plan, nextMock: null },
-        tasks: withIds(freeDay(tasks, setup.name)),
+        tasks: withIds(freeDay(tasks, setup.name, minutesFor)),
         check: order.map(({ name, approx }, i) => ({ section: name, atRisk: approx * [0.25, 0.5, 0.5, 0][i] })).toSorted((a, b) => b.atRisk - a.atRisk),
       };
     case "missed":
@@ -182,6 +182,10 @@ const isSample = ({ email }: Pick<Account, "email">, exam: HomeExam) =>
 export function homeFacts(account: Learner, exam: HomeExam, { state, today }: Options = {}): HomeFacts {
   const isSampleLearner = isSample(account, exam);
   const own = isSampleLearner ? sampleFacts(exam, state) : realFacts(account, exam, today);
+  if (isSampleLearner && !state) {
+    const ticked = tickedIds({ account, exam: exam.slug, sample: null });
+    own.tasks = own.tasks.map((task, i) => ({ ...task, isDone: ticked.has(taskId(DAY, i)) }));
+  }
   // A state asked for by name shows as it is; otherwise a real unfinished mock comes first.
   const attempt = isSampleLearner && state ? null : unfinishedAttempt(account.id, exam.slug);
   const runningMock = attempt ? { id: attempt.id, n: attempt.number, endsAt: attempt.endsAt, now: Date.now() } : own.runningMock;
