@@ -25,6 +25,8 @@ export type HomeFacts = {
   /** Marks at risk from the free check. */
   check: { section: string; atRisk: number }[] | null;
   hasPractised: boolean;
+  /** They told us how the exam of this plan went (29), so home doesn't ask again. */
+  hasExamAnswer?: boolean;
   isReady: boolean;
   access: "free" | "full" | "ended";
 };
@@ -52,7 +54,7 @@ export function homeState(facts: HomeFacts, closedId?: string): HomeState {
   const { plan, today, tasks } = facts;
   if (facts.runningMock) return "mock";
   if (plan && !plan.isTarget && today === plan.examDate) return "exam-day";
-  if (plan && today > plan.examDate) return plan.isTarget || closedId === examQuestionId(plan.examDate) ? "after-closed" : "after";
+  if (plan && today > plan.examDate) return plan.isTarget || facts.hasExamAnswer || closedId === examQuestionId(plan.examDate) ? "after-closed" : "after";
   if (facts.access === "ended") return "ended";
   if (!plan) return "no-plan";
   if (facts.isReady) return "ready";

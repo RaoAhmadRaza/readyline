@@ -1,0 +1,633 @@
+/* Exam day and after (29). App screen: no clouds, CSS-only motion of 160 ms or less. */
+@layer components {
+  .exam-day {
+    --exam-day-border: #c9d3e0;
+    --exam-day-field: #7d8da6;
+    --exam-day-error: #e5532a;
+    --exam-day-ease: cubic-bezier(0.2, 0, 0, 1);
+    min-height: calc(100dvh - 64px);
+    background: var(--color-cloud);
+    color: var(--color-navy);
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .exam-day :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  /* The title gets the focus by itself, not from the learner. */
+  .exam-day [data-exam-day-title]:focus-visible {
+    outline: none;
+  }
+
+  .exam-day-in {
+    display: grid;
+    gap: 16px;
+    max-width: 752px;
+    margin-inline: auto;
+    padding: 24px 16px 40px;
+  }
+
+  .exam-day-in[data-wide] {
+    max-width: 672px;
+  }
+
+  .exam-day-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .exam-day-card {
+    min-width: 0;
+    border: 1px solid var(--exam-day-border);
+    border-radius: 28px;
+    padding: 24px;
+    background: var(--color-white);
+    box-shadow:
+      0 1px 2px rgb(3 45 96 / 0.06),
+      0 8px 24px rgb(3 45 96 / 0.08);
+  }
+
+  .exam-day-eyebrow {
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .exam-day-title,
+  .exam-day-card h2,
+  .exam-day-heading {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .exam-day-title {
+    font-size: 36px;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .exam-day-title-small {
+    font-size: 30px;
+    line-height: 1.12;
+  }
+
+  .exam-day-title-answer {
+    margin-top: 28px;
+  }
+
+  .exam-day-eyebrow + .exam-day-title {
+    margin-block: 12px 10px;
+  }
+
+  .exam-day-sub {
+    font-size: 18px;
+  }
+
+  .exam-day-head {
+    margin-bottom: 8px;
+  }
+
+  .exam-day-card h2,
+  .exam-day-heading {
+    font-size: 24px;
+  }
+
+  .exam-day-line {
+    margin-block: 10px 22px;
+  }
+
+  .exam-day-line span {
+    white-space: nowrap;
+  }
+
+  .exam-day-soft {
+    color: var(--color-slate);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .exam-day-small {
+    margin-top: 24px;
+    color: var(--color-slate);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* ---------- Buttons and links ---------- */
+
+  .exam-day-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 8px 30px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    color: var(--color-navy);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--exam-day-ease),
+      transform 100ms var(--exam-day-ease);
+  }
+
+  .exam-day-button[data-plain] {
+    border-color: var(--color-navy);
+    background: var(--color-white);
+  }
+
+  .exam-day-button[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  .exam-day-button:not([aria-busy="true"]):active {
+    transform: scale(0.98);
+  }
+
+  .exam-day-button svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .exam-day-wide {
+    width: 100%;
+  }
+
+  .exam-day-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .exam-day-link svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (hover: hover) {
+    .exam-day-button:not([data-plain], [aria-busy="true"]):hover {
+      background: #93dfb6;
+    }
+
+    .exam-day-button[data-plain]:hover,
+    .exam-day-answer:hover,
+    .exam-day-match:hover {
+      background: var(--color-pale-blue);
+    }
+
+    .exam-day-link:hover {
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  /* ---------- Before ---------- */
+
+  .exam-day-columns,
+  .exam-day-columns > div {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  .exam-day :is(.exam-day-steps, .exam-day-tips, .exam-day-days) {
+    margin-top: 10px;
+  }
+
+  .exam-day :is(.exam-day-steps, .exam-day-tips) li {
+    display: flex;
+    gap: 14px;
+    padding-block: 16px;
+    text-wrap: balance;
+  }
+
+  .exam-day-days li {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 12px;
+    padding-block: 14px;
+  }
+
+  .exam-day :is(.exam-day-steps, .exam-day-tips, .exam-day-days) li + li {
+    border-top: 1px solid var(--exam-day-border);
+  }
+
+  .exam-day-days time {
+    font-weight: 700;
+  }
+
+  .exam-day-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-top: -2px;
+    border-radius: 999px;
+    background: var(--color-pale-blue);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .exam-day-tips li::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 9px 4px 0 2px;
+    border-radius: 999px;
+    background: var(--color-navy);
+  }
+
+  .exam-day-steps + .exam-day-button {
+    margin-block: 14px 10px;
+  }
+
+  .exam-day-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 20px;
+    margin-block: 22px 24px;
+  }
+
+  .exam-day-facts li {
+    color: var(--color-slate);
+    font-size: 16px;
+    text-wrap: balance;
+  }
+
+  .exam-day-facts b {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-navy);
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  .exam-day-official {
+    display: grid;
+    justify-items: start;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--exam-day-border);
+    font-size: 16px;
+  }
+
+  .exam-day-two {
+    display: grid;
+    gap: 12px;
+  }
+
+  .exam-day-date {
+    margin-top: 28px;
+  }
+
+  .exam-day-two + div > .exam-day-date {
+    padding-top: 28px;
+    border-top: 1px solid var(--exam-day-border);
+  }
+
+  .exam-day-sr + .exam-day-date {
+    margin-top: 0;
+  }
+
+  .exam-day-said ~ .exam-day-date {
+    margin-top: 28px;
+  }
+
+  .exam-day-date > .exam-day-soft {
+    margin-block: 8px 20px;
+  }
+
+  /* ---------- After ---------- */
+
+  .exam-day-answers {
+    display: grid;
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .exam-day-answer {
+    min-height: 64px;
+    padding: 8px 24px;
+    border: 2px solid var(--color-navy);
+    border-radius: 999px;
+    background: var(--color-white);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--exam-day-ease),
+      box-shadow 120ms var(--exam-day-ease);
+  }
+
+  .exam-day-answer[aria-pressed="true"] {
+    background: var(--color-pale-blue);
+    box-shadow: inset 0 0 0 2px var(--color-navy);
+  }
+
+  .exam-day-said {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 18px;
+    border-radius: 16px;
+    background: var(--color-pale-blue);
+  }
+
+  .exam-day-save > p {
+    margin-top: 10px;
+  }
+
+  .exam-day :is(.exam-day-saved, .exam-day-failed) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    animation: exam-day-in 120ms var(--exam-day-ease);
+  }
+
+  .exam-day-saved {
+    font-weight: 600;
+  }
+
+  .exam-day :is(.exam-day-saved, .exam-day-failed) svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .exam-day-failed svg {
+    color: var(--exam-day-error);
+  }
+
+  @keyframes exam-day-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .exam-day-matches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .exam-day-match {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 8px 24px 8px 18px;
+    border: 1.5px solid var(--exam-day-field);
+    border-radius: 999px;
+    background: var(--color-white);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 120ms var(--exam-day-ease);
+  }
+
+  .exam-day-match:has(:checked) {
+    border-color: var(--color-navy);
+    background: var(--color-pale-blue);
+    box-shadow: inset 0 0 0 0.5px var(--color-navy);
+  }
+
+  .exam-day-match input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--color-navy);
+    border-radius: 999px;
+    background: var(--color-white);
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .exam-day-match input:checked {
+    border-width: 6px;
+  }
+
+  .exam-day-consent {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 14px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--exam-day-border);
+    cursor: pointer;
+  }
+
+  .exam-day-consent input {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--color-navy);
+    border-radius: 7px;
+    background: var(--color-white) center / 16px no-repeat;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .exam-day-consent input:checked {
+    background-color: var(--color-chartreuse);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23032d60' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  }
+
+  .exam-day-title-answer span {
+    display: block;
+  }
+
+  .exam-day-next {
+    margin-block: 18px 20px;
+    font-size: 18px;
+  }
+
+  .exam-day-access {
+    margin-top: 18px;
+    color: var(--color-slate);
+  }
+
+  .exam-day-copy {
+    margin-block: 8px 14px;
+    color: var(--color-slate);
+  }
+
+  .exam-day-section {
+    display: grid;
+    grid-template-columns: 1fr 112px;
+    align-items: center;
+    gap: 0 16px;
+    padding-block: 12px;
+  }
+
+  .exam-day-section + .exam-day-section {
+    border-top: 1px solid var(--exam-day-border);
+  }
+
+  .exam-day-section label {
+    font-weight: 600;
+  }
+
+  .exam-day-section .exam-day-failed {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+
+  .exam-day-percent {
+    position: relative;
+  }
+
+  .exam-day-percent input {
+    width: 100%;
+    height: 48px;
+    padding: 0 38px 0 12px;
+    border: 1.5px solid var(--exam-day-field);
+    border-radius: 12px;
+    background: var(--color-white);
+    font-size: 17px;
+    text-align: right;
+  }
+
+  .exam-day-percent input[aria-invalid] {
+    border-color: var(--exam-day-error);
+  }
+
+  .exam-day-percent span {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    color: var(--color-slate);
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
+  .exam-day-section + .exam-day-button {
+    margin-top: 18px;
+  }
+
+  @media (max-width: 479px) {
+    .exam-day-button,
+    .exam-day-match {
+      width: 100%;
+    }
+
+    .exam-day-button {
+      padding-inline: 14px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .exam-day-in {
+      gap: 20px;
+      padding-block: 56px 40px;
+    }
+
+    .exam-day-card {
+      padding: 36px;
+    }
+
+    .exam-day-roomy {
+      padding: 48px;
+    }
+
+    .exam-day-title {
+      font-size: 52px;
+    }
+
+    .exam-day-title-small {
+      font-size: 36px;
+    }
+
+    .exam-day-title-long {
+      font-size: 46px;
+    }
+
+    .exam-day-sub {
+      font-size: 20px;
+    }
+
+    .exam-day-head {
+      margin-bottom: 16px;
+    }
+
+    .exam-day-card h2 {
+      font-size: 26px;
+    }
+
+    .exam-day-two {
+      grid-template-columns: auto auto;
+      justify-content: start;
+    }
+
+    .exam-day-days li {
+      grid-template-columns: 112px 1fr;
+      gap: 16px;
+    }
+
+    .exam-day-columns .exam-day-wide {
+      width: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .exam-day-in[data-wide] {
+      gap: 24px;
+      max-width: 1168px;
+      padding-inline: 24px;
+    }
+
+    .exam-day-columns {
+      grid-template-columns: minmax(0, 1fr) 460px;
+      gap: 24px;
+    }
+
+    .exam-day-columns > div {
+      gap: 24px;
+    }
+
+    /* Beside two stacked cards, one card keeps its own height. */
+    .exam-day-columns:has(> div) {
+      align-items: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exam-day *,
+    .exam-day *::before {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}

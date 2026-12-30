@@ -10,6 +10,7 @@ import { PLAN_CONFIG } from "@/lib/planConfig";
 import { readyAnswer } from "@/lib/ready";
 import type { MockResult } from "@/lib/strength";
 import type { Account } from "./auth";
+import { examOutcome } from "./exam-day/answers";
 import { unfinishedAttempt } from "./mock-exam/store";
 import { accountCheck } from "./planStore";
 
@@ -56,6 +57,7 @@ function realFacts(account: Learner, exam: HomeExam, today?: string): Facts {
     plan: { examDate: plan.examDate, isTarget: plan.isTarget, topSection: plan.topSection, nextMock: null },
     tasks: withIds(freeDay(dayOf(now)?.tasks ?? [], plan.topSection)),
     tomorrowMinutes: tomorrow && !tomorrow.isExam ? sumMinutes(freeDay(tomorrow.tasks, plan.topSection)) : null,
+    hasExamAnswer: examOutcome(account.id, exam.slug, plan.examDate) !== null,
     runningMock: null,
     check: check?.result ?? null,
   };
