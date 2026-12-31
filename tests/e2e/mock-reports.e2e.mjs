@@ -47,6 +47,8 @@ async function reportOpenQuestion(page) {
   const answered = page.waitForResponse((response) => response.url().endsWith("/api/reports"));
   await page.getByRole("button", { name: "Report this question" }).click();
   const dialog = page.getByRole("dialog");
+  // allInnerTexts() doesn't wait: the dialog can still be opening.
+  await dialog.locator(".report-row").first().waitFor();
   const reasons = await dialog.locator(".report-row").allInnerTexts();
   await dialog.getByLabel("The question is confusing").check();
   await dialog.getByRole("button", { name: "Send report" }).click();
