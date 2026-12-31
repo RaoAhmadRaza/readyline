@@ -77,21 +77,44 @@ describe("reviews, mistakes and saved questions", { concurrency: 2 }, () => {
     await context.close();
   });
 
-  it("a whole session: start, answer, its end, and back to a list that has moved on", async () => {
-    const { page, context } = await open("day");
-    await page.goto(REVIEWS);
-    await button(page, "Start reviews").dblclick();
-    await page.waitForURL(`**${EXAM}/practice/*`);
+  /** Answers the six reviews of a started set, up to its last page. */
+  async function answerAll(page) {
     for (let n = 1; n <= 6; n++) {
       await page.waitForFunction((start) => document.title.startsWith(start), `Question ${n} of 6`);
       await button(page, "I don't know").click();
       await button(page, n === 6 ? "Finish set →" : "Next question →").first().click();
     }
     await title(page, "6 reviews done. All come back tomorrow.");
-    await page.goto(REVIEWS);
-    await title(page, "Nothing due today.");
-    await page.getByText("Next: 9 on Friday.").waitFor();
-    await tab(page, "All mistakes 17").waitFor();
+  }
+
+  for (const width of [375, 768, 1440]) {
+    it(`a whole session at ${width} px: start, answer, its end, and back to a list that has moved on`, async () => {
+      const { page, context } = await open("day", "", { viewport: { width, height: 800 } });
+      await page.goto(REVIEWS);
+      await button(page, "Start reviews").dblclick();
+      await page.waitForURL(`**${EXAM}/practice/*`);
+      await answerAll(page);
+      await page.goto(REVIEWS);
+      await title(page, "Nothing due today.");
+      await page.getByText("Next: 9 on Friday.").waitFor();
+      await tab(page, "All mistakes 17").waitFor();
+      await context.close();
+    });
+  }
+
+  it("finishing today's reviews ticks them in My plan", async () => {
+    const context = await browser.newContext({ viewport: DESKTOP, reducedMotion: "reduce" });
+    context.setDefaultTimeout(20_000);
+    const page = await context.newPage();
+    await page.goto(`${BASE}/dev/sign-in?next=${EXAM}/reviews`);
+    // Another sample first, so this one starts afresh.
+    await page.goto(`${REVIEWS}?sample=new`);
+    await page.goto(`${REVIEWS}?sample=day`);
+    await button(page, "Start reviews").click();
+    await page.waitForURL(`**${EXAM}/practice/*`);
+    await answerAll(page);
+    await page.goto(`${BASE}${EXAM}/my-plan`);
+    await page.locator(".my-plan-task[data-done]").filter({ hasText: "Reviews" }).first().waitFor();
     await context.close();
   });
 
