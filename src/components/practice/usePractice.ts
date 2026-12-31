@@ -23,8 +23,8 @@ export function usePractice(exam: string, set: string) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [session, setSession] = useState<PracticeSession | null>(null);
   const [questions, setQuestions] = useState<Record<number, PracticeQuestion>>({});
-  /** The question that couldn't be loaded. */
-  const [failedAt, setFailedAt] = useState<number | null>(null);
+  /** The questions that couldn't be loaded: the one on screen and the next one can both fail. */
+  const [failedAt, setFailedAt] = useState<number[]>([]);
   /** An answer that was being checked when the page closed, and still couldn't be sent. */
   const [kept, setKept] = useState<PracticeAnswer | null>(null);
   /** Goes up when the card must start again from the stored answer. */
@@ -96,9 +96,9 @@ export function usePractice(exam: string, set: string) {
     try {
       const found = await getQuestion(set, n);
       setQuestions((all) => ({ ...all, [n]: found }));
-      setFailedAt((failed) => (failed === n ? null : failed));
+      setFailedAt((failed) => failed.filter((other) => other !== n));
     } catch {
-      setFailedAt(n);
+      setFailedAt((failed) => [...failed.filter((other) => other !== n), n]);
     } finally {
       loading.current.delete(n);
     }
@@ -173,7 +173,7 @@ export function usePractice(exam: string, set: string) {
     phase,
     session,
     found: current === undefined ? undefined : questions[current],
-    hasFailed: failedAt !== null && failedAt === current,
+    hasFailed: current !== undefined && failedAt.includes(current),
     kept,
     opened,
     isOwner,
@@ -196,7 +196,7 @@ export function usePractice(exam: string, set: string) {
       if (old && old.n === current && !sameChoice(old.selected, selected)) writeCopy(set, { check: undefined });
     },
     reload: () => {
-      setFailedAt(null);
+      setFailedAt([]);
       setLoads((count) => count + 1);
     },
     takeOver: () => {

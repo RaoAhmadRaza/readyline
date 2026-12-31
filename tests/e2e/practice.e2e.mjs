@@ -261,6 +261,30 @@ describe("practice", { concurrency: 2 }, () => {
     await context.close();
   });
 
+  it("the question and the next one both fail: Try again still appears, and brings both", async () => {
+    const context = await newLearner();
+    const page = await context.newPage();
+    await page.route("**/question/7", (route) => route.fulfill({ status: 500, body: "{}" }));
+    // The next question fails last: it must not hide that this one failed.
+    let hasNextFailed = false;
+    await page.route("**/question/8", async (route) => {
+      await page.getByText("We couldn't load the question.").waitFor();
+      await route.fulfill({ status: 500, body: "{}" });
+      hasNextFailed = true;
+    });
+    await page.goto(`${BASE}${EXAM}/practice/sample`);
+    await until(() => hasNextFailed, "the next question was asked for too", 20_000);
+    await page.waitForTimeout(300);
+    assert.equal(await button(page, "Try again").count(), 1, "the page must not go back to loading");
+    await page.unroute("**/question/7");
+    await page.unroute("**/question/8");
+    const next = page.waitForResponse("**/question/8");
+    await button(page, "Try again").click();
+    await isReady(page);
+    assert.equal((await next).status(), 200);
+    await context.close();
+  });
+
   it("an unknown set says so, and a signed-out visitor logs in first", async () => {
     const context = await newLearner();
     const page = await context.newPage();
