@@ -14,7 +14,7 @@ import type { MockResult } from "@/lib/strength";
 import { lastAccess } from "@/mocks/checkout/orders";
 import { score } from "@/mocks/verdict";
 import { mockItems, SAMPLE } from "./bank";
-import { SAMPLE_LEARNER, type Learner } from "./history";
+import { dayFor, SAMPLE_LEARNER, type Learner } from "./history";
 import { answerKey, serve, type MockItem, type ServedQuestion } from "./logic";
 import { findResult } from "./results";
 import { getAttempt, sampleAnswer, type MockAttempt } from "./store";
@@ -79,6 +79,9 @@ function endedOn(account: Learner, exam: string, name: string, today: string) {
   const until = name === "sample-ended" ? accessUntil(SAMPLE_LEARNER.paidOn) : lastAccess(account, exam)?.until;
   return until && today > until ? until : null;
 }
+
+/** The same rule for the mock's own questions: a finished mock sends none once access has ended. */
+export const isClosed = (account: Learner, { exam, id, result }: MockAttempt) => Boolean(result && endedOn(account, exam, id, dayFor(account, exam)));
 
 function verdictOf(line: string, selected: string[], choose = 1) {
   return selected.length === 0 ? `You left this blank. ${line}` : `You chose only ${selected.length} of ${choose}, so this counts as blank. ${line}`;
