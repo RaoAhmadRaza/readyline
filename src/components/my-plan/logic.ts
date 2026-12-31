@@ -4,6 +4,7 @@ import { movedId, movedLine, pageHref, passedWords, taskView, type HomeExam, typ
 import { daysBetween } from "@/components/plan/logic";
 import { rangeLabel } from "@/components/plan-preview/format";
 import { addDays, shortDate, weekLabel, type Plan } from "@/lib/planBuilder";
+import { QUESTION_BANK } from "@/config/questionBank";
 import { PLAN_CONFIG } from "@/lib/planConfig";
 import type { PastDay, TrackedDay, TrackedTask } from "@/lib/planProgress";
 import type { MyPlanFacts } from "./types";
@@ -23,7 +24,7 @@ export function goalDay(from: string, to: string) {
 }
 
 export function pastLine({ date, isRest, isExam, tasks, mock, isPart, movedTo, isRebuilt }: PastDay) {
-  const did = [mock && `Mock ${mock.n} · ${mock.right} of 60`, tasks > 0 && plural(tasks, "task")].filter(Boolean).join(" · ");
+  const did = [mock && `Mock ${mock.n} · ${mock.right} of ${QUESTION_BANK.questionsPerMock}`, tasks > 0 && plural(tasks, "task")].filter(Boolean).join(" · ");
   if (isPart && movedTo) return `${did ? `${did}. The rest moved` : "Moved"} to ${goalDay(date, movedTo)}`;
   if (isPart && isRebuilt) return did ? `${did}. The rest is back in your plan` : "Back in your plan";
   return did || (isExam ? "Your exam" : isRest ? "Rest" : "Nothing ticked");

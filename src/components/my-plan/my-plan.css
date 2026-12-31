@@ -60,25 +60,6 @@
     font-size: min(38px, 21cqw);
   }
 
-  .my-plan-fact {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 0.3em;
-  }
-
-  .my-plan-fact-part {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.15em;
-    white-space: nowrap;
-  }
-
-  .my-plan-fact-unit {
-    font-family: var(--font-mono);
-    font-size: max(13px, 0.5em);
-    line-height: 1;
-  }
-
   .my-plan .pp-facts {
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   }

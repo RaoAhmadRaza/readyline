@@ -76,7 +76,7 @@ On a development server, `/exams/b2c-commerce-developer/my-plan?sample=<name>`:
 | Image | Build |
 |---|---|
 | The file's example without an exam date: "Working towards 14 February." | 25 February: six weeks from the sample day (`targetWeeksNoDate`), like the plan preview |
-| "24 JAN" and "6 H 45" drawn with seven segments, so the N is hard to read and 45 has no unit | "24 Jan" and "6 h 45 min": digits on the LCD, units in JetBrains Mono like the day cards |
+| "24 JAN" and "6 H 45" drawn with seven segments, so the N is hard to read and 45 has no unit | "24 Jan" and "6 h 45 min": digits on the LCD, units in JetBrains Mono like the day cards. The plan preview (screen 8) shows them the same way |
 | Tasks of Fri 15 to Thu 21 January | Whatever the builder makes |
 | Offline bar with its own words | The shared bar stays as it is. The line under the cards says "Your ticks are kept and sent when you're back." |
 | "Done" row counts | Counted from the sample learner's earlier plan |

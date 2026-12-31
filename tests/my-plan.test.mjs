@@ -8,11 +8,13 @@ const { QUESTION_BANK } = await import("@/config/questionBank");
 const { getExamPage } = await import("@/data/exams/pages");
 const { addDays } = await import("@/lib/planBuilder");
 const { PLAN_CONFIG } = await import("@/lib/planConfig");
-const { trackPlan } = await import("@/lib/planProgress");
+const { readyToRebuild, trackPlan } = await import("@/lib/planProgress");
 const { deleteEverything } = await import("@/mocks/account/facts");
 const { changePlan, savedPlan } = await import("@/mocks/account/plan");
 const { homeFacts, SAMPLE_EMAIL } = await import("@/mocks/home");
+const { newPlan } = await import("@/mocks/planStore");
 const { myPlanFacts, tickReading } = await import("@/mocks/my-plan/facts");
+const { tickTask } = await import("@/mocks/my-plan/progress");
 
 const exam = getExamPage("b2c-commerce-developer");
 const TODAY = "2027-01-14";
@@ -116,6 +118,49 @@ test("a new date keeps today's work and its ticks, and read topics don't come ba
   assert.equal(after.done.range, before.done.range, "the past stays");
   assert.deepEqual(after.done.rows, before.done.rows);
   assert.equal(tickReading(account, exam, null, before.version, friday.id, false), "unknown", "a tick for the old plan is refused");
+});
+
+/** Saturday 16 January of the sample plan: mock 2 is today, and there is reading on Monday 18. */
+const MOCK_DAY = { name: "mock-day", today: "2027-01-16", mocksStarted: 1 };
+const kinds = ({ record }, date) => record.plan.days.find((day) => day.date === date).tasks.map(({ type }) => type);
+
+test("a new date never drops today's mock because something else was ticked", () => {
+  const rebuilt = (examDate, tick) => {
+    const account = paid();
+    const { record, progress } = savedPlan(account, exam, MOCK_DAY);
+    const day = record.plan.days.find(({ date }) => date === "2027-01-18");
+    const id = `${day.date}/${day.tasks.findIndex(({ type }) => type === "read")}`;
+    if (tick) tickTask({ account, exam: exam.slug, sample: MOCK_DAY.name }, record.plan, progress, id, MOCK_DAY.today);
+    changePlan(account, exam, MOCK_DAY, { examDate }, false);
+    return savedPlan(account, exam, MOCK_DAY);
+  };
+  assert.deepEqual(kinds(rebuilt("2027-01-25", false), MOCK_DAY.today), ["reviews", "mock"]);
+  for (const examDate of ["2027-01-25", "2027-01-26", "2027-01-31", "2027-02-20"]) {
+    const [plain, ticked] = [rebuilt(examDate, false), rebuilt(examDate, true)];
+    assert.deepEqual(kinds(ticked, MOCK_DAY.today).filter((type) => type !== "read"), kinds(plain, MOCK_DAY.today).filter((type) => type !== "read"), `today's work, exam on ${examDate}`);
+    assert.deepEqual(ticked.record.plan.mocks, plain.record.plan.mocks, `the mocks, exam on ${examDate}`);
+    assert.equal(ticked.progress.done[`${MOCK_DAY.today}/0`], MOCK_DAY.today, "the ticked reading stays ticked");
+    const topics = ticked.record.plan.days.flatMap(({ tasks }) => tasks).flatMap(({ href }) => href ?? []);
+    assert.equal(new Set(topics).size, topics.length, "and doesn't come back");
+  }
+});
+
+test("reviews done today don't take the mock away either, and don't come back", () => {
+  const plan = small([120, reviews(6, 9), mock(1)], [45, read(45)], [120, drill(20)], ...LAST);
+  const { done, progress } = readyToRebuild(plan, { past: [], done: { [`${plan.builtOn}/0`]: plan.builtOn } }, [], plan.builtOn, true);
+  assert.deepEqual([done.today.map(({ type }) => type), done.isTodayOpen], [["reviews"], true]);
+  assert.deepEqual(progress.done, { [`${plan.builtOn}/0`]: plan.builtOn });
+  const inputs = { examDate: "2027-01-09", noDate: false, minutes: { mon: 120, tue: 45, wed: 45, thu: 45, fri: 45, sat: 45, sun: 45 }, timeZone: "UTC" };
+  const next = newPlan(exam, "g", inputs, null, plan.builtOn, { done });
+  assert.deepEqual(next.plan.days[0].tasks.map(({ type }) => type), ["reviews", "mock"]);
+});
+
+test("a day that becomes a rest day or reviews only keeps what was ticked, and gets no new work", () => {
+  const account = paid();
+  const before = see(account);
+  tickReading(account, exam, null, before.version, before.tasks[TODAY][2].id, true);
+  changePlan(account, exam, null, { examDate: "2027-01-16" }, false);
+  assert.deepEqual(kinds(savedPlan(account, exam, null), TODAY), ["read", "reviews"], "two days before the exam");
 });
 
 test("the plan never asks for more new questions than the bank has", () => {

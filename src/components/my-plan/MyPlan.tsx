@@ -16,6 +16,7 @@ import { noteFailure } from "@/components/offline/connection";
 import { ChangeDate, ChangeDays } from "@/components/plan-change/PlanDialog";
 import { CalendarIcon } from "@/components/plan-preview/icons";
 import { SummaryCard } from "@/components/plan-preview/SummaryCard";
+import { QUESTION_BANK } from "@/config/questionBank";
 import { TimeCheck } from "@/components/plan-preview/TimeCheck";
 import type { RebuildChange } from "@/components/plan-preview/usePlan";
 import { WeekStrip } from "@/components/plan-preview/WeekStrip";
@@ -252,7 +253,7 @@ function Saved({ view, closedId }: { view: SavedView; closedId?: string }) {
       {/* PROPOSAL: the words are docs/screens/22-my-plan.md's. */}
       {view.state === "plan" && view.isFree && (
         <section aria-label="Full access" className="my-plan-card my-plan-access">
-          <p>With full access: every practice question and 3 mocks.</p>
+          <p>With full access: every practice question and {QUESTION_BANK.mocks} mocks.</p>
           <GoLink href={checkoutPath([exam.slug])} className="pp-pill pp-pill-outline">
             See full access
           </GoLink>

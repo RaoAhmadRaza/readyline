@@ -170,7 +170,8 @@ export function timeShortFor(leftMinutes: number, today: string, examDate: strin
 
 /**
  * Before the plan is built again from today: what the builder must know, and the progress that goes with the new plan.
- * Today's work stays. `canStay` is false when today becomes a rest day or a day for reviews only: then only ticked tasks do.
+ * Today's work stays. `canStay` is false when today becomes a rest day or a day for reviews only: then only ticked tasks do,
+ * and today is planned again beside them. A mock that isn't taken yet is planned again too, today or on a better day.
  */
 export function readyToRebuild(plan: Plan, progress: PlanProgress, mocks: readonly MockDone[], today: string, canStay: boolean): { done: PlanDone; progress: PlanProgress } {
   const isInPlan = (date: string) => date >= plan.builtOn;
@@ -195,6 +196,7 @@ export function readyToRebuild(plan: Plan, progress: PlanProgress, mocks: readon
       questions,
       minutes: old.reduce((sum, { task }) => sum + task.minutes, 0),
       today: stay.map(({ task }) => task),
+      isTodayOpen: !staysWhole || now.length === 0,
     },
     progress: {
       past: archived,

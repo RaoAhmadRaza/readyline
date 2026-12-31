@@ -5,7 +5,7 @@ import type { ExamPageData } from "@/data/exams/types";
 import { addDays } from "@/lib/planBuilder";
 import type { MockResult } from "@/lib/strength";
 import type { Account } from "@/mocks/auth";
-import { SAMPLE_EMAIL, sampleMocks } from "@/mocks/home";
+import { SAMPLE_EMAIL, sampleMocks } from "@/mocks/sampleMocks";
 import { SAMPLE } from "./bank";
 import { attemptsOf, hasSample, type MockAttempt } from "./store";
 
@@ -52,9 +52,9 @@ function calendarOf(account: Learner, exam: string): Calendar {
     return { examDate, plannedDates, dayOf: (time) => addDays(todayIn(timeZone, time), shift) };
   }
   const record = Object.hasOwn(account.plans, exam) ? account.plans[exam] : null;
-  const timeZone = record?.inputs.timeZone ?? "UTC";
+  const timeZone = record?.inputs?.timeZone ?? "UTC";
   return {
-    examDate: record && !record.inputs.noDate ? record.inputs.examDate : null,
+    examDate: record?.inputs && !record.inputs.noDate ? record.inputs.examDate : null,
     plannedDates: record?.plan?.days.filter(({ tasks }) => tasks.some(({ type }) => type === "mock")).map(({ date }) => date) ?? [],
     dayOf: (time) => todayIn(timeZone, time),
   };

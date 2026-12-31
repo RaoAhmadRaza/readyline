@@ -5,7 +5,7 @@ import { accessUntil } from "@/components/checkout/logic";
 import type { Company, Draft, Quote, Receipt } from "@/components/checkout/types";
 import { products } from "@/data/products";
 import type { Account } from "@/mocks/auth";
-import { SAMPLE_EMAIL } from "@/mocks/home";
+import { SAMPLE_EMAIL } from "@/mocks/sampleMocks";
 import { SAMPLE } from "@/mocks/mock-exam/bank";
 import { dayFor, isSampleLearner, SAMPLE_LEARNER } from "@/mocks/mock-exam/history";
 import { hasSample } from "@/mocks/mock-exam/store";

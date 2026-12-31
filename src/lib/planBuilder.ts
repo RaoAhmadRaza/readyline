@@ -14,8 +14,10 @@ export type PlanDone = {
   questions: Record<string, number>;
   /** Minutes studied before today. */
   minutes: number;
-  /** Today's tasks when they stay as they are. Empty: today is planned like any other day. */
+  /** Tasks that stay on today, or were ticked before their day. */
   today: Task[];
+  /** Today is still planned like any other day, beside those tasks. Otherwise they are all of today, unless there are none. */
+  isTodayOpen?: boolean;
 };
 
 export type BuildInput = {
@@ -157,12 +159,15 @@ function reviewsByDate(input: BuildInput, end: string) {
   return new Map([...due].map(([date, ids]) => [date, ids.size]));
 }
 
+/** Today stays exactly as it was. */
+const keepsToday = ({ done }: BuildInput) => done !== undefined && done.today.length > 0 && !done.isTodayOpen;
+
 function pickMocks(input: BuildInput, end: string) {
   const { mockMinutes, mockWindowDays, reviewOnlyDays } = input.config;
   const taken = input.mocksTaken ?? 0;
   const mocks = Math.max(0, input.config.mocks - taken);
   const lastDays = addDays(end, -reviewOnlyDays);
-  const firstDay = input.done?.today.length ? addDays(input.today, 1) : input.today;
+  const firstDay = keepsToday(input) ? addDays(input.today, 1) : input.today;
   const longDays = (windowDays: number) => {
     const windowStart = addDays(end, -windowDays);
     const candidates: string[] = [];
@@ -284,16 +289,15 @@ export function buildPlan(asked: BuildInput): Plan {
     const minutes = date === end ? 0 : input.minutes[weekdayOf(date)];
     const day: PlanDay = { date, minutes, rest: date !== end && minutes === 0, isToday: date === today, isExam: date === end, tasks: [] };
     days.push(day);
-    if (day.isToday && input.done?.today.length) {
-      day.tasks.push(...input.done.today);
-      continue;
-    }
-    if (day.rest || day.isExam) continue;
+    if (day.isToday) day.tasks.push(...(input.done?.today ?? []));
+    if (day.rest || day.isExam || (day.isToday && keepsToday(input))) continue;
 
-    const dueCount = reviews.get(date) ?? 0;
+    const usedMinutes = day.tasks.reduce((sum, task) => sum + task.minutes, 0);
+    const hasReviewed = day.tasks.some(({ type }) => type === "reviews");
+    const dueCount = hasReviewed ? 0 : (reviews.get(date) ?? 0);
     const reviewMinutes = Math.ceil(dueCount * config.reviewMinutesPerQuestion);
     if (date >= lastDays) {
-      day.tasks.push({ type: "reviews", dueCount, minutes });
+      if (!hasReviewed) day.tasks.push({ type: "reviews", dueCount, minutes });
       continue;
     }
     if (dueCount) day.tasks.push({ type: "reviews", dueCount, minutes: reviewMinutes });
@@ -302,7 +306,7 @@ export function buildPlan(asked: BuildInput): Plan {
       day.tasks.push({ type: "mock", n: mock.n, minutes: config.mockMinutes });
       continue;
     }
-    const free = minutes - (dueCount ? reviewMinutes : 0);
+    const free = minutes - usedMinutes - (dueCount ? reviewMinutes : 0);
     const slots = free <= 0 ? 0 : Math.min(minutes >= config.twoTaskMinutes ? 2 : 1, 2 - day.tasks.length);
     const usedToday = new Set<string>();
     for (let slot = 0; slot < slots; slot++) {

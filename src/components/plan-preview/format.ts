@@ -21,16 +21,7 @@ const SHORT_SECTION: Record<string, string> = {
 };
 export const shortSection = (name = "") => SHORT_SECTION[name] ?? name;
 
-/** "24 JAN" for the LCD tile. */
-export const lcdDate = (iso: string) => fmt(iso, { day: "numeric", month: "short" }).toUpperCase();
-/** "6 H 45", "6 H", "45 M". */
-export function lcdHours(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (!hours) return `${rest} M`;
-  return rest ? `${hours} H ${rest}` : `${hours} H`;
-}
-/** "6 h 45 min", for the saved plan's card. */
+/** "6 h 45 min", for the summary card. */
 export const shortHours = (minutes: number) =>
   [minutes >= 60 && `${Math.floor(minutes / 60)} h`, (minutes % 60 || !minutes) && `${minutes % 60} min`].filter(Boolean).join(" ");
 /** "6 hours 45 minutes", for screen readers. */

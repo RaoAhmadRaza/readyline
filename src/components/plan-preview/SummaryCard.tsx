@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Plan } from "@/lib/planBuilder";
-import { dayMonth, lcdDate, lcdHours, longDate, shortHours, spokenHours } from "./format";
+import { dayMonth, longDate, shortHours, spokenHours } from "./format";
 
 /** Seven-segment text with its unlit "8" segments behind it. Decorative: the caller gives the spoken value. */
 export const LcdText = ({ text }: { text: string }) => (
@@ -13,13 +13,13 @@ export const LcdText = ({ text }: { text: string }) => (
 
 /** Digits on the LCD with their unit in plain type, like the day cards: seven segments can't draw an N or an M. */
 const LcdFact = ({ text }: { text: string }) => (
-  <span className="my-plan-fact" aria-hidden="true">
+  <span className="pp-lcd-fact" aria-hidden="true">
     {text.match(/\d+( [a-z]+)?/gi)?.map((part) => {
       const [digits, unit] = part.split(" ");
       return (
-        <span key={part} className="my-plan-fact-part">
+        <span key={part} className="pp-lcd-part">
           <LcdText text={digits} />
-          {unit && <span className="my-plan-fact-unit">{unit}</span>}
+          {unit && <span className="pp-lcd-unit">{unit}</span>}
         </span>
       );
     })}
@@ -38,11 +38,11 @@ type SummaryCardProps = {
 
 export function SummaryCard({ plan, examName, setupHref, saved }: SummaryCardProps) {
   const lead = plan.isTarget ? `${Math.round(plan.daysToGo / WEEK)} weeks.` : `${plan.daysToGo} ${plan.daysToGo === 1 ? "day" : "days"}.`;
-  const mocks = plan.mockShortfall ? `${plan.mocks.length} OF ${plan.mockShortfall.needed}` : String(plan.mocks.length);
+  const mocks = plan.mockShortfall ? `${plan.mocks.length} of ${plan.mockShortfall.needed}` : String(plan.mocks.length);
   const facts = [
-    { label: plan.isTarget ? "Target" : "Exam", lcd: saved ? dayMonth(plan.examDate) : lcdDate(plan.examDate), spoken: longDate(plan.examDate) },
-    { label: "A week", lcd: saved ? shortHours(plan.weeklyMinutes) : lcdHours(plan.weeklyMinutes), spoken: spokenHours(plan.weeklyMinutes) },
-    ...(!saved ? [{ label: "Mocks", lcd: mocks, spoken: mocks.toLowerCase() }]
+    { label: plan.isTarget ? "Target" : "Exam", lcd: dayMonth(plan.examDate), spoken: longDate(plan.examDate) },
+    { label: "A week", lcd: shortHours(plan.weeklyMinutes), spoken: spokenHours(plan.weeklyMinutes) },
+    ...(!saved ? [{ label: "Mocks", lcd: mocks, spoken: mocks }]
       : saved.mocksLeft !== null ? [{ label: "Mocks left", lcd: String(saved.mocksLeft), spoken: String(saved.mocksLeft) }]
       : []),
   ];
@@ -57,7 +57,7 @@ export function SummaryCard({ plan, examName, setupHref, saved }: SummaryCardPro
           <div key={label} className="pp-fact">
             <dt className="pp-fact-label">{label}</dt>
             <dd className="pp-fact-value">
-              {saved ? <LcdFact text={lcd} /> : <LcdText text={lcd} />}
+              <LcdFact text={lcd} />
               <span className="sr-only">{spoken}</span>
             </dd>
           </div>

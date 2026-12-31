@@ -259,7 +259,7 @@ describe("every size, keyboard and screen readers", () => {
     await go(page, null);
     for (const width of [320, 360, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 800 });
-      const bottoms = await page.locator(".pp-fact").nth(1).locator(".my-plan-fact-part").evaluateAll((parts) => parts.map((e) => Math.round(e.getBoundingClientRect().bottom)));
+      const bottoms = await page.locator(".pp-fact").nth(1).locator(".pp-lcd-part").evaluateAll((parts) => parts.map((e) => Math.round(e.getBoundingClientRect().bottom)));
       assert.equal(bottoms.length, 2);
       assert.equal(bottoms[0], bottoms[1], `${width}`);
     }
