@@ -1,0 +1,410 @@
+@layer components {
+  .practice-start {
+    min-height: calc(100vh - 64px);
+    padding: 48px 20px 96px;
+    background: #f3f8ff;
+    color: #032d60;
+  }
+
+  .practice-start-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  .practice-start-heading {
+    margin-bottom: 32px;
+  }
+
+  .practice-start-eyebrow,
+  .practice-start-card-label {
+    margin: 0 0 8px;
+    color: #4a5b78;
+    font: 13px/1.4 "JetBrains Mono", monospace;
+    letter-spacing: .08em;
+  }
+
+  .practice-start h1,
+  .practice-start h2 {
+    margin: 0;
+  }
+
+  .practice-start h1 {
+    font: 800 56px/1.05 "Cabinet Grotesk", sans-serif;
+  }
+
+  .practice-start h2 {
+    font: 800 22px/1.2 "Cabinet Grotesk", sans-serif;
+  }
+
+  .practice-start-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 16px;
+    padding: 24px;
+    border: 1px solid #c9d3e0;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(3 45 96 / .06), 0 8px 24px rgb(3 45 96 / .08);
+  }
+
+  .practice-start-card p {
+    margin: 6px 0 0;
+    color: #4a5b78;
+  }
+
+  .practice-start-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .practice-start-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .practice-start-sections > h2,
+  .practice-start-options > h2 {
+    margin-bottom: 16px;
+  }
+
+  .practice-start-section {
+    display: block;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 20px;
+    border: 1px solid #c9d3e0;
+    border-radius: 16px;
+    background: #fff;
+    color: #032d60;
+    text-align: left;
+  }
+
+  button.practice-start-section {
+    cursor: pointer;
+  }
+
+  .practice-start-section.is-selected {
+    border: 2px solid #032d60;
+    padding: 19px;
+    background: #e3efff;
+  }
+
+  .practice-start-section summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px 24px;
+    gap: 16px;
+    align-items: center;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .practice-start-section summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .practice-start-section-copy,
+  .practice-start-section-copy span {
+    display: block;
+  }
+
+  .practice-start-section-copy strong,
+  .practice-start-section-copy span,
+  .practice-start-strength span {
+    line-height: 1.35;
+  }
+
+  .practice-start-section-copy strong {
+    display: block;
+  }
+
+  .practice-start-section-copy span,
+  .practice-start-strength,
+  .practice-start-topics p {
+    color: #4a5b78;
+    font-size: 14px;
+  }
+
+  .practice-start-strength-track {
+    position: relative;
+    display: block;
+    height: 8px;
+    overflow: visible;
+    border-radius: 999px;
+    background: #e3efff;
+  }
+
+  .practice-start-strength-track > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #032d60;
+  }
+
+  .practice-start-strength-track i {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 14px;
+    background: #4a5b78;
+  }
+
+  .practice-start-strength > span:last-child {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .practice-start-strength b {
+    color: #032d60;
+  }
+
+  .practice-start-radio {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid #7d8da6;
+    border-radius: 50%;
+  }
+
+  .is-selected > .practice-start-radio,
+  .is-selected summary .practice-start-radio {
+    border: 6px solid #032d60;
+  }
+
+  .practice-start-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #c9d3e0;
+  }
+
+  .practice-start-topics p {
+    flex-basis: 100%;
+    margin: 0 0 4px;
+  }
+
+  .practice-start-topics button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #7d8da6;
+    border-radius: 999px;
+    background: #fff;
+    color: #032d60;
+  }
+
+  .practice-start-topics button.is-selected {
+    border: 2px solid #032d60;
+    background: #e3efff;
+  }
+
+  .practice-start-options {
+    position: sticky;
+    top: 88px;
+    padding: 28px;
+    border: 1px solid #c9d3e0;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(3 45 96 / .06), 0 8px 24px rgb(3 45 96 / .08);
+  }
+
+  .practice-start-options fieldset {
+    margin: 0;
+    padding: 20px 0;
+    border: 0;
+    border-bottom: 1px solid #c9d3e0;
+  }
+
+  .practice-start-options legend {
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .practice-start-sizes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .practice-start-sizes button {
+    min-height: 48px;
+    border: 1px solid #7d8da6;
+    border-radius: 12px;
+    background: #fff;
+    color: #032d60;
+  }
+
+  .practice-start-sizes button.is-selected {
+    border: 2px solid #032d60;
+    background: #e3efff;
+  }
+
+  .practice-start-sizes button[aria-disabled="true"] {
+    opacity: .4;
+    cursor: not-allowed;
+  }
+
+  .practice-start-mode {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #c9d3e0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .practice-start-mode + .practice-start-mode {
+    margin-top: 8px;
+  }
+
+  .practice-start-mode.is-selected {
+    border: 2px solid #032d60;
+    background: #e3efff;
+  }
+
+  .practice-start-mode input {
+    margin-top: 4px;
+  }
+
+  .practice-start-mode strong,
+  .practice-start-mode small {
+    display: block;
+  }
+
+  .practice-start-mode small,
+  .practice-start-free,
+  .practice-start-limit,
+  .practice-start-choice {
+    color: #4a5b78;
+  }
+
+  .practice-start-free,
+  .practice-start-limit {
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .practice-start-primary,
+  .practice-start-secondary,
+  .practice-start-text {
+    min-height: 48px;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .practice-start-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+    background: #a6e9c5;
+    color: #032d60;
+  }
+
+  .practice-start-primary:hover {
+    background: #93dfb6;
+  }
+
+  .practice-start-start {
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .practice-start-start.is-disabled {
+    opacity: .4;
+    pointer-events: none;
+  }
+
+  .practice-start-secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 20px;
+    border: 1.5px solid #032d60;
+    color: #032d60;
+  }
+
+  .practice-start-text {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #032d60;
+  }
+
+  .practice-start-choice {
+    margin: 12px 0 0;
+    font-size: 13px;
+  }
+
+  .practice-start-free a {
+    color: #0b5fd9;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 760px) {
+    .practice-start {
+      padding: 32px 20px 96px;
+    }
+
+    .practice-start h1 {
+      font-size: 36px;
+    }
+
+    .practice-start-card,
+    .practice-start-grid {
+      display: block;
+    }
+
+    .practice-start-card-actions {
+      margin-top: 20px;
+    }
+
+    .practice-start-section summary {
+      grid-template-columns: minmax(0, 1fr) 24px;
+    }
+
+    .practice-start-strength {
+      grid-column: 1;
+    }
+
+    .practice-start-radio {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .practice-start-options {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 20;
+      padding: 12px 20px 16px;
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -8px 24px rgb(3 45 96 / .12);
+    }
+
+    .practice-start-options > h2,
+    .practice-start-options fieldset,
+    .practice-start-choice,
+    .practice-start-free {
+      display: none;
+    }
+
+    .practice-start-start {
+      margin: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .practice-start * {
+      transition: none !important;
+    }
+  }
+}
