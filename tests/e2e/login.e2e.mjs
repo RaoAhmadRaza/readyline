@@ -147,6 +147,7 @@ describe("login", { concurrency: 4 }, () => {
     await phone.page.getByRole("button", { name: "Continue" }).click();
     await phone.page.waitForURL(`${BASE}/start?exam=${SLUG}`);
     assert.ok(await phone.page.evaluate((key) => localStorage.getItem(key), CHECK_KEY), "the phone's check never moved, so it stays");
+    await phone.page.waitForLoadState("networkidle"); // a date typed before the scripts are there is lost
     await fillPlan(phone.page);
     await phone.page.getByRole("button", { name: "Make my plan" }).click();
     await phone.page.waitForURL(`${BASE}/home#plan`);
@@ -405,7 +406,7 @@ describe("login", { concurrency: 4 }, () => {
     await page.waitForURL(`${BASE}/exams/${SLUG}/my-plan`);
     await page.locator(".menu-bar .menu-account-plain").click();
     await page.waitForURL(`${BASE}/account`);
-    await page.getByRole("button", { name: "Log out" }).click();
+    await page.getByRole("button", { name: "Log out", exact: true }).click();
     await page.waitForURL(`${BASE}/`);
     await go(page, "/home");
     assert.equal(pathOf(page), "/login?next=%2Fhome");

@@ -156,6 +156,12 @@ export const hasChecked = (accountId: string, questionId: string) =>
       set.items.some(({ question }, i) => question.id === questionId && (set.isFinished || (set.style === "practice" && set.given[i + 1]))),
   );
 
+/** The account was deleted: its sets and saved questions go with it. */
+export function forgetPractice(accountId: string) {
+  for (const key of store.sets.keys()) if (key.startsWith(`${accountId}/`)) store.sets.delete(key);
+  store.saved.delete(accountId);
+}
+
 export const doneUrlOf = ({ exam, id }: PracticeSet) => `/exams/${exam}/practice/${id}/done`;
 
 const isInSet = (set: PracticeSet, n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= set.items.length;

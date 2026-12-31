@@ -11,6 +11,9 @@ const { getExamPage } = await import("@/data/exams/pages");
 const { accountCheck, newPlan } = await import("@/mocks/planStore");
 const { checkQuestions } = await import("@/data/checks");
 const { STORAGE } = await import("@/config/storage");
+const orders = await import("@/mocks/checkout/orders");
+const { finishAttempt, startMock } = await import("@/mocks/mock-exam/store");
+const { myPlanFacts } = await import("@/mocks/my-plan/facts");
 
 const B2C = getExamPage("b2c-commerce-developer");
 const SALES = getExamPage("agentforce-sales-consultant");
@@ -175,6 +178,35 @@ test("another learner gets their own plan, free access and nothing invented", ()
   assert.deepEqual(facts.mocks, []);
   assert.ok(facts.tasks.every(({ isDone }) => !isDone));
   assert.equal(stateOf(homeFacts(account("new@example.com"), B2C, {})), "no-plan");
+});
+
+test("after buying access, Home follows the same plan as My plan, with its mocks", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-21T12:00:00Z") });
+  const record = newPlan(B2C, "g", { examDate: "2027-01-24", noDate: false, minutes: MINUTES, timeZone: "UTC" }, null, "2026-12-21");
+  const own = { ...account("buyer@example.com", { plans: { [B2C.slug]: record } }), id: "buyer" };
+  const at = (day) => {
+    t.mock.timers.setTime(Date.parse(`${day}T12:00:00Z`));
+    return homeFacts(own, B2C);
+  };
+  assert.deepEqual([at("2026-12-21").access, at("2026-12-21").plan.nextMock], ["free", null]);
+
+  const { order } = orders.startOrder(own, { exams: [B2C.slug], country: "AE", company: null, totalCents: 2520, isSample: false });
+  orders.settleSample(own.id, order.id, "paid");
+  t.mock.timers.tick(3000);
+  const [first, second] = record.plan.mocks;
+  assert.deepEqual([homeFacts(own, B2C).access, homeFacts(own, B2C).plan.nextMock], ["full", first]);
+  const onMockDay = at(first.date);
+  assert.ok(onMockDay.tasks.some(({ type, n }) => type === "mock" && n === 1), "mock 1 is today's work");
+  assert.deepEqual(onMockDay.tasks.map(({ id }) => id), myPlanFacts(own, B2C, null).plan.tracked.days[0].tasks.map(({ id }) => id), "the same tasks as My plan");
+
+  const { attempt } = startMock(own.id, B2C.slug, 1, 1);
+  finishAttempt(attempt.id);
+  const after = homeFacts(own, B2C);
+  assert.deepEqual([after.mocks.length, after.plan.nextMock], [1, second], "the result shows, and mock 2 is next");
+  assert.ok(after.tasks.find(({ type }) => type === "mock").isDone);
+
+  const ended = at("2027-12-22");
+  assert.deepEqual([ended.access, ended.plan.nextMock], ["ended", null], "a year later");
 });
 
 /** A finished check with the first question wrong. */

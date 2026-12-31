@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import type { PlanDay, Task } from "@/lib/planBuilder";
 import { cardDate, dayLabel, gatedTaskLabel, rangeLabel, taskParts } from "./format";
 import { TASK_ICON } from "./icons";
@@ -70,7 +70,11 @@ function TaskItem({ task, onKeepFree }: { task: Task; onKeepFree: () => void }) 
   );
 }
 
-function DayCard({ day, index, examName, onKeepFree }: { day: PlanDay; index: number; examName: string; onKeepFree: () => void }) {
+/** How the saved plan (22) draws a task: with its own address and a tick. */
+type RenderTask = (date: string, index: number) => ReactNode;
+type DayCardProps = { day: PlanDay; index: number; examName: string; onKeepFree?: () => void; renderTask?: RenderTask };
+
+function DayCard({ day, index, examName, onKeepFree = () => {}, renderTask }: DayCardProps) {
   const state = day.isExam ? "exam" : day.rest ? "rest" : "study";
   return (
     <li
@@ -108,7 +112,7 @@ function DayCard({ day, index, examName, onKeepFree }: { day: PlanDay; index: nu
         <ul className="pp-tasks">
           {day.tasks.map((task, i) => (
             <li key={i}>
-              <TaskItem task={task} onKeepFree={onKeepFree} />
+              {renderTask ? renderTask(day.date, i) : <TaskItem task={task} onKeepFree={onKeepFree} />}
             </li>
           ))}
         </ul>
@@ -120,7 +124,9 @@ function DayCard({ day, index, examName, onKeepFree }: { day: PlanDay; index: nu
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Week 1 in full: an equal-height row on desktop, a snapping scroll strip on phones. */
-export function WeekStrip({ days, isLastWeek, examName, onKeepFree }: { days: PlanDay[]; isLastWeek: boolean; examName: string; onKeepFree: () => void }) {
+type WeekStripProps = { days: PlanDay[]; isLastWeek: boolean; examName: string; title?: string; onKeepFree?: () => void; renderTask?: RenderTask };
+
+export function WeekStrip({ days, isLastWeek, examName, title = "Week 1", onKeepFree, renderTask }: WeekStripProps) {
   const listRef = useRef<HTMLUListElement>(null);
   const step = (direction: 1 | -1) => {
     const list = listRef.current;
@@ -133,22 +139,24 @@ export function WeekStrip({ days, isLastWeek, examName, onKeepFree }: { days: Pl
   return (
     <section className="pp-week" aria-labelledby="pp-week-title">
       <h2 id="pp-week-title" className="pp-week-head">
-        <span className="pp-h2">{isLastWeek ? "Until your exam" : "Week 1"}</span>
+        <span className="pp-h2">{isLastWeek ? "Until your exam" : title}</span>
         <span className="pp-week-range">{rangeLabel(days)}</span>
       </h2>
       <ul ref={listRef} className="pp-days">
         {days.map((day, index) => (
-          <DayCard key={day.date} day={day} index={index} examName={examName} onKeepFree={onKeepFree} />
+          <DayCard key={day.date} day={day} index={index} examName={examName} onKeepFree={onKeepFree} renderTask={renderTask} />
         ))}
       </ul>
-      <div className="pp-strip-nav">
-        <button type="button" className="pp-strip-btn" aria-label="Previous day" onClick={() => step(-1)}>
-          ←
-        </button>
-        <button type="button" className="pp-strip-btn" aria-label="Next day" onClick={() => step(1)}>
-          →
-        </button>
-      </div>
+      {days.length > 1 && (
+        <div className="pp-strip-nav">
+          <button type="button" className="pp-strip-btn" aria-label="Previous day" onClick={() => step(-1)}>
+            ←
+          </button>
+          <button type="button" className="pp-strip-btn" aria-label="Next day" onClick={() => step(1)}>
+            →
+          </button>
+        </div>
+      )}
     </section>
   );
 }

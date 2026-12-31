@@ -1,0 +1,56 @@
+/* What a new date or other study days move (22, 23), inside the app dialog. */
+@layer components {
+  .plan-change-box {
+    margin-top: 20px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: var(--color-pale-blue);
+    transition: opacity 120ms ease-out;
+  }
+
+  /* The next answer is on its way. */
+  .plan-change-box[data-old] {
+    opacity: 0.55;
+  }
+
+  .plan-change-heading {
+    margin-bottom: 6px;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .plan-change-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-block: 4px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .plan-change-line svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    color: #c2410c;
+  }
+
+  .app-dialog .plan-hint {
+    font-size: 16px;
+  }
+
+  @media (max-width: 699px) {
+    .app-dialog .plan-label {
+      font-size: 26px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plan-change-box {
+      transition: none;
+    }
+  }
+}

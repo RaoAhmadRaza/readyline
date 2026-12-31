@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { AppTopBar } from "@/components/app-bar/AppTopBar";
 import { ACCESS_LENGTH, fullDate, money, PAYMENT_COMPANY } from "@/components/checkout/logic";
 import { PrintButton } from "@/components/checkout/PrintButton";
+import { Look } from "@/components/look/Look";
 import { LEGAL } from "@/config/legal";
 import { PRICING } from "@/config/pricing";
 import { SITE_URL } from "@/data/exams/pages";
@@ -29,6 +30,7 @@ export default async function Page({ params }: PageProps<"/account/receipts/[id]
   const date = fullDate(receipt.date);
   return (
     <>
+      <Look />
       <AppTopBar backHref="/account" backLabel="Account" context="Receipt" contextNarrow="Receipt" />
       <main className="checkout checkout-receipt">
         <div className="checkout-in">

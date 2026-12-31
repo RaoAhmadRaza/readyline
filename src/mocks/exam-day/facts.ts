@@ -6,7 +6,8 @@ import { emptyMinutes, validateDate, type DateErrorCode, type PlanInputs } from 
 import { checkQuestions } from "@/data/checks";
 import type { ExamPageData } from "@/data/exams/types";
 import { addDays } from "@/lib/planBuilder";
-import { saveAccountPlan, type Account } from "@/mocks/auth";
+import { changePlan } from "@/mocks/account/plan";
+import type { Account } from "@/mocks/auth";
 import { boughtAccess } from "@/mocks/checkout/orders";
 import { sampleMocks } from "@/mocks/home";
 import { SAMPLE } from "@/mocks/mock-exam/bank";
@@ -39,7 +40,7 @@ const SAMPLES: Record<string, Sample> = {
 export const EXAM_DAY_SAMPLES = Object.keys(SAMPLES);
 
 /** Study time from docs/screens/SIGNED-IN.md. */
-const INPUTS: PlanInputs = {
+export const SAMPLE_INPUTS: PlanInputs = {
   examDate: EXAM_DATE,
   noDate: false,
   minutes: { ...emptyMinutes(), mon: 45, tue: 45, wed: 0, thu: 45, fri: 30, sat: 120, sun: 120 },
@@ -47,7 +48,7 @@ const INPUTS: PlanInputs = {
 };
 /** The free check, 6 of 10 as in /dev/sign-in, so both build the same plan. */
 const RIGHT = [true, true, true, true, false, false, true, false, false, true];
-const sampleCheck = (exam: ExamPageData) =>
+export const sampleCheck = (exam: ExamPageData) =>
   accountCheck(
     exam,
     Object.fromEntries(checkQuestions(exam.slug).slice(0, RIGHT.length).map(({ id }, i) => [id, { correct: RIGHT[i], dontKnow: false, at: "2026-12-21T09:00:00.000Z" }])),
@@ -62,7 +63,7 @@ function sampleRecord(account: Learner, exam: ExamPageData, name: string) {
   const { plan } = SAMPLES[name];
   const moved = samples.moved.get(sampleKey(account, name));
   if (moved || plan === "none") return moved ?? null;
-  const inputs = plan === "no-date" ? { ...INPUTS, examDate: null, noDate: true } : INPUTS;
+  const inputs = plan === "no-date" ? { ...SAMPLE_INPUTS, examDate: null, noDate: true } : SAMPLE_INPUTS;
   return newPlan(exam, account.id, inputs, sampleCheck(exam), PLANNED_ON);
 }
 
@@ -124,8 +125,8 @@ export function moveExamDate(account: Learner, exam: ExamPageData, sample: strin
   if (!record) return "no-plan";
   const error = validateDate(examDate, examDate === null, today);
   if (error) return error;
-  const next = newPlan(exam, account.id, { ...record.inputs, examDate, noDate: examDate === null }, record.check, today);
-  if (sample) samples.moved.set(sampleKey(account, sample), next);
-  else saveAccountPlan(account.id, next);
+  if (sample) samples.moved.set(sampleKey(account, sample), newPlan(exam, account.id, { ...record.inputs, examDate, noDate: examDate === null }, record.check, today));
+  // The same change as on My plan (22), so what was read and practised still counts.
+  else changePlan(account, exam, null, { examDate }, false);
   return "saved";
 }

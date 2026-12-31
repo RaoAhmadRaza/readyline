@@ -93,7 +93,8 @@ export const passedWords = (isTarget: boolean) =>
   isTarget ? { title: "Your target date has passed.", action: "Choose a new date" } : { title: "Your exam date has passed.", action: "Change my exam date" };
 
 export function movedLine({ from, to }: NonNullable<HomeFacts["moved"]>) {
-  return from.length === 1 ? `We moved ${dayName(from[0])}'s work to ${dayName(to)}.` : `We moved ${from.length} days of work to the days ahead.`;
+  const goal = daysTo(from[0], to) < 7 ? dayName(to) : longDay(to);
+  return from.length === 1 ? `We moved ${dayName(from[0])}'s work to ${goal}.` : `We moved ${from.length} days of work to the days ahead.`;
 }
 
 /** The section's name in addresses: its guide page's, or made from its name when the guide has none yet. */

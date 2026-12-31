@@ -92,6 +92,12 @@ export function getAttempt(id: string, accountId: string): MockAttempt | null {
   return attempt?.accountId === accountId ? attempt : null;
 }
 
+/** The account was deleted: its mocks and results go with it. */
+export function forgetAttempts(accountId: string) {
+  for (const [id, attempt] of store.attempts) if (attempt.accountId === accountId) store.attempts.delete(id);
+  store.samples.delete(accountId);
+}
+
 /** The attempt this account started and hasn't finished, running or out of time. The home screen leads back to it. */
 export const unfinishedAttempt = (accountId: string, exam: string) =>
   [...store.attempts.values()].find((attempt) => attempt.accountId === accountId && attempt.exam === exam && !attempt.result) ?? null;
@@ -99,6 +105,10 @@ export const unfinishedAttempt = (accountId: string, exam: string) =>
 export const resultUrlOf = ({ exam, id }: MockAttempt) => `/exams/${exam}/mocks/${id}/result`;
 
 export const statusOf = (attempt: MockAttempt, now = Date.now()) => (attempt.result ? "finished" : now >= attempt.endsAt ? "timeUp" : "running");
+
+/** The question with this code in the account's own mocks, running or finished, once for each mock. Only what the browser already had. */
+export const ownQuestionsByRef = (accountId: string, ref: string) =>
+  attemptsOf(accountId).flatMap((attempt) => attempt.served).map(({ question }) => question).filter((question) => question.ref === ref);
 
 /** What the browser may know about the attempt. */
 export function toSession(attempt: MockAttempt): MockSession {
