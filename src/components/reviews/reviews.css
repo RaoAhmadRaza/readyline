@@ -379,6 +379,7 @@
   }
 
   .reviews-saved {
+    position: relative;
     display: flex;
     align-items: center;
     min-height: 88px;
@@ -400,8 +401,11 @@
     flex: 1;
   }
 
+  /* Part of the button, drawn at the end of the row: after Remove, as in the reference. */
   .reviews-open > svg {
-    flex: none;
+    position: absolute;
+    top: calc(50% - 8px);
+    right: 20px;
     transform: rotate(180deg);
     transition: transform 160ms ease-out;
   }
@@ -428,6 +432,15 @@
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
+  }
+
+  /* Room for the arrow. Undo has none beside it. */
+  .reviews-saved > .reviews-remove {
+    margin-right: 28px;
+  }
+
+  [data-removed] .reviews-saved > .reviews-remove {
+    margin-right: 0;
   }
 
   [data-removed] .reviews-remove {
@@ -703,6 +716,10 @@
 
     .reviews-saved {
       padding-right: 20px;
+    }
+
+    .reviews-open > svg {
+      right: 32px;
     }
 
     .reviews-open {

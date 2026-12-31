@@ -207,6 +207,8 @@ describe("reviews, mistakes and saved questions", { concurrency: 2 }, () => {
     await page.keyboard.press("Escape");
     await row.click();
     assert.equal(await card.count(), 0);
+    await row.locator("svg").click(); // the arrow sits at the end of the row, and still belongs to the button
+    await card.waitFor();
     await context.close();
   });
 
