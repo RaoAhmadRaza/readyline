@@ -57,6 +57,18 @@ describe("the end of a practice set", { concurrency: 2 }, () => {
     await context.close();
   });
 
+  it("a finished set of the plan ticks its task in My plan", async () => {
+    const context = await browser.newContext({ viewport: DESKTOP, reducedMotion: "reduce" });
+    context.setDefaultTimeout(20_000);
+    const page = await context.newPage();
+    // The sample learner's plan asks for 20 Setup questions today, and this sample is such a set.
+    await page.goto(`${BASE}/dev/sign-in?next=${EXAM}/my-plan`);
+    assert.equal((await context.request.post(`${api("sample-done")}/finish`)).status(), 200);
+    await page.reload();
+    await page.locator(".my-plan-task[data-done]").filter({ hasText: "20 Setup questions" }).first().waitFor();
+    await context.close();
+  });
+
   it("finishing a set opens its end; Back and the old address never reopen it", async () => {
     const context = await newLearner({ reducedMotion: "no-preference" });
     const page = await context.newPage();

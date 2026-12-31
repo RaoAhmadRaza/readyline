@@ -2,6 +2,7 @@ import "@/components/practice-done/practice-done.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Look } from "@/components/look/Look";
 import { doneView } from "@/components/practice-done/logic";
 import { PracticeDone } from "@/components/practice-done/PracticeDone";
 import type { DoneFacts } from "@/components/practice-done/types";
@@ -33,10 +34,13 @@ export default async function Page({ params }: PageProps<"/exams/[slug]/practice
   const set = getSet(id, account.id);
   if (!exam || set?.exam !== slug) notFound();
   return (
-    <main className={`practice-done ${resultLcd.variable}`}>
-      <Suspense fallback={<Counting />}>
-        <Loaded set={id} load={() => loadDone(set, account, exam)} />
-      </Suspense>
-    </main>
+    <>
+      <Look />
+      <main className={`practice-done ${resultLcd.variable}`}>
+        <Suspense fallback={<Counting />}>
+          <Loaded set={id} load={() => loadDone(set, account, exam)} />
+        </Suspense>
+      </main>
+    </>
   );
 }

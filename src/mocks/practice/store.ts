@@ -26,6 +26,8 @@ export type PracticeSet = {
   isFinished: boolean;
   /** Its answers already count in the learner's reviews (screen 21). */
   isCounted?: true;
+  /** It is over, and My plan (22) has been told. */
+  isPlanSeen?: true;
 };
 
 // ponytail: one process's memory, lost on restart. Swap for Supabase tables behind these functions.

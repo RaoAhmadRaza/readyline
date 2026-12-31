@@ -12,6 +12,7 @@ const { deleteEverything } = await import("@/mocks/account/facts");
 const { SAMPLE_INPUTS } = await import("@/mocks/exam-day/facts");
 const { myPlanFacts } = await import("@/mocks/my-plan/facts");
 const { newPlan } = await import("@/mocks/planStore");
+const { tickPlan } = await import("@/mocks/practice/plan");
 const { getExamPage } = await import("@/data/exams/pages");
 const { checkItems } = await import("@/mocks/check/bank");
 const { homeFacts, reviewsDue, SAMPLE_EMAIL } = await import("@/mocks/home");
@@ -260,6 +261,36 @@ test("reviews missed on an earlier day are ticked with today's, so they don't co
   tickReviews(account, doSet(account, { from: "due" }));
   const tasks = planToday(account).filter(({ type }) => type === "reviews");
   assert.ok(tasks.length > 0 && tasks.every(({ doneOn }) => doneOn === today), JSON.stringify(tasks));
+});
+
+const doneOfPlan = (account) => planToday(account).map(({ type, doneOn }) => `${type} ${doneOn !== null}`);
+
+test("a finished practice set of the plan's section and size ticks that task, and nothing else", () => {
+  const account = ahmed();
+  const untouched = ["reviews false", "drill false", "read false"];
+  // Too few questions, and a set of reviews that isn't anyone's list.
+  for (const id of ["sample-done-few", "sample-done-review"]) tickPlan(account, store.getSet(id, account.id));
+  assert.deepEqual(doneOfPlan(account), untouched);
+  const open = { ...store.getSet("sample-done", account.id), id: "open", isFinished: false, given: {} };
+  tickPlan(account, open);
+  assert.deepEqual(doneOfPlan(account), untouched, "not finished yet");
+  tickPlan(account, store.getSet("sample-done", account.id));
+  assert.deepEqual(doneOfPlan(account), ["reviews false", "drill true", "read false"]);
+  assert.deepEqual(homeFacts(account, B2C).tasks.map(({ isDone }) => isDone), [false, true, false]);
+});
+
+test("one finished set ticks one task, however often it is told", () => {
+  const today = todayIn("UTC");
+  const account = learner();
+  const record = newPlan(B2C, account.id, { ...SAMPLE_INPUTS, examDate: addDays(today, 30), timeZone: "UTC" }, null, today);
+  // Five questions each: both fit into a free account's day.
+  const drill = { type: "drill", section: "Setup", questions: 5, minutes: 8 };
+  record.plan.days[0].tasks = [drill, drill];
+  account.plans = { [B2C.slug]: record };
+  const set = store.getSet("sample-done", account.id);
+  tickPlan(account, set);
+  tickPlan(account, set);
+  assert.deepEqual(doneOfPlan(account), ["drill true", "drill false"]);
 });
 
 test("a deleted account takes its review list with it", async () => {

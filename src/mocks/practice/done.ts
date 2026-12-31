@@ -41,7 +41,7 @@ export function doneFacts(set: PracticeSet, account: Learner, exam: ExamPageData
   const before = { right: inMocks.right + earlier.right, of: inMocks.of + earlier.of };
   const after = { right: before.right + rightCount(set), of: before.of + set.items.length };
 
-  // Nothing marks today's work as done yet, so what this set was itself is left out here.
+  // What this set was itself is left out here, whether or not it was enough to tick the task.
   const isLeft = ({ type, section, isDone }: DoneFacts["tasks"][number]) => !isDone && type !== "reviews" && !(type === "drill" && section === set.name);
 
   return {

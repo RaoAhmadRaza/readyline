@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { PracticeAnswer } from "@/components/practice/types";
 import { currentAccount } from "@/mocks/learner";
 import { badRequest, jsonBody, notFound, ownSet, reply } from "@/mocks/practice/http";
+import { tickPlan } from "@/mocks/practice/plan";
 import { answer, questionAt } from "@/mocks/practice/store";
-import { tickReviews } from "@/mocks/reviews/page";
 import { validateBody } from "@/mocks/verdict";
 
 /** POST { n, selected, dontKnow } → CheckResult and the stored `selected`: the first answer sent counts. Practice style only. */
@@ -17,6 +17,6 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/practic
   if (!found || validateBody(found.question, body)) return badRequest();
   const result = answer(own.set, body as PracticeAnswer);
   const account = await currentAccount();
-  if (account) tickReviews(account, own.set);
+  if (account) tickPlan(account, own.set);
   return reply(result);
 }
