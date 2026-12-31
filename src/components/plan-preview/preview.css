@@ -329,6 +329,26 @@
     inset: 0;
   }
 
+  /* Digits on the LCD, each with its unit in plain type. */
+  .pp-lcd-fact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 0.3em;
+  }
+
+  .pp-lcd-part {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.15em;
+    white-space: nowrap;
+  }
+
+  .pp-lcd-unit {
+    font-family: var(--font-mono);
+    font-size: max(13px, 0.5em);
+    line-height: 1;
+  }
+
   /* ---------- Time check ---------- */
 
   .pp-check-wrap {

@@ -61,12 +61,12 @@ function Frame({ of, sending, asked, check, onRefused, onClose, onSaved, formRef
   );
 }
 
-type DateStart = { examDate: string | null; today: string };
+type DateStart = { examDate: string | null; today: string; /** Opened to add the first date: "No date yet" starts without its tick. */ isAdding?: boolean };
 
 function DateForm({ start, ...props }: FormProps & { start: DateStart }) {
   const { today } = start;
   const [examDate, setExamDate] = useState(start.examDate);
-  const [noDate, setNoDate] = useState(start.examDate === null);
+  const [noDate, setNoDate] = useState(start.examDate === null && !start.isAdding);
   const [error, setError] = useState<DateErrorCode | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -82,7 +82,7 @@ function DateForm({ start, ...props }: FormProps & { start: DateStart }) {
     if (validateDate(next, isWithout, today) === null) setError(null);
   }
   function check() {
-    const isSame = chosen === start.examDate;
+    const isSame = chosen === start.examDate && (noDate || chosen !== null);
     setError(isSame ? null : problem);
     if (isSame || !problem) return true;
     input.current?.focus();

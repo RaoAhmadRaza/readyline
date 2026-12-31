@@ -6,7 +6,7 @@ import { guideFor } from "@/components/guide/load";
 import type { ExamPageData } from "@/data/exams/types";
 import { WEEKDAYS, type PlanInputs, type Weekday } from "@/components/plan/logic";
 import { parseFinishedSession } from "@/components/result/session";
-import { buildPlan, type Plan, type PlanMode } from "@/lib/planBuilder";
+import { buildPlan, type Plan, type PlanDone, type PlanMode } from "@/lib/planBuilder";
 import { PLAN_CONFIG } from "@/lib/planConfig";
 import { pointsAtRisk } from "@/lib/pointsAtRisk";
 import { CHECK_LENGTH } from "./check/logic";
@@ -90,7 +90,7 @@ export function accountCheck(exam: ExamPageData, answers: CheckSummary["answers"
 
 const minutesOf = (inputs: PlanInputs) => Object.fromEntries(WEEKDAYS.map((day) => [day, inputs.minutes[day] ?? 0])) as Record<Weekday, number>;
 
-type PlanOptions = { mode?: PlanMode; mocksTaken?: number };
+type PlanOptions = { mode?: PlanMode; mocksTaken?: number; done?: PlanDone };
 
 function planFor(exam: ExamPageData, record: Omit<PlanRecord, "plan">, id: string, today: string, version: number, options: PlanOptions = {}) {
   return buildPlan({

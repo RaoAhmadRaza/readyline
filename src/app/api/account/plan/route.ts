@@ -12,15 +12,16 @@ function minutesIn(value: unknown): MinutesByDay | null {
   return Object.fromEntries(WEEKDAYS.map((day) => [day, parseMinutes(sent[day])])) as MinutesByDay;
 }
 
-function daysIn({ examDate, minutes }: Record<string, unknown>): NewDays | null {
+function daysIn({ examDate, minutes, mode }: Record<string, unknown>): NewDays | null {
+  if (mode === "focus") return { mode };
   if (examDate === null || typeof examDate === "string") return { examDate };
   const parsed = minutesIn(minutes);
   return parsed && { minutes: parsed };
 }
 
 /**
- * PUT { exam, examDate: "2027-01-31" | null } or { exam, minutes: { mon: 45, … } } → { changes }: what moved. With
- * `preview: true` nothing is saved. PUT { exam, timeZone } → { saved: true }. 422 { errors } when an answer can't be used,
+ * PUT { exam, examDate: "2027-01-31" | null }, { exam, minutes: { mon: 45, … } } or { exam, mode: "focus" } → { changes }: what
+ * moved. With `preview: true` nothing is saved. PUT { exam, timeZone } → { saved: true }. 422 { errors } when an answer can't be used,
  * 409 without a plan.
  */
 export async function PUT(request: NextRequest) {

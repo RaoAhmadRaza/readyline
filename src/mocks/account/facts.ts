@@ -10,6 +10,7 @@ import { forgetOutcomes } from "@/mocks/exam-day/answers";
 import { SAMPLE } from "@/mocks/mock-exam/bank";
 import { dayFor, isSampleLearner, mockHistory, SAMPLE_LEARNER } from "@/mocks/mock-exam/history";
 import { attemptsOf, forgetAttempts, hasSample } from "@/mocks/mock-exam/store";
+import { forgetProgress } from "@/mocks/my-plan/progress";
 import { forgetPractice } from "@/mocks/practice/store";
 import { forgetChangedPlans, savedPlan, type PlanSample } from "./plan";
 import { isRefundRequested, keepRefundContact, keepRefundRequest } from "./refunds";
@@ -30,6 +31,12 @@ const SAMPLES: Record<string, Sample> = {
   "no-date": { plan: "no-date" },
   "no-plan": { plan: "none", mocksStarted: 0 },
   fails: { fails: true },
+  // My plan (22) shows these.
+  missed: { today: "2027-01-08", mocksStarted: 0, plan: "first", missed: ["2027-01-07"] },
+  tight: { plan: "tight" },
+  "last-days": { today: "2027-01-22", mocksStarted: 3 },
+  "exam-day": { today: SAMPLE_LEARNER.examDate, mocksStarted: 3 },
+  passed: { today: "2027-01-25", mocksStarted: 3 },
 };
 export const ACCOUNT_SAMPLES = Object.keys(SAMPLES);
 
@@ -41,9 +48,12 @@ export const accountSample = (exam: string, asked: unknown) =>
 
 export function planSample(sample: string | null): PlanSample | null {
   if (!sample) return null;
-  const { today, mocksStarted, plan } = { ...FIRST_DAY, ...SAMPLES[sample] };
-  return { name: sample, today, mocksStarted, plan };
+  const { today, mocksStarted, plan, missed } = { ...FIRST_DAY, ...SAMPLES[sample] };
+  return { name: sample, today, mocksStarted, plan, missed };
 }
+
+/** Whether the sample shows a free account. */
+export const isFreeSample = (sample: string | null) => sample !== null && SAMPLES[sample].isFree === true;
 
 const holder = globalThis as typeof globalThis & { __rlAccountFailed?: Set<string> };
 const failedOnce = (holder.__rlAccountFailed ??= new Set());
@@ -124,5 +134,5 @@ export function requestRefund(account: Learner, exam: ExamPageData, sample: stri
  */
 export function deleteEverything(account: Pick<Account, "id" | "email">) {
   keepRefundContact(account);
-  for (const forget of [forgetAttempts, forgetOutcomes, forgetChangedPlans, forgetPractice, forgetSettings, deleteAccount]) forget(account.id);
+  for (const forget of [forgetAttempts, forgetOutcomes, forgetChangedPlans, forgetProgress, forgetPractice, forgetSettings, deleteAccount]) forget(account.id);
 }

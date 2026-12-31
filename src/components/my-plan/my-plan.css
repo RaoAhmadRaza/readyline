@@ -1,0 +1,566 @@
+/* My plan (22). App screen: no clouds, CSS-only motion of 160 ms or less. The summary, days and time check are the preview's. */
+@layer components {
+  .my-plan {
+    --hs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --my-plan-field: #7d8da6;
+    min-height: calc(100dvh - 64px);
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  /* A column, not a grid: the preview gives its parts places in a grid of its own. */
+  .my-plan-in {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: 1152px;
+    margin-inline: auto;
+    padding: 24px 16px 40px;
+  }
+
+  /* The closed notice and the closed time check leave no gap behind. */
+  .my-plan-in > .hs-notice-slot {
+    margin-bottom: -16px;
+  }
+
+  .my-plan-in > .hs-notice-slot[data-closed] {
+    margin-bottom: -32px;
+  }
+
+  .my-plan-in > .pp-check-wrap {
+    margin-bottom: 0;
+  }
+
+  .my-plan-in > .pp-check-wrap:not([data-open]) {
+    margin-top: -32px;
+  }
+
+  .my-plan-title:focus-visible {
+    outline: none;
+  }
+
+  /* ---------- Summary ---------- */
+
+  .my-plan .pp-h1 {
+    font-size: 34px;
+    text-wrap: balance;
+  }
+
+  .my-plan .pp-eyebrow,
+  .my-plan .pp-fact-label {
+    font-size: 13px;
+  }
+
+  /* The digits fit their tile on small phones and with larger text: "13 h 45 min" is the longest, and may take two lines. */
+  .my-plan .pp-fact {
+    container-type: inline-size;
+  }
+
+  .my-plan .pp-fact-value {
+    font-size: min(38px, 21cqw);
+  }
+
+  .my-plan .pp-facts {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+
+  .my-plan-action {
+    margin-top: 22px;
+  }
+
+  @media (min-width: 768px) {
+    .my-plan .pp-h1 {
+      font-size: 44px;
+    }
+  }
+
+  @media (max-width: 599px) {
+    .my-plan .pp-summary {
+      padding: 26px 18px;
+    }
+
+    /* Each tile is as wide as its words need, so "6 h 45 min" stays on one line. */
+    .my-plan .pp-facts {
+      display: flex;
+      gap: 6px;
+    }
+
+    .my-plan .pp-fact {
+      container-type: normal;
+      flex: 1 1 auto;
+      padding: 12px 8px 14px;
+    }
+
+    .my-plan .pp-fact-value {
+      font-size: min(38px, 5.2vw);
+    }
+
+    .my-plan .pp-fact-label {
+      letter-spacing: 0;
+    }
+  }
+
+  @media (max-width: 359px) {
+    /* "Mocks left" takes two lines, which leaves the hours their one. */
+    .my-plan .pp-fact:nth-child(3) .pp-fact-label {
+      width: min-content;
+    }
+  }
+
+  /* ---------- This week ---------- */
+
+  .my-plan .pp-today {
+    position: absolute;
+    top: 13px;
+    right: 10px;
+    margin: 0;
+    padding: 3px 9px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .my-plan .pp-day-date {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .my-plan .pp-tasks {
+    gap: 0;
+  }
+
+  .my-plan .pp-tasks > li {
+    padding-top: 10px;
+    border-top: 1px solid var(--pp-border);
+  }
+
+  .my-plan .pp-tasks > li + li {
+    margin-top: 6px;
+  }
+
+  .my-plan-task {
+    position: relative;
+  }
+
+  .my-plan-words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 4px;
+    margin-inline: -4px;
+    border-radius: 10px;
+    font-size: 15px;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    transition: background-color 100ms ease-out;
+  }
+
+  .my-plan-words:hover {
+    background: var(--pp-hover);
+  }
+
+  .my-plan-words .pp-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .my-plan-words b,
+  .my-plan-words span:not(.sr-only) {
+    display: block;
+  }
+
+  .my-plan-words b {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .my-plan-detail,
+  .my-plan-minutes {
+    color: var(--color-slate);
+  }
+
+  .my-plan-tick {
+    position: absolute;
+    top: -5px;
+    right: -9px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  span.my-plan-tick {
+    pointer-events: none;
+  }
+
+  /* The box itself fills the whole target, for fingers and for screen readers. */
+  .my-plan-tick input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .my-plan-tick .hs-tick {
+    width: 24px;
+    height: 24px;
+    animation: my-plan-in 140ms ease-out;
+  }
+
+  .my-plan-box,
+  .my-plan-mark {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--color-navy);
+    border-radius: 7px;
+    background: var(--color-white);
+    transition: background-color 100ms ease-out;
+  }
+
+  .my-plan-mark {
+    border: 2px dashed var(--my-plan-field);
+    border-radius: 999px;
+  }
+
+  label.my-plan-tick:hover .my-plan-box {
+    background: var(--color-pale-blue);
+  }
+
+  .my-plan-tick:has(:focus-visible) {
+    outline: 2px solid var(--color-navy);
+    outline-offset: -4px;
+    border-radius: 12px;
+  }
+
+  @keyframes my-plan-in {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .my-plan .pp-day {
+      flex-basis: min(72vw, 272px);
+      padding: 18px 16px;
+    }
+
+    .my-plan-words {
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 12px;
+      padding-right: 44px;
+    }
+
+    .my-plan-words .pp-icon {
+      margin-top: 2px;
+    }
+
+    .my-plan .pp-day {
+      font-size: 16px;
+    }
+  }
+
+  .my-plan-week {
+    container-type: inline-size;
+  }
+
+  /* Seven cards side by side are too narrow for their words here: larger text on a small laptop. */
+  @media (min-width: 1024px) {
+    @container (max-width: 1060px) {
+      .my-plan .pp-today {
+        right: 6px;
+        padding-inline: 6px;
+      }
+    }
+
+    @container (max-width: 980px) {
+      .my-plan .pp-days {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  }
+
+  .my-plan-hint {
+    margin-top: 14px;
+    color: var(--color-slate);
+    font-size: 16px;
+  }
+
+  .my-plan-failed:not(:empty) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .my-plan-failed svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    color: #e5532a;
+  }
+
+  .my-plan-link {
+    min-height: 44px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+    cursor: pointer;
+  }
+
+  .my-plan-link:hover {
+    background: var(--color-pale-blue);
+  }
+
+  /* ---------- Later weeks and Done ---------- */
+
+  .my-plan-folds {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .my-plan-fold,
+  .my-plan-card {
+    border: 1px solid var(--pp-border);
+    border-radius: 24px;
+    background: var(--color-white);
+    box-shadow:
+      0 1px 2px rgb(3 45 96 / 0.06),
+      0 8px 24px rgb(3 45 96 / 0.08);
+  }
+
+  .my-plan-fold summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px;
+    gap: 2px 16px;
+    align-items: center;
+    min-height: 60px;
+    padding: 16px 20px;
+    border-radius: 23px;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .my-plan-fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .my-plan-fold summary:hover {
+    background: var(--pp-hover);
+  }
+
+  .my-plan-fold summary > :nth-child(2) {
+    grid-area: 2 / 1;
+    font-weight: 500;
+  }
+
+  .my-plan-range {
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: 15px;
+  }
+
+  .my-plan-chevron {
+    grid-area: 1 / 2 / span 2;
+    width: 24px;
+    height: 24px;
+    transition: transform 140ms ease-out;
+  }
+
+  .my-plan-fold[open] .my-plan-chevron {
+    transform: rotate(180deg);
+  }
+
+  .my-plan-rows {
+    padding: 0 20px 8px;
+  }
+
+  .my-plan-rows > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
+    align-items: center;
+    min-height: 48px;
+    padding-block: 10px;
+    border-top: 1px solid var(--pp-border);
+  }
+
+  .my-plan-rows .my-plan-range {
+    grid-column: 1 / -1;
+  }
+
+  .my-plan-row-tick {
+    display: grid;
+  }
+
+  .my-plan-row-tick .hs-tick {
+    width: 24px;
+    height: 24px;
+  }
+
+  .my-plan-row-tasks {
+    display: grid;
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .my-plan-row-task {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .my-plan-row-task .my-plan-minutes {
+    flex: none;
+    font-size: 16px;
+  }
+
+  .my-plan-row-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 6px;
+  }
+
+  .my-plan-row-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (min-width: 768px) {
+    .my-plan-fold summary {
+      grid-template-columns: 144px minmax(0, 1fr) 24px;
+      padding-inline: 24px;
+    }
+
+    .my-plan-fold summary > :nth-child(2) {
+      grid-area: 1 / 2;
+    }
+
+    .my-plan-chevron {
+      grid-area: 1 / 3;
+    }
+
+    .my-plan-rows {
+      padding-inline: 24px;
+    }
+
+    .my-plan-rows > li {
+      grid-template-columns: 144px minmax(0, 1fr) auto;
+      padding-block: 2px;
+    }
+
+    .my-plan-rows .my-plan-range {
+      grid-column: 1;
+    }
+
+    .my-plan-row-tasks {
+      grid-column: 2 / -1;
+    }
+  }
+
+  /* ---------- Cards ---------- */
+
+  .my-plan-card {
+    padding: 28px 20px;
+    border-radius: 28px;
+  }
+
+  .my-plan-title {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .my-plan-change {
+    margin-top: 12px;
+  }
+
+  .my-plan-change > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 16px;
+    align-items: center;
+    padding-block: 10px;
+  }
+
+  .my-plan-change > div + div {
+    border-top: 1px solid var(--pp-border);
+  }
+
+  .my-plan-change dt {
+    grid-column: 1 / -1;
+    color: var(--color-slate);
+    font-size: 16px;
+  }
+
+  .my-plan-change dt + dd {
+    font-weight: 600;
+  }
+
+  .my-plan-note {
+    display: block;
+    color: var(--color-slate);
+    font-weight: 500;
+  }
+
+  .my-plan-access {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .my-plan-card {
+      padding: 32px;
+    }
+
+    .my-plan-change > div {
+      grid-template-columns: 172px minmax(0, 1fr) auto;
+    }
+
+    .my-plan-change dt {
+      grid-column: 1;
+    }
+
+    .my-plan-access {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+  }
+
+  .my-plan-status:not([data-failed]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .my-plan-independent {
+    color: var(--color-slate);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .my-plan * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

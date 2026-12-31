@@ -6,7 +6,8 @@ import { emptyMinutes, validateDate, type DateErrorCode, type PlanInputs } from 
 import { checkQuestions } from "@/data/checks";
 import type { ExamPageData } from "@/data/exams/types";
 import { addDays } from "@/lib/planBuilder";
-import { saveAccountPlan, type Account } from "@/mocks/auth";
+import { changePlan } from "@/mocks/account/plan";
+import type { Account } from "@/mocks/auth";
 import { boughtAccess } from "@/mocks/checkout/orders";
 import { sampleMocks } from "@/mocks/home";
 import { SAMPLE } from "@/mocks/mock-exam/bank";
@@ -124,8 +125,8 @@ export function moveExamDate(account: Learner, exam: ExamPageData, sample: strin
   if (!record) return "no-plan";
   const error = validateDate(examDate, examDate === null, today);
   if (error) return error;
-  const next = newPlan(exam, account.id, { ...record.inputs, examDate, noDate: examDate === null }, record.check, today);
-  if (sample) samples.moved.set(sampleKey(account, sample), next);
-  else saveAccountPlan(account.id, next);
+  if (sample) samples.moved.set(sampleKey(account, sample), newPlan(exam, account.id, { ...record.inputs, examDate, noDate: examDate === null }, record.check, today));
+  // The same change as on My plan (22), so what was read and practised still counts.
+  else changePlan(account, exam, null, { examDate }, false);
   return "saved";
 }
