@@ -88,9 +88,10 @@ function openSession(accountId: string, now: number) {
 
 export const endSession = (sessionToken: string | undefined) => sessionToken !== undefined && store.sessions.delete(sessionToken);
 
-/** Logs this account out on every device. */
+/** Logs this account out on every device, and cancels a new email that is still waiting: someone else may have asked for it. */
 export function endEverySession(accountId: string) {
   for (const [token, session] of store.sessions) if (session.accountId === accountId) store.sessions.delete(token);
+  for (const [token, link] of emailTokens) if (link.accountId === accountId) emailTokens.delete(token);
 }
 
 function pruneTokens(now: number) {
@@ -278,26 +279,28 @@ export async function requestEmailChange(account: Pick<Account, "id">, input: { 
   return { ok: true, link };
 }
 
-/** The new address behind a link that still works, or null. Doesn't use the link. */
-export function openEmailLink(token: string, now = Date.now()): string | null {
+/** The new address behind a link that still works, and the account's current one, partly hidden. Or null. Doesn't use the link. */
+export function openEmailLink(token: string, now = Date.now()): { email: string; current: string } | null {
   const link = emailTokens.get(token);
-  return link && tokenStatus(link, now, LINK_TTL_MS) === "ok" && accountById(link.accountId) ? link.email : null;
+  const account = link && tokenStatus(link, now, LINK_TTL_MS) === "ok" ? accountById(link.accountId) : null;
+  return link && account ? { email: link.email, current: maskEmail(account.email) } : null;
 }
 
 /** The new address this account hasn't confirmed yet, if any. */
 export const waitingEmail = (accountId: string, now = Date.now()) =>
   [...emailTokens.values()].find((link) => link.accountId === accountId && tokenStatus(link, now, LINK_TTL_MS) === "ok")?.email ?? null;
 
-/** Uses the link. "taken": the address has an account of its own by now, so nothing changed. */
+/** Uses the link, and logs the account out everywhere. "taken": the address has an account of its own by now, so nothing changed. */
 export function changeEmail(token: string, now = Date.now()): "changed" | "taken" | "expired" {
   const link = emailTokens.get(token);
-  const email = openEmailLink(token, now);
-  const account = link && email ? accountById(link.accountId) : null;
-  if (!link || !email || !account) return "expired";
+  const account = link && openEmailLink(token, now) ? accountById(link.accountId) : null;
+  if (!link || !account) return "expired";
+  const { email } = link;
   emailTokens.delete(token);
   if (store.accounts.has(email)) return "taken";
   store.accounts.delete(account.email);
   store.accounts.set(email, { ...account, email });
+  endEverySession(account.id);
   // Sign-in links sent to the old address must not open a new, empty account there.
   for (const [old, sent] of store.tokens) if (sent.email === account.email) store.tokens.delete(old);
   return "changed";
@@ -311,7 +314,6 @@ export function deleteAccount(accountId: string) {
   store.accounts.delete(account.email);
   store.pending.delete(accountId);
   for (const [token, { email }] of store.tokens) if (email === account.email) store.tokens.delete(token);
-  for (const [token, link] of emailTokens) if (link.accountId === accountId) emailTokens.delete(token);
 }
 
 /** Development only (/dev/sign-in): a session for `email`, whose account starts as `seed`. */

@@ -10,8 +10,9 @@ import { forgetOutcomes } from "@/mocks/exam-day/answers";
 import { SAMPLE } from "@/mocks/mock-exam/bank";
 import { dayFor, isSampleLearner, mockHistory, SAMPLE_LEARNER } from "@/mocks/mock-exam/history";
 import { attemptsOf, forgetAttempts, hasSample } from "@/mocks/mock-exam/store";
+import { forgetPractice } from "@/mocks/practice/store";
 import { forgetChangedPlans, savedPlan, type PlanSample } from "./plan";
-import { forgetRefundRequests, isRefundRequested, keepRefundRequest } from "./refunds";
+import { isRefundRequested, keepRefundContact, keepRefundRequest } from "./refunds";
 import { forgetSettings, settingsOf } from "./settings";
 
 type Learner = Pick<Account, "id" | "email" | "plans">;
@@ -117,9 +118,11 @@ export function requestRefund(account: Learner, exam: ExamPageData, sample: stri
 }
 
 /**
- * Answers, plan, results and settings go with the login. Orders stay behind without an account that could open them:
- * what the law makes us keep, and for how long, is still to be written on the privacy page.
+ * Answers, plan, results, practice and settings go with the login. A refund request that is waiting stays, with the address
+ * to answer. Orders stay behind without an account that could open them: what the law makes us keep, and for how long, is
+ * still to be written on the privacy page.
  */
-export function deleteEverything(accountId: string) {
-  for (const forget of [forgetAttempts, forgetOutcomes, forgetChangedPlans, forgetRefundRequests, forgetSettings, deleteAccount]) forget(accountId);
+export function deleteEverything(account: Pick<Account, "id" | "email">) {
+  keepRefundContact(account);
+  for (const forget of [forgetAttempts, forgetOutcomes, forgetChangedPlans, forgetPractice, forgetSettings, deleteAccount]) forget(account.id);
 }

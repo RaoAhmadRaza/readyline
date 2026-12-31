@@ -65,7 +65,7 @@ function Access({ view }: { view: AccountView }) {
 }
 
 export function Account({ view }: { view: AccountView }) {
-  const { email, newEmail, exam, settings, sample, isFree } = view;
+  const { email, newEmail, exam, settings, sample, isFree, refunds } = view;
   return (
     <main className="account">
       <div className="account-in">
@@ -85,7 +85,7 @@ export function Account({ view }: { view: AccountView }) {
             <Login email={email} newEmail={newEmail} />
           </Card>
           <div id={CARDS[4].id} className="account-delete">
-            <DeleteAccount email={email} hasAccess={!isFree} />
+            <DeleteAccount email={email} hasAccess={!isFree} hasRefundRequest={refunds.some(({ state }) => state === "requested")} />
           </div>
         </div>
         <p className="account-notice">Independent. Not affiliated with Salesforce.</p>

@@ -14,13 +14,14 @@ const WRONG_EMAIL = 422;
 type FormProps = {
   email: string;
   hasAccess: boolean;
+  hasRefundRequest: boolean;
   sending: ReturnType<typeof useSending>;
   keep: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onDeleted: () => void;
 };
 
-function DeleteForm({ email, hasAccess, sending, keep, onClose, onDeleted }: FormProps) {
+function DeleteForm({ email, hasAccess, hasRefundRequest, sending, keep, onClose, onDeleted }: FormProps) {
   const [typed, setTyped] = useState("");
   const [isWrong, setIsWrong] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -62,7 +63,7 @@ function DeleteForm({ email, hasAccess, sending, keep, onClose, onDeleted }: For
       </p>
       {hasAccess && (
         <p className="account-kept">
-          Your access ends without a refund.{" "}
+          {hasRefundRequest ? "Your access ends. We still answer your refund request by email." : "Your access ends without a refund."}{" "}
           <Link href="/refunds" className="app-dialog-link">
             See the refund rule
           </Link>
@@ -107,7 +108,9 @@ function DeleteForm({ email, hasAccess, sending, keep, onClose, onDeleted }: For
 /** A full load, so nothing of the account stays in memory. */
 const leave = () => window.location.replace("/");
 
-export function DeleteAccount({ email, hasAccess }: { email: string; hasAccess: boolean }) {
+type Props = Pick<FormProps, "email" | "hasAccess" | "hasRefundRequest">;
+
+export function DeleteAccount({ email, hasAccess, hasRefundRequest }: Props) {
   const sending = useSending();
   const [isOpen, setIsOpen] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
@@ -133,7 +136,7 @@ export function DeleteAccount({ email, hasAccess }: { email: string; hasAccess: 
             </div>
           </>
         ) : (
-          <DeleteForm email={email} hasAccess={hasAccess} sending={sending} keep={keep} onClose={close} onDeleted={() => setIsDeleted(true)} />
+          <DeleteForm email={email} hasAccess={hasAccess} hasRefundRequest={hasRefundRequest} sending={sending} keep={keep} onClose={close} onDeleted={() => setIsDeleted(true)} />
         )}
       </AppDialog>
     </>

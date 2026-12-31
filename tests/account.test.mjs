@@ -13,6 +13,7 @@ const { saveSettings, settingsOf } = await import("@/mocks/account/settings");
 const { accountForSession, changeEmail, endEverySession, openEmailLink, openSignInLink, requestEmailChange, requestSignInLink, signInForDev, waitingEmail } = await import("@/mocks/auth");
 const { attemptsOf, startMock } = await import("@/mocks/mock-exam/store");
 const { newPlan } = await import("@/mocks/planStore");
+const { getSet, savedOf } = await import("@/mocks/practice/store");
 
 const B2C = "b2c-commerce-developer";
 const exam = getExamPage(B2C);
@@ -130,10 +131,14 @@ test("a new email works only after its link, once, and never on opening alone", 
   const { account, email, token } = logIn();
   const sent = await send(account, " New-Address@Example.com ");
   assert.equal(waitingEmail(account.id), "new-address@example.com");
-  assert.equal(openEmailLink(tokenOf(sent)), "new-address@example.com");
+  assert.deepEqual(openEmailLink(tokenOf(sent)), { email: "new-address@example.com", current: "a***@example.com" }, "the page names both, the old one partly hidden");
+  const phone = signInForDev(email, { checks: {}, plans: {} });
+  const other = logIn();
   assert.equal(accountForSession(token).email, email, "opening the link changes nothing");
   assert.equal(changeEmail(tokenOf(sent)), "changed");
-  assert.equal(accountForSession(token).email, "new-address@example.com", "still logged in");
+  assert.deepEqual([accountForSession(token), accountForSession(phone)], [null, null], "every old login has ended");
+  assert.ok(accountForSession(other.token), "other learners stay logged in");
+  assert.equal(accountForSession(signInForDev("new-address@example.com", { checks: {}, plans: {} })).id, account.id, "the same account under its new address");
   assert.equal(changeEmail(tokenOf(sent)), "expired", "once");
   assert.equal(waitingEmail(account.id), null);
 });
@@ -145,7 +150,7 @@ test("an email link ends after an hour, and a newer request replaces it", async 
   const one = await send(account, "one@example.com");
   const two = await send(account, "two@example.com");
   assert.equal(changeEmail(tokenOf(one)), "expired");
-  assert.equal(openEmailLink(tokenOf(two)), "two@example.com");
+  assert.equal(openEmailLink(tokenOf(two)).email, "two@example.com");
 });
 
 test("an address with an account of its own can't be taken over", async () => {
@@ -167,6 +172,40 @@ test("log out on every device ends all sessions of this account only", () => {
   assert.ok(accountForSession(other.token));
 });
 
+test("log out on every device also cancels a new email that is still waiting", async () => {
+  const { account, email } = logIn();
+  const other = logIn();
+  const sent = await send(account, "not-mine@example.com");
+  const theirs = await send(other.account, "theirs@example.com");
+  endEverySession(account.id);
+  assert.equal(waitingEmail(account.id), null);
+  assert.equal(openEmailLink(tokenOf(sent)), null);
+  assert.equal(changeEmail(tokenOf(sent)), "expired", "whoever asked for it can't take the account over");
+  assert.equal(accountForSession(signInForDev(email, { checks: {}, plans: {} })).id, account.id);
+  assert.equal(openEmailLink(tokenOf(theirs)).email, "theirs@example.com", "another learner's link still works");
+});
+
+test("deleting takes the practice sets and saved questions, and nobody else's", () => {
+  const { account } = logIn();
+  const other = logIn();
+  for (const { id } of [account, other.account]) {
+    getSet("sample", id).flagged.add(2);
+    savedOf(id).add("a-question");
+  }
+  deleteEverything(account);
+  assert.deepEqual([getSet("sample", account.id).flagged.size, savedOf(account.id).size], [0, 0]);
+  assert.deepEqual([getSet("sample", other.account.id).flagged.size, savedOf(other.account.id).size], [1, 1]);
+});
+
+test("a refund request that is waiting outlives the account, with an address to reply to", () => {
+  const account = paid("a8");
+  assert.equal(requestRefund(account, exam, null, "RL-2027-0001", "Not for me"), "requested");
+  deleteEverything(account);
+  const kept = [...globalThis.__rlRefunds].filter(([key]) => key.startsWith(`${account.id}|`)).map(([, request]) => request);
+  assert.equal(kept.length, 1);
+  assert.deepEqual([kept[0].reason, kept[0].email], ["Not for me", account.email]);
+});
+
 test("deleting takes the login, its links, the mocks and the settings, and nobody else's", async () => {
   const { account, email, token } = logIn();
   const other = logIn();
@@ -176,7 +215,7 @@ test("deleting takes the login, its links, the mocks and the settings, and nobod
   }
   const link = await requestSignInLink({ email, guestId: "g", planId: null, next: null, intent: "log-in", origin: "http://localhost", ip: "10.1.1.1" });
   const change = await send(account, "later@example.com");
-  deleteEverything(account.id);
+  deleteEverything(account);
   assert.equal(accountForSession(token), null);
   assert.ok(!openSignInLink(tokenOf(link)), "an old login link opens nothing");
   assert.equal(changeEmail(tokenOf(change)), "expired");
