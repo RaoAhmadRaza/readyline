@@ -190,7 +190,7 @@ test("deleting takes the practice sets and saved questions, and nobody else's", 
   const other = logIn();
   for (const { id } of [account, other.account]) {
     getSet("sample", id).flagged.add(2);
-    savedOf(id).add("a-question");
+    savedOf(id).set("a-question", "2027-01-13T09:00:00.000Z");
   }
   deleteEverything(account);
   assert.deepEqual([getSet("sample", account.id).flagged.size, savedOf(account.id).size], [0, 0]);

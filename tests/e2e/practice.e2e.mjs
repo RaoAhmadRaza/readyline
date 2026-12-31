@@ -56,6 +56,15 @@ async function until(check, message, ms = 10_000) {
 const focusIs = (page, selector) => page.waitForFunction((css) => document.activeElement?.matches(css), selector);
 
 describe("practice", { concurrency: 2 }, () => {
+  it("has the text size chosen on the Account page", async () => {
+    const context = await newLearner();
+    const sent = await context.request.put(`${BASE}/api/account/settings`, { data: { exam: "b2c-commerce-developer", textSize: "larger" } });
+    assert.equal(sent.status(), 200);
+    const { page } = await open({ context });
+    await page.locator('[data-look="larger"]').first().waitFor({ state: "attached" });
+    await context.close();
+  });
+
   it("opens on 7 of 20, without the section name on the card", async () => {
     const { page, context } = await open();
     assert.equal(await page.locator(".practice-place").innerText().then((text) => text.replace(/\s+/g, " ")), "APPLICATION DEVELOPMENT · 7 OF 20");

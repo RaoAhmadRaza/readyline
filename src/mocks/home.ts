@@ -1,7 +1,7 @@
 // Everything the home screen knows about a learner. Sample data for one account until Supabase; everyone else gets their
 // own plan and nothing invented.
 import "server-only";
-import { type HomeExam, type HomeFacts, type HomeTask } from "@/components/home-screen/logic";
+import { sectionSlug, type HomeExam, type HomeFacts, type HomeTask } from "@/components/home-screen/logic";
 import { getExamPage } from "@/data/exams/pages";
 import { addDays, type Task } from "@/lib/planBuilder";
 import { PLAN_CONFIG } from "@/lib/planConfig";
@@ -14,6 +14,7 @@ import { mockHistory } from "./mock-exam/history";
 import { unfinishedAttempt } from "./mock-exam/store";
 import { progressOf, tickedIds } from "./my-plan/progress";
 import { accountCheck } from "./planStore";
+import { sampleReviews } from "./reviews/store";
 import { SAMPLE_EMAIL, sampleMocks, sampleSections, SECOND_MOCK, THIRD_MOCK } from "./sampleMocks";
 
 export { SAMPLE_EMAIL, sampleMocks };
@@ -82,17 +83,21 @@ export function sampleTasks(exam: Pick<HomeExam, "sections">): [Task, Task, Task
   ];
 }
 
-function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
+function sampleFacts(account: Learner, exam: HomeExam, state: string | undefined): Facts {
   const { setup, order } = sampleSections(exam);
   const mocks = sampleMocks(exam);
-  const tasks = sampleTasks(exam);
-  const [reviews] = tasks;
+  // The same list as the reviews page (21).
+  const due = sampleReviews(account.id, exam.slug, Object.fromEntries(exam.sections.map((section) => [sectionSlug(section), section.name])), DAY);
+  const own = (list: readonly Task[], doneCount = 0) => withIds(list, doneCount).map((task) => (task.type === "reviews" && due.isDone ? { ...task, isDone: true } : task));
+  const [planned, drill, read] = sampleTasks(exam);
+  const reviews: Task = { ...planned, dueCount: due.count, minutes: due.minutes };
+  const tasks = [reviews, drill, read];
   const plan = { examDate: EXAM_DATE, isTarget: false, topSection: setup.name, nextMock: { n: 2, date: SECOND_MOCK } };
   const day: Facts = {
     today: DAY,
     timeZone: "UTC",
     plan,
-    tasks: withIds(tasks),
+    tasks: own(tasks),
     tomorrowMinutes: 30,
     mocks: mocks.slice(0, 1),
     runningMock: null,
@@ -110,16 +115,16 @@ function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
 
   switch (state) {
     case "progress":
-      return { ...day, tasks: withIds(tasks, 1) };
+      return { ...day, tasks: own(tasks, 1) };
     case "done":
-      return { ...day, tasks: withIds(tasks, tasks.length) };
+      return { ...day, tasks: own(tasks, tasks.length) };
     case "free":
       return {
         ...day,
         access: "free",
         mocks: [],
         plan: { ...plan, nextMock: null },
-        tasks: withIds(freeDay(tasks, setup.name, minutesFor)),
+        tasks: own(freeDay(tasks, setup.name, minutesFor)),
         check: order.map(({ name, approx }, i) => ({ section: name, atRisk: approx * [0.25, 0.5, 0.5, 0][i] })).toSorted((a, b) => b.atRisk - a.atRisk),
       };
     case "missed":
@@ -131,7 +136,7 @@ function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
     case "first":
       return { ...day, today: FIRST_DAY, plan: { ...plan, nextMock: null }, tasks: [], mocks: [], hasPractised: false };
     case "ready":
-      return { ...late, today: THIRD_MOCK, tasks: withIds([reviews]), tomorrowMinutes: 30 };
+      return { ...late, today: THIRD_MOCK, tasks: own([reviews]), tomorrowMinutes: 30 };
     case "mock":
       return running(SAMPLE_TIME_LEFT_MS);
     case "mock-ended":
@@ -160,10 +165,10 @@ const isSample = ({ email }: Pick<Account, "email">, exam: HomeExam) =>
 /** `state` shows one of SAMPLE_STATES: the sample learner only, and never on a production build. */
 export function homeFacts(account: Learner, exam: HomeExam, { state, today }: Options = {}): HomeFacts {
   const isSampleLearner = isSample(account, exam);
-  const own = isSampleLearner ? sampleFacts(exam, state) : realFacts(account, exam, today);
+  const own = isSampleLearner ? sampleFacts(account, exam, state) : realFacts(account, exam, today);
   if (isSampleLearner && !state) {
     const ticked = tickedIds({ account, exam: exam.slug, sample: null });
-    own.tasks = own.tasks.map((task, i) => ({ ...task, isDone: ticked.has(taskId(DAY, i)) }));
+    own.tasks = own.tasks.map((task, i) => ({ ...task, isDone: task.isDone || ticked.has(taskId(DAY, i)) }));
   }
   // A state asked for by name shows as it is; otherwise a real unfinished mock comes first.
   const attempt = isSampleLearner && state ? null : unfinishedAttempt(account.id, exam.slug);

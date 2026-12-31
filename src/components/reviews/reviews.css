@@ -1,0 +1,781 @@
+/* Reviews, mistakes and saved questions (21). App screen: no clouds, CSS-only motion of 160 ms or less. */
+@layer components {
+  .reviews {
+    --reviews-border: #c9d3e0;
+    --reviews-edge: #7d8da6;
+    --reviews-hover: #f7faff;
+    min-height: calc(100dvh - 64px);
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .reviews :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  /* Focused by script when the button that had the focus is gone. */
+  .reviews h1:focus-visible {
+    outline: none;
+  }
+
+  .reviews-in {
+    max-width: 1168px;
+    margin-inline: auto;
+    padding: 20px 16px 40px;
+  }
+
+  .reviews-small {
+    margin-top: 40px;
+    color: var(--color-slate);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* ---------- Tabs ---------- */
+
+  .reviews-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .reviews-tab {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding-inline: 11px;
+    border: 1px solid var(--reviews-border);
+    border-radius: 999px;
+    background: var(--color-white);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+
+  .reviews-tab[aria-selected="true"] {
+    border-color: var(--color-navy);
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .reviews-panel {
+    margin-top: 16px;
+  }
+
+  /* ---------- Shared ---------- */
+
+  .reviews-card {
+    border: 1px solid var(--reviews-border);
+    border-radius: 24px;
+    background: var(--color-white);
+    box-shadow:
+      0 1px 2px rgb(3 45 96 / 0.06),
+      0 8px 24px rgb(3 45 96 / 0.08);
+  }
+
+  .reviews-title {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 8.2vw, 32px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .reviews-heading {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .reviews-sub {
+    margin-top: 8px;
+    color: var(--color-slate);
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .reviews-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 32px;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease-out,
+      transform 100ms ease-out;
+  }
+
+  .reviews-line {
+    border-color: var(--color-navy);
+    background: var(--color-white);
+  }
+
+  .reviews-button[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .reviews-button[aria-busy="true"] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .reviews-button:not([aria-disabled="true"], [aria-busy="true"]):active {
+    transform: scale(0.98);
+  }
+
+  .reviews-reason {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .reviews-quiet {
+    color: var(--color-slate);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* ---------- Due today ---------- */
+
+  .reviews-main,
+  .reviews-part {
+    padding: 20px;
+  }
+
+  .reviews-starts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  /* It stays in the page, so its first words are announced, but takes no gap. */
+  .reviews-starts .reviews-reason:empty {
+    position: absolute;
+  }
+
+  .reviews-two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .reviews-steps {
+    display: grid;
+    gap: 18px;
+    margin-top: 16px;
+  }
+
+  .reviews-steps li {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    font-weight: 600;
+    line-height: 28px;
+  }
+
+  /* The line to the next step. */
+  .reviews-steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 28px;
+    bottom: -18px;
+    left: 13px;
+    width: 2px;
+    background: var(--color-navy);
+  }
+
+  .reviews-step {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--color-pale-blue);
+    font-size: 15px;
+  }
+
+  .reviews-wrong {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--reviews-border);
+    color: var(--color-slate);
+    font-size: 15px;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .reviews-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 16px;
+  }
+
+  .reviews-days li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 72px;
+    border: 1px solid var(--reviews-border);
+    border-radius: 10px;
+    color: var(--color-slate);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .reviews-days b {
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  .reviews-days li[data-some] {
+    border-color: transparent;
+    background: var(--color-pale-blue);
+  }
+
+  .reviews-days li[data-some] b {
+    color: var(--color-navy);
+  }
+
+  /* ---------- All mistakes ---------- */
+
+  .reviews-cleared {
+    margin-top: 8px;
+    color: var(--color-slate);
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .reviews-bar {
+    display: grid;
+    gap: 12px;
+    margin-block: 20px;
+  }
+
+  .reviews-select {
+    position: relative;
+  }
+
+  .reviews-select select {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 44px 0 16px;
+    border: 1.5px solid var(--reviews-edge);
+    border-radius: 12px;
+    background: var(--color-white);
+    font-size: 16px;
+    text-overflow: ellipsis;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .reviews-select svg {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    pointer-events: none;
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  .reviews-groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .reviews-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 20px 16px;
+  }
+
+  .reviews-group-head p {
+    flex: none;
+    color: var(--color-slate);
+    font-size: 15px;
+  }
+
+  .reviews-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--reviews-border);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .reviews-words {
+    display: block;
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .reviews-text {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 17px;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .reviews-detail {
+    display: block;
+    margin-top: 2px;
+    color: var(--color-slate);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .reviews-missed {
+    color: var(--color-slate);
+  }
+
+  .reviews-when[data-due] {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--color-pale-blue);
+    font-weight: 600;
+  }
+
+  /* ---------- Saved ---------- */
+
+  .reviews-saved-list {
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .reviews-saved-list > li + li {
+    border-top: 1px solid var(--reviews-border);
+  }
+
+  .reviews-saved-list > li[data-removed] {
+    background: var(--color-pale-blue);
+  }
+
+  .reviews-saved {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 88px;
+    padding-right: 8px;
+  }
+
+  .reviews-open {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    align-self: stretch;
+    min-width: 0;
+    padding: 14px 8px 14px 20px;
+    text-align: left;
+  }
+
+  .reviews-open .reviews-words {
+    flex: 1;
+  }
+
+  /* Part of the button, drawn at the end of the row: after Remove, as in the reference. */
+  .reviews-open > svg {
+    position: absolute;
+    top: calc(50% - 8px);
+    right: 20px;
+    transform: rotate(180deg);
+    transition: transform 160ms ease-out;
+  }
+
+  .reviews-open[aria-expanded="true"] > svg {
+    transform: none;
+  }
+
+  button.reviews-open {
+    cursor: pointer;
+  }
+
+  /* The card cuts off what is outside it. */
+  .reviews .reviews-open:focus-visible {
+    outline-offset: -4px;
+    border-radius: 12px;
+  }
+
+  .reviews-remove {
+    flex: none;
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Room for the arrow. Undo has none beside it. */
+  .reviews-saved > .reviews-remove {
+    margin-right: 28px;
+  }
+
+  [data-removed] .reviews-saved > .reviews-remove {
+    margin-right: 0;
+  }
+
+  [data-removed] .reviews-remove {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .reviews-gone {
+    flex: 1;
+    padding-left: 20px;
+    font-size: 17px;
+  }
+
+  .reviews-trouble {
+    padding-inline: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .reviews-trouble:not(:empty, :has(.sr-only)) {
+    padding-bottom: 16px;
+  }
+
+  .reviews-explained {
+    padding: 8px 20px 24px;
+    animation: reviews-in 160ms ease-out;
+  }
+
+  /* The list is the card here. */
+  .reviews-explained .qc-card {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* ---------- Empty and loading ---------- */
+
+  .reviews-empty {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 32px 20px;
+  }
+
+  .reviews-empty h1 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .reviews-empty-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--color-pale-blue);
+  }
+
+  .reviews-empty-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .reviews-shape {
+    border-radius: 24px;
+    background: var(--color-pale-blue);
+  }
+
+  .reviews-shape-tabs {
+    height: 44px;
+  }
+
+  .reviews-shape-main {
+    height: 182px;
+    margin-top: 16px;
+  }
+
+  .reviews-shape-part {
+    height: 240px;
+  }
+
+  @media (hover: hover) {
+    .reviews-button:not(.reviews-line, [aria-disabled="true"], [aria-busy="true"]):hover {
+      background: #93dfb6;
+    }
+
+    .reviews-line:not([aria-disabled="true"], [aria-busy="true"]):hover,
+    .reviews-tab:not([aria-selected="true"]):hover,
+    .reviews-saved:has(button.reviews-open:hover) {
+      background: var(--reviews-hover);
+    }
+
+    .reviews-remove:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+  }
+
+  /* ---------- 768 px and wider ---------- */
+
+  @media (min-width: 768px) {
+    .reviews-in {
+      padding: 56px 24px 72px;
+    }
+
+    .reviews-tabs {
+      gap: 8px;
+    }
+
+    .reviews-tab {
+      flex: none;
+      min-height: 48px;
+      padding-inline: 20px;
+      font-size: 16px;
+    }
+
+    .reviews-panel {
+      margin-top: 32px;
+    }
+
+    .reviews-card,
+    .reviews-shape {
+      border-radius: 28px;
+    }
+
+    .reviews-title {
+      font-size: 44px;
+    }
+
+    .reviews-heading {
+      font-size: 24px;
+    }
+
+    .reviews-sub {
+      font-size: 19px;
+    }
+
+    .reviews-main {
+      padding: 40px;
+    }
+
+    .reviews-starts {
+      margin-top: 28px;
+    }
+
+    .reviews-button {
+      width: auto;
+      min-height: 56px;
+    }
+
+    .reviews-two {
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .reviews-part {
+      padding: 32px;
+    }
+
+    .reviews-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .reviews-steps li {
+      display: block;
+      line-height: 1.35;
+    }
+
+    .reviews-steps li:not(:last-child)::after {
+      top: 17px;
+      bottom: auto;
+      left: 36px;
+      width: calc(100% - 20px);
+      height: 2px;
+    }
+
+    .reviews-step {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .reviews-wrong {
+      margin-top: 24px;
+      padding-top: 20px;
+      font-size: 16px;
+    }
+
+    .reviews-days {
+      flex: 1;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .reviews-days li {
+      min-height: 96px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .reviews-days b {
+      font-size: 22px;
+    }
+
+    .reviews-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-block: 28px 32px;
+    }
+
+    .reviews-select select {
+      width: auto;
+      min-width: 260px;
+      max-width: 400px;
+      field-sizing: content;
+    }
+
+    .reviews-bar .reviews-reason {
+      flex: 1;
+      text-align: right;
+    }
+
+    .reviews-bar .reviews-button {
+      flex: none;
+      min-height: 52px;
+    }
+
+    .reviews-groups {
+      gap: 24px;
+    }
+
+    .reviews-group-head {
+      padding: 28px 32px 20px;
+    }
+
+    .reviews-group-head p {
+      font-size: 16px;
+    }
+
+    .reviews-row {
+      grid-template-columns: minmax(0, 1fr) 130px 160px;
+      min-height: 84px;
+      padding: 14px 32px;
+    }
+
+    .reviews-row .reviews-words {
+      grid-column: auto;
+    }
+
+    .reviews-text {
+      -webkit-line-clamp: 1;
+    }
+
+    .reviews-when[data-due] {
+      justify-self: start;
+      margin-left: -12px;
+    }
+
+    .reviews-saved-list {
+      margin-top: 32px;
+    }
+
+    .reviews-saved {
+      padding-right: 20px;
+    }
+
+    .reviews-open > svg {
+      right: 32px;
+    }
+
+    .reviews-open {
+      gap: 20px;
+      padding-left: 32px;
+    }
+
+    .reviews-gone,
+    .reviews-trouble {
+      padding-left: 32px;
+    }
+
+    .reviews-explained {
+      padding: 12px 32px 32px;
+    }
+
+    .reviews-empty {
+      padding: 40px 32px;
+    }
+
+    .reviews-shape-tabs {
+      max-width: 400px;
+      height: 48px;
+    }
+
+    .reviews-shape-main {
+      height: 250px;
+      margin-top: 32px;
+    }
+
+    .reviews-shape-part {
+      height: 276px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .reviews-two:not([data-one]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reviews-coming {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reviews * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+  @keyframes reviews-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
