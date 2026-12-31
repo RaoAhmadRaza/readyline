@@ -42,6 +42,11 @@ export function openSample(accountId: string, exam: string, sectionNames: Record
   return sample;
 }
 
+/** The account was deleted. */
+export function forgetReviews(accountId: string) {
+  for (const map of [memory.samples, memory.sessions]) for (const key of map.keys()) if (key.startsWith(`${accountId}/`)) map.delete(key);
+}
+
 export const sampleOf = (accountId: string, exam: string) => memory.samples.get(keyOf(accountId, exam)) ?? null;
 export const isSampleName = (value: unknown): value is SampleName => SAMPLES.some((name) => name === value);
 

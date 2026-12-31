@@ -5,13 +5,17 @@ import { sectionSlug } from "@/components/home-screen/logic";
 import { dueMistakes, inListOrder, PRACTISE_AT_ONCE } from "@/components/reviews/logic";
 import type { Mistake, ReviewsFacts, StartBody } from "@/components/reviews/types";
 import { checkQuestions } from "@/data/checks";
+import { getExamPage } from "@/data/exams/pages";
 import type { ExamPageData } from "@/data/exams/types";
+import { taskId } from "@/lib/planProgress";
 import { sectionStrength } from "@/lib/strength";
+import { savedPlan } from "@/mocks/account/plan";
 import type { Account } from "@/mocks/auth";
 import { homeFacts } from "@/mocks/home";
 import { dayFor, isSampleLearner, mockHistory, SAMPLE_LEARNER } from "@/mocks/mock-exam/history";
+import { progressOf, tickTask } from "@/mocks/my-plan/progress";
 import { practiceItems } from "@/mocks/practice/bank";
-import { hasChecked, savedOf } from "@/mocks/practice/store";
+import { hasChecked, isAllChecked, savedOf, type PracticeSet } from "@/mocks/practice/store";
 import { score } from "@/mocks/verdict";
 import { firstMiss, isSampleName, itemOf, listNow, openSample, sampleOf, startSession, type ReviewList } from "./store";
 
@@ -93,6 +97,26 @@ export function reviewsFacts(account: Learner, exam: ExamPageData): ReviewsFacts
 export function dueCount(account: Learner, exam: ExamPageData) {
   const { mistakes, today } = standing(account, exam);
   return dueMistakes(mistakes, today).length;
+}
+
+/**
+ * A set of reviews is finished and nothing is left for today: ticks the plan's reviews, also the ones still open from
+ * earlier days, so they don't come back. Screen 19 calls this after each checked answer.
+ */
+export function tickReviews(account: Learner, set: PracticeSet) {
+  const exam = getExamPage(set.exam);
+  if (!exam || !set.isCounted || !isAllChecked(set) || dueCount(account, exam) > 0) return;
+  const { today, record, progress } = savedPlan(account, exam, null);
+  if (!record) return;
+  const owner = { account, exam: exam.slug, sample: null };
+  for (const { date, tasks } of record.plan.days.filter((day) => day.date <= today)) {
+    tasks.forEach(({ type, dueCount: planned }, i) => {
+      const id = taskId(date, i);
+      const latest = progressOf(owner, record.plan, progress);
+      // An earlier day with nothing due had no review to miss.
+      if (type === "reviews" && !latest.done[id] && (date === today || planned)) tickTask(owner, record.plan, latest, id, today);
+    });
+  }
 }
 
 /** The new set's address, or null when nothing is left to do. */

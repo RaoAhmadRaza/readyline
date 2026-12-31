@@ -12,6 +12,7 @@ import { dayFor, isSampleLearner, mockHistory, SAMPLE_LEARNER } from "@/mocks/mo
 import { attemptsOf, forgetAttempts, hasSample } from "@/mocks/mock-exam/store";
 import { forgetProgress } from "@/mocks/my-plan/progress";
 import { forgetPractice } from "@/mocks/practice/store";
+import { forgetReviews } from "@/mocks/reviews/store";
 import { forgetChangedPlans, savedPlan, type PlanSample } from "./plan";
 import { isRefundRequested, keepRefundContact, keepRefundRequest } from "./refunds";
 import { forgetSettings, settingsOf } from "./settings";
@@ -134,5 +135,5 @@ export function requestRefund(account: Learner, exam: ExamPageData, sample: stri
  */
 export function deleteEverything(account: Pick<Account, "id" | "email">) {
   keepRefundContact(account);
-  for (const forget of [forgetAttempts, forgetOutcomes, forgetChangedPlans, forgetProgress, forgetPractice, forgetSettings, deleteAccount]) forget(account.id);
+  for (const forget of [forgetAttempts, forgetOutcomes, forgetChangedPlans, forgetProgress, forgetPractice, forgetReviews, forgetSettings, deleteAccount]) forget(account.id);
 }

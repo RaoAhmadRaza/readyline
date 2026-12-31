@@ -5,13 +5,19 @@ import { test } from "node:test";
 import "./helpers/resolve-ts.mjs";
 
 const { afterAnswer, dueOn, isDue, isTab, reviewsView } = await import("@/components/reviews/logic");
+const { todayIn } = await import("@/components/plan/logic");
 const { REVIEWS } = await import("@/config/reviews");
+const { addDays } = await import("@/lib/planBuilder");
+const { deleteEverything } = await import("@/mocks/account/facts");
+const { SAMPLE_INPUTS } = await import("@/mocks/exam-day/facts");
+const { myPlanFacts } = await import("@/mocks/my-plan/facts");
+const { newPlan } = await import("@/mocks/planStore");
 const { getExamPage } = await import("@/data/exams/pages");
 const { checkItems } = await import("@/mocks/check/bank");
 const { homeFacts, reviewsDue, SAMPLE_EMAIL } = await import("@/mocks/home");
 const { doneFacts } = await import("@/mocks/practice/done");
 const store = await import("@/mocks/practice/store");
-const { loadReviews, reviewsFacts, setSaved, startReviews } = await import("@/mocks/reviews/page");
+const { loadReviews, reviewsFacts, setSaved, startReviews, tickReviews } = await import("@/mocks/reviews/page");
 
 const B2C = getExamPage("b2c-commerce-developer");
 const SALES = getExamPage("agentforce-sales-consultant");
@@ -223,6 +229,44 @@ test("home, the menu and the end of a set show the same count as this page", asy
   assert.equal(doneFacts(set, account, B2C).reviewsDue, 4);
   doSet(account, { from: "due" });
   assert.equal(reviewsDue(account, B2C), 0);
+});
+
+// ---------------------------------------------------------------- The plan (22)
+
+const planToday = (account) => myPlanFacts(account, B2C, null).plan.tracked.days[0].tasks;
+
+test("the plan's reviews are ticked only when none are left for today", () => {
+  const account = ahmed();
+  const reviewsTask = () => planToday(account).find(({ type }) => type === "reviews");
+  now(account);
+  tickReviews(account, doSet(account, { from: "due", limit: 2 }));
+  assert.equal(reviewsTask().doneOn, null, "four are still due");
+  tickReviews(account, doSet(account, { from: "due" }));
+  assert.equal(reviewsTask().doneOn, "2027-01-14");
+  assert.equal(homeFacts(account, B2C).tasks[0].isDone, true);
+  assert.deepEqual(planToday(account).map(({ doneOn }) => doneOn !== null), [true, false, false], "nothing else is ticked");
+});
+
+test("reviews missed on an earlier day are ticked with today's, so they don't come back", () => {
+  const today = todayIn("UTC");
+  const [first] = checkItems(B2C.slug, "A");
+  const at = new Date(Date.now() - 86_400_000).toISOString();
+  const account = learner(undefined, { [B2C.slug]: { [first.id]: { correct: false, at } } });
+  const record = newPlan(B2C, account.id, { ...SAMPLE_INPUTS, examDate: addDays(today, 30), timeZone: "UTC" }, null, addDays(today, -1));
+  const reviews = { type: "reviews", dueCount: 1, minutes: 2 };
+  record.plan.days[0].tasks = [reviews];
+  record.plan.days[1].tasks = [reviews];
+  account.plans = { [B2C.slug]: record };
+  tickReviews(account, doSet(account, { from: "due" }));
+  const tasks = planToday(account).filter(({ type }) => type === "reviews");
+  assert.ok(tasks.length > 0 && tasks.every(({ doneOn }) => doneOn === today), JSON.stringify(tasks));
+});
+
+test("a deleted account takes its review list with it", async () => {
+  const account = learner();
+  await view("day", account);
+  deleteEverything(account);
+  assert.deepEqual(now(account).counts, { due: 0, mistakes: 0 });
 });
 
 test("the address accepts only the three tabs", () => {
