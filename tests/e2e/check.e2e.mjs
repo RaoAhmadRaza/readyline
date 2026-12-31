@@ -178,6 +178,26 @@ test("two tabs: the second shows the notice, and 'Use this tab instead' swaps", 
   await context.close();
 });
 
+test("a practice set in another tab never locks the check, not even one with the same name", async () => {
+  const context = await newContext();
+  const other = await context.newPage();
+  await other.goto(`${BASE}/privacy`);
+  // What useTabClaim(set, "practice") does: a fresh lock on every heartbeat, and a message when it claims.
+  await other.evaluate((set) => {
+    const beat = () => localStorage.setItem(`rl:practice-lock:${set}`, JSON.stringify({ tab: "practice-tab", at: Date.now() }));
+    beat();
+    setInterval(beat, 500);
+    setInterval(() => new BroadcastChannel(`rl-practice-${set}`).postMessage({ type: "claim", tab: "practice-tab" }), 500);
+  }, B2C);
+  const page = await openCheck(context);
+  await page.waitForTimeout(2_500);
+  assert.equal(await page.getByText("open in another tab").count(), 0);
+  const locks = await page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes("-lock:")).sort());
+  assert.deepEqual(locks, [`rl:check-lock:${B2C}`, `rl:practice-lock:${B2C}`]);
+  assert.equal(await other.evaluate((key) => JSON.parse(localStorage.getItem(key)).tab, `rl:practice-lock:${B2C}`), "practice-tab");
+  await context.close();
+});
+
 test("offline: the check waits, says so, and finishes when the connection is back", async () => {
   const context = await newContext();
   const page = await openCheck(context);

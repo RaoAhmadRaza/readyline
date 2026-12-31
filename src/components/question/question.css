@@ -256,6 +256,20 @@
     margin-top: 16px;
   }
 
+  /* ---------- Practice: the review label, Save beside Flag ---------- */
+
+  .qc-meta-start {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .qc-review {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
   /* What Report becomes for 24 hours. Focus lands here after sending; it isn't a control. */
   .qc-reported {
     display: inline-flex;
@@ -637,6 +651,77 @@
     margin-left: 12px;
     background: currentColor;
     opacity: 0.55;
+  }
+
+  /* ---------- Practice, after checking: the trap and the deciding words ---------- */
+
+  .qc-trap {
+    flex: none;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--qc-pale);
+    color: var(--qc-navy);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    animation: qc-fade var(--dur-fast) var(--ease-out);
+  }
+
+  /* It takes the rule-out button's place. The option fades like any other wrong one; the label stays at full strength. */
+  .qc-option > .qc-trap {
+    margin-right: 16px;
+  }
+
+  .qc-option[data-trap] > .qc-ruleout {
+    display: none;
+  }
+
+  .qc-option[data-trap][data-result="wrong"] {
+    border-color: rgb(201 211 224 / 0.7);
+    opacity: 1;
+  }
+
+  .qc-option[data-trap][data-result="wrong"] > .qc-option-hit {
+    opacity: 0.7;
+  }
+
+  .qc-reason .qc-trap {
+    margin-inline: 4px;
+  }
+
+  .qc-decides {
+    margin-inline: -2px;
+    padding: 1px 2px;
+    border-radius: 4px;
+    background: var(--qc-mint);
+    color: inherit;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    animation: qc-fade var(--dur-fast) var(--ease-out);
+  }
+
+  .qc-decides-line {
+    margin: -12px 0 20px;
+    font-size: 15px;
+    color: var(--qc-slate);
+    animation: qc-fade var(--dur-fast) var(--ease-out);
+  }
+
+  .qc-decides-line::before {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 12px;
+    margin-right: 8px;
+    border-radius: 3px;
+    background: var(--qc-mint);
+  }
+
+  .qc-comes-back {
+    margin: 4px 0 0 40px;
+    font-size: 16px;
+    color: var(--qc-slate);
   }
 
   /* ---------- Action row ---------- */
@@ -1197,6 +1282,53 @@
       clip-path: none;
     }
 
+    /* Practice: the code and Report, then Save and Flag. Every one is 44px tall. */
+    .qc-meta[data-save] {
+      gap: 4px 12px;
+    }
+
+    /* The 44px code row has its own space above it. */
+    .qc-meta[data-save]:not(:has(> :is(.qc-section, .qc-meta-start))) {
+      margin-top: -8px;
+    }
+
+    .qc-meta[data-save] :is(.qc-flag, .qc-ref, .qc-report, .qc-reported) {
+      min-height: 44px;
+    }
+
+    .qc-meta[data-save] :is(.qc-flag, .qc-ref, .qc-report)::after {
+      content: none;
+    }
+
+    .qc-meta[data-save] > :is(.qc-section, .qc-meta-start) {
+      grid-area: 1 / 1 / 2 / 3;
+    }
+
+    .qc-meta[data-save] .qc-flag {
+      grid-area: 3 / 2;
+    }
+
+    .qc-meta[data-save] .qc-save {
+      grid-area: 3 / 1;
+      justify-self: start;
+    }
+
+    /* Practice: "Correct · Your answer", or "Your answer" beside Trap, leaves no room, so the option goes under it. */
+    .qc-card[data-context="practice"] .qc-option[data-selected]:is([data-result="correct"], [data-trap]) > .qc-option-hit {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .qc-card[data-context="practice"] .qc-option[data-selected]:is([data-result="correct"], [data-trap]) .qc-result-divider {
+      display: none;
+    }
+
+    .qc-card[data-context="practice"] .qc-dontknow {
+      flex: none;
+      white-space: nowrap;
+    }
+
     /* Fits "Question 23 of 60" on one line beside "Flagged" from 360px up. */
     .qc-heading {
       font-size: 20px;
@@ -1272,6 +1404,19 @@
 
     .qc-primary {
       padding-inline: 24px;
+    }
+  }
+
+  /* Practice on the narrowest phones, and at 400% zoom: no result fits beside its option. */
+  @media (max-width: 359.98px) {
+    .qc-card[data-context="practice"] .qc-option:is([data-result="correct"], [data-result="chosen-wrong"]) > .qc-option-hit {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .qc-card[data-context="practice"] .qc-result-divider {
+      display: none;
     }
   }
 

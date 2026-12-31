@@ -50,4 +50,20 @@ export const codeSample: QuestionPublic = {
   options: CODE_ORDER.map((index) => ({ id: `c${index + 1}`, text: controllers.options[index].label })),
 };
 
+/** A short work story, for practice only (screen 19). Its answer is in practice/bank.ts. */
+export const storySample: QuestionPublic = {
+  id: "q_b2c_0145",
+  ref: "#B2C-0145",
+  version: "1",
+  section: "APPLICATION DEVELOPMENT",
+  text: "A fashion retailer runs two sites, one for the UK and one for Germany, on the same base cartridge. The German team asks for a new size guide on the product page. You build it as a template in a new custom cartridge, upload the code and activate the version. Both sites still show the old page, and only the German site should change. What do you do next?",
+  mode: "single",
+  options: [
+    { id: "s1", text: "Edit the template inside app_storefront_base" },
+    { id: "s2", text: "Add the new cartridge to both sites' cartridge paths" },
+    { id: "s3", text: "Run a data replication to the German site" },
+    { id: "s4", text: "Add the new cartridge to the German site's cartridge path" },
+  ],
+};
+
 export const publicQuestions = [q1, multiSample, codeSample];

@@ -32,7 +32,7 @@ export type ProcessResult = { status: 200 | 201 | 400 | 404 | 409 | 429; error?:
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,80}$/;
 const VERSION = /^[\w.-]{1,40}$/;
-const CONTEXTS = ["q1", "check", "guide", "mock"];
+const CONTEXTS = ["q1", "check", "guide", "mock", "practice"];
 const isText = (value: unknown): value is string => typeof value === "string";
 const isOneOf = <T extends string>(list: readonly T[], value: unknown): value is T => list.includes(value as T);
 
