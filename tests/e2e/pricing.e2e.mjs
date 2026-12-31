@@ -80,6 +80,24 @@ test("Add to cart adds the chosen exam; the button then opens the cart", async (
   await context.close();
 });
 
+test("the cart's Checkout button has its mint style and opens the checkout", async () => {
+  const context = await newContext();
+  const page = await open(context);
+  const button = fullButton(page);
+  await button.click();
+  await button.click();
+  const checkout = page.getByRole("link", { name: "Checkout", exact: true });
+  await checkout.waitFor();
+  const style = await checkout.evaluate((el) => {
+    const { backgroundColor, color, borderRadius } = getComputedStyle(el);
+    return { backgroundColor, color, borderRadius };
+  });
+  assert.deepEqual(style, { backgroundColor: "rgb(166, 233, 197)", color: "rgb(3, 45, 96)", borderRadius: "999px" });
+  await checkout.click();
+  await page.waitForURL("**/checkout");
+  await context.close();
+});
+
 test("switching the picker shows the right state for each exam", async () => {
   const context = await newContext({ storage: { "readyline:cart": JSON.stringify(["b2c-commerce-developer"]) } });
   const page = await open(context);
