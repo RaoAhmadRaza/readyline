@@ -29,9 +29,10 @@ export const REASONS = {
 } as const;
 export type Reason = keyof typeof REASONS;
 
-/** A guide topic has no marked answer, and it's a section that confuses, not a question. */
-export function reasonsFor(kind: ReportTarget["kind"]): { value: Reason; label: string }[] {
+/** A guide topic has no marked answer, and it's a section that confuses, not a question. A running mock hasn't marked one yet. */
+export function reasonsFor(kind: ReportTarget["kind"], context?: QuestionContext): { value: Reason; label: string }[] {
   const all = (Object.keys(REASONS) as Reason[]).map((value) => ({ value, label: REASONS[value] as string }));
+  if (context === "mock") return all.filter(({ value }) => value !== "answer_wrong");
   if (kind !== "guide") return all;
   return all
     .filter(({ value }) => value !== "answer_wrong")

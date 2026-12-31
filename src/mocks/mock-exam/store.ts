@@ -100,6 +100,10 @@ export const resultUrlOf = ({ exam, id }: MockAttempt) => `/exams/${exam}/mocks/
 
 export const statusOf = (attempt: MockAttempt, now = Date.now()) => (attempt.result ? "finished" : now >= attempt.endsAt ? "timeUp" : "running");
 
+/** The question with this code in the account's own mocks, running or finished, once for each mock. Only what the browser already had. */
+export const ownQuestionsByRef = (accountId: string, ref: string) =>
+  attemptsOf(accountId).flatMap((attempt) => attempt.served).map(({ question }) => question).filter((question) => question.ref === ref);
+
 /** What the browser may know about the attempt. */
 export function toSession(attempt: MockAttempt): MockSession {
   const now = Date.now();
