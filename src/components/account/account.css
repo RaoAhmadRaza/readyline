@@ -1,0 +1,490 @@
+/* Account and settings (23). App screen: no clouds, CSS-only motion of 160 ms or less. */
+@layer components {
+  .account {
+    --account-line: #c9d3e0;
+    --account-field: #7d8da6;
+    --account-error: #e5532a;
+    --account-ease: cubic-bezier(0.2, 0, 0, 1);
+    min-height: calc(100dvh - 64px);
+    background: var(--color-cloud);
+    color: var(--color-navy);
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .account :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .account-in {
+    max-width: 792px;
+    margin-inline: auto;
+    padding: 24px 16px 40px;
+  }
+
+  .account-title,
+  .account-card h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+
+  .account-title {
+    margin-bottom: 22px;
+    font-size: 40px;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .account-jump {
+    display: none;
+  }
+
+  .account-cards {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .account-card {
+    min-width: 0;
+    padding: 24px 20px 8px;
+    border: 1px solid var(--account-line);
+    border-radius: 28px;
+    background: var(--color-white);
+    box-shadow:
+      0 1px 2px rgb(3 45 96 / 0.06),
+      0 8px 24px rgb(3 45 96 / 0.08);
+    scroll-margin-top: 88px;
+  }
+
+  .account-card h2 {
+    margin-bottom: 10px;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .account-notice {
+    margin-top: 40px;
+    color: var(--color-slate);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .account-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---------- Rows ---------- */
+
+  .account-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 12px;
+    padding-block: 14px;
+  }
+
+  .account-row + .account-row {
+    border-top: 1px solid var(--account-line);
+  }
+
+  .account-row dt {
+    grid-column: 1 / -1;
+    color: var(--color-slate);
+    font-size: 15px;
+  }
+
+  .account-value {
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .account-value:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .account-hint {
+    margin-top: 3px;
+    color: var(--color-slate);
+    font-size: 15px;
+    font-weight: 500;
+    text-wrap: pretty;
+  }
+
+  .account-action {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    align-self: start;
+    margin-block: -10px;
+  }
+
+  /* Two or three words of action go under a long value, not beside it. */
+  @media (max-width: 699px) {
+    .account-row:has(.account-verb-long) :is(.account-value, .account-action) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .account-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  /* ---------- Choices ---------- */
+
+  .account-choice-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+  }
+
+  .account-choice {
+    display: flex;
+    flex: 1 1 100%;
+    padding: 3px;
+    border: 1.5px solid var(--account-field);
+    border-radius: 999px;
+    background: var(--color-white);
+  }
+
+  .account-choice label {
+    position: relative;
+    display: grid;
+    flex: 1 1 auto;
+    place-items: center;
+    min-height: 44px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 16px;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 120ms var(--account-ease);
+  }
+
+  .account-choice input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .account-choice label:has(:checked) {
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .account-choice label:has(:focus-visible) {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 3px;
+  }
+
+  .account-value:has(.account-choice) .account-hint {
+    margin-top: 10px;
+  }
+
+  /* ---------- Saved, or not ---------- */
+
+  .account-note {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  /* Still there for a screen reader, but no gap for it. */
+  .account-note:empty {
+    position: absolute;
+  }
+
+  .account-saved,
+  .account-failed {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    animation: account-in 120ms var(--account-ease);
+  }
+
+  .account-saved {
+    font-weight: 600;
+  }
+
+  .account :is(.account-saved, .account-failed) svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+
+  .account-failed {
+    color: var(--color-navy);
+  }
+
+  .account-failed svg {
+    color: var(--account-error);
+  }
+
+  .account-below {
+    margin-top: 12px;
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .account-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .account-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 20px;
+    border: 2px solid var(--color-navy);
+    border-radius: 999px;
+    background: var(--color-white);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--account-ease),
+      transform 100ms var(--account-ease);
+  }
+
+  .account-button[data-mint] {
+    margin: 4px 0 18px;
+    border-color: transparent;
+    background: var(--color-chartreuse);
+  }
+
+  .account-button:active {
+    transform: scale(0.98);
+  }
+
+  .account-delete {
+    padding: 6px 20px 0;
+    scroll-margin-top: 88px;
+  }
+
+  /* ---------- In the dialogs, which are outside .account ---------- */
+
+  .account-verdict {
+    margin-bottom: 16px;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .account-facts {
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: var(--color-pale-blue);
+  }
+
+  .account-facts p {
+    margin-top: 4px;
+    font-size: 16px;
+  }
+
+  .account-money {
+    margin-top: 16px;
+  }
+
+  .account-anyway {
+    margin-top: 20px;
+    font-size: 16px;
+  }
+
+  .account-address {
+    overflow-wrap: anywhere;
+  }
+
+  .account-list-title {
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .account-gone {
+    display: grid;
+    gap: 0 24px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--app-dialog-border);
+  }
+
+  .account-gone li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-block: 6px;
+  }
+
+  .account-gone li::before {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-navy);
+    content: "";
+  }
+
+  .account-kept {
+    font-size: 16px;
+  }
+
+  .account-kept a {
+    white-space: nowrap;
+  }
+
+  .account-kept + .account-kept {
+    margin-top: 10px;
+  }
+
+  @media (hover: hover) {
+    .account-link:hover {
+      text-decoration-thickness: 3px;
+    }
+
+    .account-button:hover,
+    .account-jump a:hover,
+    .account-choice label:not(:has(:checked)):hover {
+      background: var(--color-pale-blue);
+    }
+
+    .account-button[data-mint]:hover {
+      background: #93dfb6;
+    }
+  }
+
+  @media (min-width: 700px) {
+    .account-in {
+      padding: 40px 16px;
+    }
+
+    .account-title {
+      font-size: 52px;
+      margin-bottom: 32px;
+    }
+
+    .account-cards {
+      gap: 20px;
+    }
+
+    .account-card {
+      padding: 32px 36px 14px;
+    }
+
+    .account-card h2 {
+      font-size: 26px;
+    }
+
+    .account-row {
+      grid-template-columns: 168px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4px 20px;
+      min-height: 68px;
+      padding-block: 16px;
+    }
+
+    .account-row dt {
+      grid-column: auto;
+      font-size: 16px;
+    }
+
+    .account-value:last-child {
+      grid-column: 2 / -1;
+    }
+
+    .account-action {
+      align-self: center;
+    }
+
+    .account-choice {
+      flex: none;
+    }
+
+    .account-choice label {
+      min-height: 40px;
+      padding-inline: 18px;
+      white-space: nowrap;
+    }
+
+    .account-delete {
+      padding-left: 36px;
+    }
+
+    .account-gone {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .account-in {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 760px);
+      gap: 0 48px;
+      max-width: 1064px;
+      padding-top: 56px;
+    }
+
+    .account-title,
+    .account-notice {
+      grid-column: 1 / -1;
+    }
+
+    .account-jump {
+      position: sticky;
+      top: 88px;
+      display: grid;
+      gap: 4px;
+      align-self: start;
+    }
+
+    .account-jump a {
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+      transition: background-color 120ms var(--account-ease);
+    }
+
+    .account-jump a[aria-current] {
+      background: var(--color-pale-blue);
+    }
+  }
+
+  @keyframes account-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .account *,
+    .account *::before {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

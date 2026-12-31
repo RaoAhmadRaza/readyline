@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const { LEGAL, LEGAL_NAMES } = await import("../src/config/legal.ts");
 const { PROCESSORS, DATA_SENDING_PACKAGES } = await import("../src/config/processors.ts");
@@ -16,7 +17,7 @@ const { PRIVACY_VALUES, TERMS_VALUES, COLLECT, COOKIE_SENTENCE } = await import(
 const { fillTemplate, frontmatter, splitSections } = await import("../src/components/trustpages/logic.ts");
 const rules = await import("../src/components/legal/rules.ts");
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (file) => readFileSync(path.join(ROOT, file), "utf8");
 
 /** The filled "In plain words" lines of a page. */
@@ -31,7 +32,7 @@ function sources(dir = path.join(ROOT, "src")) {
   return readdirSync(dir).flatMap((name) => {
     const full = path.join(dir, name);
     if (statSync(full).isDirectory()) return sources(full);
-    return /\.(ts|tsx)$/.test(name) ? [{ file: path.relative(ROOT, full), text: readFileSync(full, "utf8") }] : [];
+    return /\.(ts|tsx)$/.test(name) ? [{ file: path.relative(ROOT, full).replaceAll(path.sep, "/"), text: readFileSync(full, "utf8") }] : [];
   });
 }
 
