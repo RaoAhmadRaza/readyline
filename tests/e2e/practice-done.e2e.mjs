@@ -38,7 +38,7 @@ async function open(set, options) {
   const context = await newLearner(options);
   const page = await context.newPage();
   await page.goto(doneUrl(set));
-  await page.locator(".practice-done-title").waitFor();
+  await page.locator(".practice-done-title[tabindex]").waitFor(); // the loading outline has a title too
   return { page, context };
 }
 
@@ -101,7 +101,7 @@ describe("the end of a practice set", { concurrency: 2 }, () => {
     await button(page, "Finish set").click();
     assert.ok((await counted) < 700, "a key ends the count early");
     await page.reload();
-    await page.locator(".practice-done-lcd").waitFor();
+    await page.locator("p.practice-done-lcd").waitFor(); // the loading outline has a span
     assert.equal(await page.locator("[data-counting]").count(), 0);
     await context.close();
   });
