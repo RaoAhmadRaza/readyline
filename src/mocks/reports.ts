@@ -7,7 +7,7 @@ import type { QuestionPublic } from "@/components/question/types";
 import type { ReportRow, ReportStore } from "@/components/report/server";
 import { checkExams, checkItems, toPublic } from "./check/bank";
 import { guideAnswerKeys } from "./guideChecks";
-import { publicQuestions } from "./questions";
+import { publicQuestions, storySample } from "./questions";
 
 // ponytail: one process's memory, lost on restart. Becomes the Supabase `reports` table (reportId unique) and a shared
 // limiter store. Until then production refuses reports (see reportsAreStored), so they stay queued on the device.
@@ -34,6 +34,7 @@ export function notify({ reportId, ref, topicId, reason }: ReportRow) {
 
 const questions: QuestionPublic[] = [
   ...publicQuestions,
+  storySample,
   ...checkExams.flatMap((exam) => [...(checkItems(exam, "A") ?? []), ...(checkItems(exam, "B") ?? [])]).map(toPublic),
   ...Object.values(guideAnswerKeys).map(({ question }) => question),
 ];

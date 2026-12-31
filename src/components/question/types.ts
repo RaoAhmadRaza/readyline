@@ -1,6 +1,6 @@
 import type { Token } from "@/components/reading/tokens.generated";
 
-export type QuestionContext = "q1" | "check" | "guide" | "mock";
+export type QuestionContext = "q1" | "check" | "guide" | "mock" | "practice";
 
 export type QuestionOption = { id: string; text: string; isCode?: boolean };
 
@@ -35,6 +35,12 @@ export interface CheckResult {
   easyToMixUp?: string;
   source: { title: string; url: string; checkedAt: string };
   guide: { title: string; href: string };
+  /** Practice only: the most tempting wrong option. `text` says why it looks right, then why it isn't, and replaces its reason. */
+  trap?: { optionId: string; text: string };
+  /** Practice only: an exact part of the question's text. */
+  decidingWords?: string;
+  /** Practice only, after a miss. */
+  comesBackInDays?: number;
 }
 
 export type CheckBody = { selected: string[]; dontKnow: boolean };

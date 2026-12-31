@@ -170,6 +170,24 @@ test("limiter: a sliding hour, so steady light use is never refused", () => {
   assert.ok(everyHalfHour.every(Boolean));
 });
 
+test("server: a report from practice is accepted, an unknown place is still refused", () => {
+  const { rows, send } = server();
+  assert.equal(send({ ...payload, context: "practice" }).status, 201);
+  assert.equal(rows.get(UUID).context, "practice");
+  for (const [n, context] of ["exam", "Practice", "practice ", ""].entries()) {
+    assert.equal(send({ ...payload, reportId: other(n + 1), context }, { hashedDevice: `device-${n}` }).status, 400, context);
+  }
+  assert.equal(rows.size, 1);
+});
+
+test("the practice story question can be reported, and the list holds nothing about its answer", async () => {
+  const { questionsByRef } = await import("../src/mocks/reports.ts");
+  const [story, ...others] = questionsByRef("#B2C-0145");
+  assert.equal(others.length, 0);
+  assert.deepEqual(Object.keys(story).sort(), ["id", "mode", "options", "ref", "section", "text", "version"]);
+  for (const option of story.options) assert.deepEqual(Object.keys(option).sort(), ["id", "text"]);
+});
+
 test("server: checks everything again", () => {
   const { rows, send } = server();
   const cases = [

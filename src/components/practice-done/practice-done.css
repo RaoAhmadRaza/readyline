@@ -1,0 +1,474 @@
+/* The end of a practice set (20). App screen: no clouds, CSS-only motion. Only the score takes longer than 200 ms: it counts up in 0.8 s, once. */
+@property --practice-done-score {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer components {
+  .practice-done {
+    --font-lcd: var(--font-dseg7), monospace;
+    --practice-done-border: #c9d3e0;
+    --practice-done-edge: #7d8da6;
+    --practice-done-hover: #f7faff;
+    min-height: calc(100dvh - 64px);
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .practice-done :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  /* Focused by script when the learner arrives. */
+  .practice-done .practice-done-title:focus-visible {
+    outline: none;
+  }
+
+  .practice-done-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    max-width: 752px;
+    margin-inline: auto;
+    padding: 16px 16px 40px;
+  }
+
+  .practice-done-card {
+    border: 1px solid var(--practice-done-border);
+    border-radius: 28px;
+    background: var(--color-white);
+    box-shadow:
+      0 1px 2px rgb(3 45 96 / 0.06),
+      0 8px 24px rgb(3 45 96 / 0.08);
+  }
+
+  /* ---------- How it went ---------- */
+
+  .practice-done-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 20px;
+  }
+
+  .practice-done-title {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 7.2vw, 28px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .practice-done-lcd {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 200px;
+    height: 86px;
+    border: 5px solid #a7b392;
+    border-radius: 14px;
+    background: var(--color-lcd-bg);
+    color: var(--color-lcd-ink);
+    font-family: var(--font-lcd);
+    font-size: 40px;
+    line-height: 1;
+  }
+
+  /* As wide as two digits, so the rest never moves. */
+  .practice-done-now {
+    min-width: 1.64em;
+    text-align: right;
+  }
+
+  .practice-done-now::before {
+    counter-reset: practice-done var(--practice-done-score);
+    content: counter(practice-done);
+  }
+
+  .practice-done-lcd[data-counting] .practice-done-now {
+    animation: practice-done-count 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* DSEG7 has no slash. */
+  .practice-done-slash {
+    width: 0.12em;
+    height: 1em;
+    margin-inline: 0.22em;
+    background: currentColor;
+    transform: skewX(-14deg);
+  }
+
+  .practice-done-label {
+    color: var(--color-slate);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .practice-done-moved-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .practice-done-moved-line b {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .practice-done-bar {
+    position: relative;
+    display: block;
+    height: 16px;
+    margin-top: 8px;
+    border: 1px solid var(--practice-done-edge);
+    border-radius: 999px;
+    background: var(--color-pale-blue);
+    overflow: hidden;
+  }
+
+  .practice-done-kept,
+  .practice-done-change {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+  }
+
+  .practice-done-kept {
+    width: var(--low);
+    background: var(--color-navy);
+  }
+
+  .practice-done-change {
+    left: var(--low);
+    width: calc(var(--high) - var(--low));
+    border-left: 2px solid var(--color-white);
+    background: var(--color-chartreuse);
+    box-shadow: 1px 0 0 var(--practice-done-edge);
+  }
+
+  /* What is gone: an outline, not a fill. */
+  .practice-done-bar[data-drop] .practice-done-change {
+    background: repeating-linear-gradient(-45deg, var(--practice-done-edge) 0 1.5px, var(--color-white) 1.5px 6px);
+  }
+
+  .practice-done-small {
+    margin-top: 8px;
+    color: var(--color-slate);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .practice-done-note {
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .practice-done-few {
+    color: var(--color-slate);
+  }
+
+  .practice-done-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 10px 28px;
+    border-radius: 999px;
+    background: var(--color-chartreuse);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    transition:
+      background-color 120ms ease-out,
+      transform 100ms ease-out;
+  }
+
+  .practice-done-button:active {
+    transform: scale(0.98);
+  }
+
+  .practice-done-button[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  .practice-done-shape {
+    height: 148px;
+    border-radius: 16px;
+    background: var(--color-pale-blue);
+  }
+
+  /* ---------- Your answers ---------- */
+
+  .practice-done-answers {
+    padding-top: 24px;
+    overflow: hidden;
+  }
+
+  .practice-done-heading {
+    padding-inline: 20px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .practice-done-shows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 16px 20px;
+  }
+
+  .practice-done-show {
+    flex: 1 0 40%;
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1.5px solid var(--practice-done-border);
+    border-radius: 999px;
+    background: var(--color-white);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 120ms ease-out;
+  }
+
+  .practice-done-show[aria-pressed="true"] {
+    border-color: var(--color-navy);
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .practice-done-list > li {
+    border-top: 1px solid var(--practice-done-border);
+  }
+
+  .practice-done-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 16px;
+    text-align: left;
+    transition: background-color 120ms ease-out;
+  }
+
+  /* The card cuts off what is outside it. */
+  .practice-done .practice-done-row:focus-visible {
+    outline-offset: -4px;
+    border-radius: 12px;
+  }
+
+  .practice-done-number {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .practice-done-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--color-tangerine);
+    color: var(--color-white);
+  }
+
+  .practice-done-mark[data-ok] {
+    color: var(--color-navy);
+    background: var(--color-chartreuse);
+  }
+
+  .practice-done-mark svg {
+    width: 58%;
+    height: 58%;
+  }
+
+  .practice-done-words {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .practice-done-text {
+    display: block;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .practice-done-topic {
+    display: block;
+    color: var(--color-slate);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .practice-done-topic b {
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+
+  .practice-done-row > svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .practice-done-chevron svg {
+    transform: rotate(180deg);
+    transition: transform 160ms ease-out;
+  }
+
+  .practice-done-row[aria-expanded="true"] .practice-done-chevron svg {
+    transform: none;
+  }
+
+  .practice-done-open {
+    padding: 8px 16px 24px;
+    animation: practice-done-in 160ms ease-out;
+  }
+
+  /* The list is the card here. */
+  .practice-done-open .qc-card {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .practice-done-empty {
+    padding: 32px 20px 40px;
+    border-top: 1px solid var(--practice-done-border);
+    font-size: 17px;
+    text-align: center;
+  }
+
+  .practice-done-again {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 16px;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (hover: hover) {
+    .practice-done-button:hover {
+      background: #93dfb6;
+    }
+
+    .practice-done-show:not([aria-pressed="true"]):hover,
+    .practice-done-row:hover {
+      background: var(--practice-done-hover);
+    }
+
+    .practice-done-again:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  /* ---------- 768 px and wider ---------- */
+
+  @media (min-width: 768px) {
+    .practice-done-in {
+      gap: 24px;
+      padding-block: 40px 72px;
+    }
+
+    .practice-done-top {
+      gap: 28px;
+      padding: 40px;
+    }
+
+    .practice-done-title {
+      font-size: 38px;
+    }
+
+    .practice-done-lcd {
+      width: 240px;
+      height: 104px;
+      border-width: 6px;
+      font-size: 48px;
+    }
+
+    .practice-done-button {
+      justify-self: start;
+      min-height: 56px;
+      min-width: 260px;
+    }
+
+    .practice-done-answers {
+      padding-top: 32px;
+    }
+
+    .practice-done-heading {
+      padding-inline: 40px;
+      font-size: 26px;
+    }
+
+    .practice-done-shows {
+      padding: 20px 40px 24px;
+    }
+
+    .practice-done-show {
+      flex: none;
+      padding-inline: 20px;
+      font-size: 16px;
+    }
+
+    .practice-done-row {
+      gap: 16px;
+      padding: 14px 40px;
+    }
+
+    .practice-done-open {
+      padding: 12px 40px 32px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .practice-done *,
+    .practice-done-lcd[data-counting] .practice-done-now {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+  @keyframes practice-done-count {
+    from {
+      --practice-done-score: 0;
+    }
+  }
+
+  @keyframes practice-done-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

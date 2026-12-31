@@ -19,11 +19,14 @@ import {
   nextLabel as defaultNextLabel,
   optionResult,
   reducer,
+  reviewLabel,
+  withoutFeedback,
   type CardState,
 } from "./logic";
 import { MetaRow } from "./MetaRow";
 import { OptionRow } from "./OptionRow";
-import { RichText } from "./RichText";
+import { QuestionText } from "./RichText";
+import { SaveButton } from "./SaveButton";
 import type { CheckResult, QuestionContext, QuestionPublic } from "./types";
 import { useCardKeys } from "./useCardKeys";
 
@@ -56,9 +59,18 @@ export type QuestionCardProps = {
   onAnswerAgain?: () => void;
   /** A heading at the top of the card, e.g. "Question 23 of 60". */
   title?: string;
-  /** Mock only. The page keeps the flag; the button and the F key show when it passes `onFlagChange`. */
+  /** Mock and practice. The page keeps the flag; the button and the F key show when it passes `onFlagChange`. */
   isFlagged?: boolean;
   onFlagChange?: (isFlagged: boolean) => void;
+  /** Practice only, like the flag: the page keeps it, and the button and the S key show when it passes `onSaveChange`. */
+  isSaved?: boolean;
+  onSaveChange?: (isSaved: boolean) => void;
+  /** Practice: the page already names the section, so the card doesn't. */
+  hideSection?: boolean;
+  /** Practice: "Review · 3 days later" above the question. */
+  reviewDays?: number;
+  /** Practice, exam style: no check and no feedback. Enter calls `onNext`, and the page puts its buttons in `footer`. */
+  feedbackAtEnd?: boolean;
   /** Left and right belong to the page, which changes the question. The card cancels their default but lets them through. */
   pageArrowKeys?: boolean;
   /** The page's own buttons under the options: `qc-secondary` sits left, `qc-primary` right. Not shown on phones. */
@@ -89,6 +101,11 @@ export function QuestionCard({
   title,
   isFlagged = false,
   onFlagChange,
+  isSaved = false,
+  onSaveChange,
+  hideSection = false,
+  reviewDays,
+  feedbackAtEnd = false,
   pageArrowKeys = false,
   footer,
 }: QuestionCardProps) {
@@ -102,7 +119,7 @@ export function QuestionCard({
   const pointerPick = useRef<string | null>(null);
   const id = useId();
 
-  const rules = CONTEXT_RULES[context];
+  const rules = feedbackAtEnd ? withoutFeedback(CONTEXT_RULES[context]) : CONTEXT_RULES[context];
   const isMulti = question.mode === "multi";
   const isValid = isValidAnswer(state.selected, question);
   const isLocked = readOnly || state.phase === "checking" || state.phase === "done";
@@ -116,6 +133,16 @@ export function QuestionCard({
 
   const hasFlag = rules.hasFlag && onFlagChange !== undefined;
   const toggleFlag = () => !readOnly && onFlagChange?.(!isFlagged);
+
+  const toggleSave = onSaveChange && (() => onSaveChange(!isSaved));
+
+  /** Enter checks, then goes on. In practice a held Enter does neither twice. */
+  function onEnter(isRepeat: boolean) {
+    if (isRepeat && context === "practice") return;
+    if (feedbackAtEnd) onNext();
+    else if (state.phase !== "done") void runCheck(false);
+    else if (next) onNext();
+  }
 
   async function runCheck(dontKnow: boolean) {
     if (readOnly || isInFlight.current || !rules.hasCheck || state.phase === "done") return;
@@ -141,7 +168,8 @@ export function QuestionCard({
     onPick: pick,
     onRuleOut: ruleOut,
     onFlag: hasFlag ? toggleFlag : undefined,
-    onEnter: () => (state.phase === "done" ? next && onNext() : void runCheck(false)),
+    onSave: toggleSave,
+    onEnter,
     onAnyKey: () => (pointerPick.current = null),
   });
 
@@ -207,6 +235,7 @@ export function QuestionCard({
       isRuledOut={state.ruledOut.includes(option.id)}
       isLocked={isLocked}
       result={result && optionResult(option.id, result, shown)}
+      isTrap={result?.trap?.optionId === option.id}
       onPointerPick={onPointerPick}
       onRuleOut={ruleOut}
     />
@@ -215,16 +244,23 @@ export function QuestionCard({
   return (
     <div ref={card} className="qc-card" data-phase={state.phase} data-context={context} data-readonly={readOnly || undefined} data-motion={motion === "none" ? "none" : undefined}>
       <MetaRow
-        section={question.section}
+        section={hideSection ? undefined : question.section}
         title={title}
         questionRef={question.ref}
         onReport={(button) => openReport(questionTarget(question, shown, context), button)}
+        review={reviewDays === undefined ? undefined : reviewLabel(reviewDays)}
+        save={toggleSave && <SaveButton isSaved={isSaved} onToggle={toggleSave} />}
         flag={hasFlag && <FlagButton isFlagged={isFlagged} readOnly={readOnly} onToggle={toggleFlag} />}
       />
       {/* Focusable so a page that swaps questions can move focus here. */}
       <p id={textId} className="qc-text" tabIndex={-1}>
-        <RichText text={question.text} />
+        <QuestionText text={question.text} decidingWords={result?.decidingWords} />
       </p>
+      {result?.decidingWords && (
+        <p className="qc-decides-line">
+          These words decide it<span className="sr-only">: {result.decidingWords.replaceAll("`", "")}</span>.
+        </p>
+      )}
       {question.code && <CodeBlock code={question.code} />}
 
       {isMulti && (

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, RefObject } from "react";
 import { CheckIcon, CrossIcon, InfoIcon } from "./icons";
-import { letterOf } from "./logic";
+import { comesBackLine, letterOf } from "./logic";
 import { RichText } from "./RichText";
 import type { CheckResult, QuestionOption } from "./types";
 
@@ -34,6 +34,7 @@ export function ExplanationPanel({ result, options, nextLabel, nextSubline, onNe
             <VerdictIcon result={result} />
             {result.verdict}
           </p>
+          {result.comesBackInDays !== undefined && <p className="qc-comes-back">{comesBackLine(result.comesBackInDays)}</p>}
           {onAnswerAgain && (
             <button type="button" className="qc-again" onClick={onAnswerAgain}>
               Answer again
@@ -43,6 +44,7 @@ export function ExplanationPanel({ result, options, nextLabel, nextSubline, onNe
           <ul className="qc-reasons">
             {options.map((option, i) => {
               const isRight = result.correctOptionIds.includes(option.id);
+              const trap = result.trap?.optionId === option.id ? result.trap : null;
               return (
                 <li key={option.id} className="qc-reason" style={{ "--i": i } as CSSProperties}>
                   <span className="qc-chip">{letterOf(i)}</span>
@@ -52,8 +54,14 @@ export function ExplanationPanel({ result, options, nextLabel, nextSubline, onNe
                   </span>
                   <p className="qc-reason-text">
                     <strong data-code={option.isCode || undefined}>{option.text}</strong>
+                    {trap && (
+                      <>
+                        {" "}
+                        <span className="qc-trap">Trap</span>
+                      </>
+                    )}
                     {" — "}
-                    <RichText text={result.reasons[option.id] ?? ""} />
+                    <RichText text={trap?.text ?? result.reasons[option.id] ?? ""} />
                   </p>
                 </li>
               );

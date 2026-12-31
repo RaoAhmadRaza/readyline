@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { CharCount, FieldError } from "@/components/contact/parts";
 import { countChars, crossing, normalizeRef } from "@/components/contact/rules";
+import type { QuestionContext } from "@/components/question/types";
 import { isTooLong, MAX_TEXT, MESSAGES, reasonsFor, type Field, type ReportTarget, type Values } from "./logic";
 
 /** Where focus goes for a field; the first radio stands for the reasons. */
@@ -9,6 +10,8 @@ export const fieldId = (id: string, field: Field) => `${id}-${field}`;
 type Props = {
   id: string;
   kind: ReportTarget["kind"];
+  /** Where the question was shown. */
+  context?: QuestionContext;
   values: Values;
   errors: Field[];
   isSignedIn: boolean;
@@ -18,7 +21,7 @@ type Props = {
 const Optional = () => <span className="contact-optional">(optional)</span>;
 const ids = (...parts: (string | false)[]) => parts.filter(Boolean).join(" ") || undefined;
 
-export function ReportFields({ id, kind, values, errors, isSignedIn, onChange }: Props) {
+export function ReportFields({ id, kind, context, values, errors, isSignedIn, onChange }: Props) {
   const has = (field: Field) => errors.includes(field);
   const error = (field: Field): ReactNode => has(field) && <FieldError id={`${id}-${field}-error`}>{MESSAGES[field]}</FieldError>;
   const errorId = (field: Field) => has(field) && `${id}-${field}-error`;
@@ -62,7 +65,7 @@ export function ReportFields({ id, kind, values, errors, isSignedIn, onChange }:
           <legend id={`${id}-legend`} className="report-legend">
             What&apos;s wrong?
           </legend>
-          {reasonsFor(kind).map(({ value, label }, i) => (
+          {reasonsFor(kind, context).map(({ value, label }, i) => (
             <label key={value} className="report-row">
               <input
                 id={i === 0 ? fieldId(id, "reason") : undefined}

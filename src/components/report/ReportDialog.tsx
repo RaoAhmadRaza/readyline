@@ -246,7 +246,7 @@ export function ReportDialog({ target, trigger, onClosed }: ReportDialogProps) {
           {(phase === "form" || phase === "sending") && (
             <form noValidate onSubmit={submit} className="report-form">
               <div className="report-body">
-                <ReportFields id={id} kind={target.kind} values={values} errors={errors} isSignedIn={isSignedIn} onChange={change} />
+                <ReportFields id={id} kind={target.kind} context={target.kind === "question" ? target.context : undefined} values={values} errors={errors} isSignedIn={isSignedIn} onChange={change} />
               </div>
               <div className="report-foot">
                 {(isLimited || isOutdated) && (
