@@ -12,6 +12,11 @@ const keyOf = (accountId: string, exam: string, examDate: string, sample: string
 export const examOutcome = (accountId: string, exam: string, examDate: string, sample: string | null = null) =>
   answers.get(keyOf(accountId, exam, examDate, sample)) ?? null;
 
+/** The account was deleted. */
+export function forgetOutcomes(accountId: string) {
+  for (const key of answers.keys()) if (key.startsWith(`${accountId}|`)) answers.delete(key);
+}
+
 export function keepOutcome(accountId: string, exam: string, examDate: string, sample: string | null, outcome: Outcome) {
   answers.set(keyOf(accountId, exam, examDate, sample), outcome);
 }

@@ -22,6 +22,8 @@ export type BuildInput = {
   timeZone: string;
   today: string;
   mode?: PlanMode;
+  /** Mocks the learner has already started: the plan holds only the rest, numbered on from there. */
+  mocksTaken?: number;
   config: PlanConfig;
   /** Practice questions written for this exam, shared between its sections by exam weight. */
   practiceQuestions: number;
@@ -143,7 +145,9 @@ function reviewsByDate(input: BuildInput, end: string) {
 }
 
 function pickMocks(input: BuildInput, end: string) {
-  const { mockMinutes, mockWindowDays, mocks, reviewOnlyDays } = input.config;
+  const { mockMinutes, mockWindowDays, reviewOnlyDays } = input.config;
+  const taken = input.mocksTaken ?? 0;
+  const mocks = Math.max(0, input.config.mocks - taken);
   const lastDays = addDays(end, -reviewOnlyDays);
   const longDays = (windowDays: number) => {
     const windowStart = addDays(end, -windowDays);
@@ -156,7 +160,7 @@ function pickMocks(input: BuildInput, end: string) {
   // An exam on a Monday loses its last weekend to reviews, so the window may open that much sooner.
   const usual = longDays(mockWindowDays);
   const dates = spread(usual.length < mocks ? longDays(mockWindowDays + reviewOnlyDays) : usual, mocks);
-  return dates.map((date, i) => ({ n: i + 1, date }));
+  return dates.map((date, i) => ({ n: taken + i + 1, date }));
 }
 
 /** Weak sections first: each slot goes to the section furthest behind its risk-weighted share. */
@@ -289,10 +293,11 @@ export function buildPlan(input: BuildInput): Plan {
   }
 
   const ranked = rankedSections(input);
+  const mocksLeft = Math.max(0, config.mocks - (input.mocksTaken ?? 0));
   const shortfall =
-    mocks.length < config.mocks
+    mocks.length < mocksLeft
       ? {
-          needed: config.mocks,
+          needed: mocksLeft,
           scheduled: mocks.length,
           reason: `${daysWithMinutes(mocks.length)} ${mocks.length > 1 ? "have" : "has"} ${config.mockMinutes} minutes in the two weeks before your reviews-only days`,
         }

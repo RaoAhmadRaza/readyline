@@ -3,6 +3,7 @@ import "server-only";
 import type { ListedMock, MockListInput } from "@/components/mock-start/types";
 import { getExamPage } from "@/data/exams/pages";
 import type { ExamPageData } from "@/data/exams/types";
+import { settingsOf } from "@/mocks/account/settings";
 import { boughtAccess } from "@/mocks/checkout/orders";
 import { sampleMocks } from "@/mocks/home";
 import { SAMPLE } from "./bank";
@@ -37,7 +38,7 @@ function ownList(account: Learner, exam: ExamPageData): MockListInput {
     open: open && toOpen(open, Date.now()),
     started,
     plannedDates,
-    lengthSeconds: mockLengthMs() / 1000,
+    lengthSeconds: mockLengthMs(settingsOf(account.id).extraTime) / 1000,
   };
 }
 

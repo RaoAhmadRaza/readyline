@@ -1,0 +1,49 @@
+/* The learner's own text size and "less movement" (Account, screen 23). Look.tsx puts the mark that this looks for. */
+
+/* Sizes are set in px all over the site, so the page is enlarged as a whole, like the browser's own zoom. */
+@media print {
+  html:has([data-look]) {
+    zoom: 1 !important;
+  }
+}
+
+html:has([data-look="large"]) {
+  --look: 1.1;
+  zoom: var(--look);
+}
+
+html:has([data-look="larger"]) {
+  --look: 1.2;
+  zoom: var(--look);
+}
+
+/* The narrowest phones have no room for the largest size. */
+@media (max-width: 359px) {
+  html:has([data-look="larger"]) {
+    --look: 1.1;
+  }
+}
+
+/* dvh and vw grow with the page: a dialog must still fit on the screen, so that its buttons can be reached. */
+html:has([data-look="large"], [data-look="larger"]) :is([role="dialog"], [role="alertdialog"]) {
+  max-width: calc(100vw / var(--look)) !important;
+  max-height: calc(100dvh / var(--look)) !important;
+}
+
+/* Base UI places menus and tips in screen pixels, so their portal stays at normal size and only what it holds grows. */
+html:has([data-look="large"], [data-look="larger"]) [data-base-ui-portal]:has(> [role="presentation"][data-side]) {
+  zoom: calc(1 / var(--look));
+}
+
+html:has([data-look="large"], [data-look="larger"]) [data-base-ui-portal] > [role="presentation"][data-side] > * {
+  zoom: var(--look);
+}
+
+html:has([data-look][data-still="true"]) :is(*, *::before, *::after) {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}

@@ -25,5 +25,8 @@ function forget(isGone: (key: string, value: string | null) => boolean) {
 
 export const forgetGuestCopies = () => forget(isMoved);
 
+/** The account was deleted, and everything this device kept for it goes too. */
+export const forgetEverything = () => forget((key) => key.startsWith("rl:"));
+
 /** The set-up answers became a plan in the account. A check done on this device stays. */
 export const forgetDrafts = () => forget((key) => key.startsWith(DRAFT));
