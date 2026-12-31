@@ -1,20 +1,23 @@
+import "@/components/practice-start/practice-start.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PracticeStart } from "@/components/practice-start/PracticeStart";
 import { getExamPage } from "@/data/exams/pages";
 import { requireAccount } from "@/mocks/learner";
-import { Placeholder } from "../../../Placeholder";
+import { startFacts } from "@/mocks/practice/start";
 
-export const metadata: Metadata = { title: "Practice | Readyline", robots: { index: false } };
+export const metadata: Metadata = { title: "Practice · Readyline", robots: { index: false, follow: false } };
 export const instant = false;
 
-// Placeholder: screen 18 builds this page.
-export default async function Page({ params }: PageProps<"/exams/[slug]/practice">) {
-  await requireAccount();
-  const exam = getExamPage((await params).slug);
+const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
+
+export default async function Page({ params, searchParams }: PageProps<"/exams/[slug]/practice">) {
+  const account = await requireAccount();
+  const { slug } = await params;
+  const exam = getExamPage(slug);
   if (!exam) notFound();
-  return (
-    <Placeholder title="Practice">
-      <p>{exam.shortName}: this page is still to be built.</p>
-    </Placeholder>
-  );
+  const { section, topic, size, sample } = await searchParams;
+  const query = { section: one(section), topic: one(topic), size: one(size) };
+  // A new address is a new choice, so the page starts again.
+  return <PracticeStart key={JSON.stringify([slug, query])} facts={startFacts(account, exam, one(sample))} query={query} />;
 }

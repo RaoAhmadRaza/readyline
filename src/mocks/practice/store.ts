@@ -20,6 +20,8 @@ export type PracticeSet = {
   reviewDays?: number[];
   /** What the learner had practised in this section before the set. */
   earlier?: SectionScore;
+  /** UTC date the learner started it on screen 18. Samples have none. */
+  startedOn?: string;
   current: number;
   given: Record<number, Given>;
   flagged: Set<number>;
@@ -121,6 +123,22 @@ function doneSet(id: string, { wrong, style = "practice", total = SET_SIZE, earl
 const SAMPLE = /^sample(?:-(exam|mixed|review|done(?:-[a-z]+)?))?(?:-\d{1,6})?$/;
 
 export const hasSample = () => process.env.NODE_ENV !== "production";
+
+export type NewSet = Pick<PracticeSet, "exam" | "name" | "isMixed" | "style"> & { size: number };
+
+/** The four samples are B2C questions, and drafts: only that exam, and only on a development server. */
+export const hasQuestions = (exam: string) => hasSample() && exam === EXAM;
+export const todayUtc = () => new Date().toISOString().slice(0, 10);
+
+/** A set the learner started on screen 18. */
+export function newSet(accountId: string, { size, ...choice }: NewSet): PracticeSet {
+  const set: PracticeSet = { ...choice, id: `set-${crypto.randomUUID()}`, items: itemsFor(size, 1), current: 1, given: {}, flagged: new Set(), isFinished: false, startedOn: todayUtc() };
+  store.sets.set(`${accountId}/${set.id}`, set);
+  return set;
+}
+
+/** This account's sets, oldest first. */
+export const setsOf = (accountId: string) => [...store.sets].filter(([key]) => key.startsWith(`${accountId}/`)).map(([, set]) => set);
 
 /** This account's set, or null: one that doesn't exist and one that belongs to someone else look the same. */
 export function getSet(id: string, accountId: string): PracticeSet | null {

@@ -1,0 +1,476 @@
+/* Choose practice (18). App screen: calm, one mint button, CSS motion only. */
+@layer components {
+  .practice-start {
+    --practice-start-border: #c9d3e0;
+    --practice-start-edge: #7d8da6;
+    min-height: calc(100dvh - 64px);
+    background: var(--color-cloud);
+    color: var(--color-navy);
+  }
+
+  .practice-start :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .practice-start-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    max-width: 1152px;
+    margin-inline: auto;
+    padding: 24px 16px 40px;
+  }
+
+  .practice-start-title {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+
+  .practice-start-card,
+  .practice-start-options {
+    border: 1px solid var(--practice-start-border);
+    border-radius: var(--radius-card);
+    background: var(--color-white);
+    box-shadow:
+      0 1px 2px rgb(3 45 96 / 0.06),
+      0 8px 24px rgb(3 45 96 / 0.08);
+  }
+
+  /* ---------- Continue, reviews, no questions ---------- */
+
+  .practice-start-banner,
+  .practice-start-none {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 16px 20px;
+  }
+
+  .practice-start-banner-title {
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .practice-start-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .practice-start-primary,
+  .practice-start-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 8px 24px;
+    border-radius: 999px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 160ms ease-out;
+  }
+
+  .practice-start-primary {
+    width: 100%;
+    background: var(--color-chartreuse);
+  }
+
+  .practice-start-outline {
+    border: 1.5px solid var(--color-navy);
+    background: var(--color-white);
+  }
+
+  .practice-start-textbutton {
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .practice-start-primary[aria-disabled="true"],
+  .practice-start-textbutton[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .practice-start-primary[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  /* ---------- Layout: one column, two from 900px ---------- */
+
+  .practice-start-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Its two halves join the column, so the start bar can stick for the whole page. */
+  .practice-start-side {
+    display: contents;
+  }
+
+  /* ---------- Sections ---------- */
+
+  .practice-start-sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .practice-start-sections > legend,
+  .practice-start-options legend {
+    margin-bottom: 12px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .practice-start-section {
+    border: 1px solid var(--practice-start-border);
+    border-radius: 16px;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 0 var(--color-navy);
+    transition: background-color 160ms ease-out;
+  }
+
+  /* The inset shadow thickens the border to 2px without moving anything. */
+  .practice-start-section[data-selected] {
+    border-color: var(--color-navy);
+    background: var(--color-pale-blue);
+    box-shadow: inset 0 0 0 1px var(--color-navy);
+  }
+
+  .practice-start-pick {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 16px;
+    cursor: pointer;
+  }
+
+  .practice-start-pick > :not(input) {
+    grid-column: 2;
+  }
+
+  .practice-start-radio {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--practice-start-edge);
+    border-radius: 50%;
+    appearance: none;
+    background: var(--color-white);
+    cursor: pointer;
+  }
+
+  .practice-start-radio:checked {
+    border: 6px solid var(--color-navy);
+  }
+
+  .practice-start-name {
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .practice-start-meta,
+  .practice-start-pct,
+  .practice-start-note,
+  .practice-start-seen {
+    color: var(--color-slate);
+    font-size: 14px;
+  }
+
+  .practice-start-strength {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .practice-start-track {
+    position: relative;
+    height: 8px;
+    border-radius: 999px;
+    background: #d5e3f7;
+  }
+
+  .practice-start-track > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-navy);
+  }
+
+  .practice-start-track[data-weak] > span {
+    background: var(--color-tangerine);
+  }
+
+  .practice-start-track i {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 14px;
+    background: var(--color-slate);
+  }
+
+  .practice-start-pct {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+  }
+
+  .practice-start-pct b,
+  .practice-start-weak {
+    color: var(--color-navy);
+  }
+
+  .practice-start-weak {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+  }
+
+  .practice-start-weak svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .practice-start-seen {
+    padding: 0 16px 12px 50px;
+  }
+
+  .practice-start-seen a,
+  .practice-start-note a {
+    color: var(--color-navy);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .practice-start-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 16px 16px;
+  }
+
+  /* Chips and size segments: a radio covering its own label. */
+  .practice-start-topic,
+  .practice-start-size {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .practice-start-topic input,
+  .practice-start-size input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .practice-start-topic span,
+  .practice-start-size span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--practice-start-edge);
+    border-radius: 999px;
+    background: var(--color-white);
+    pointer-events: none;
+    transition: background-color 160ms ease-out;
+  }
+
+  .practice-start-topic input:checked + span,
+  .practice-start-size input:checked + span {
+    border-color: var(--color-navy);
+    background: var(--color-pale-blue);
+    box-shadow: inset 0 0 0 1px var(--color-navy);
+    font-weight: 700;
+  }
+
+  .practice-start-topic input:focus-visible + span,
+  .practice-start-size input:focus-visible + span {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  .practice-start-size input:disabled {
+    cursor: not-allowed;
+  }
+
+  .practice-start-size input:disabled + span {
+    border-style: dashed;
+    color: var(--color-slate);
+    opacity: 0.55;
+  }
+
+  /* ---------- Size, mode, start ---------- */
+
+  .practice-start-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .practice-start-options fieldset {
+    min-width: 0;
+  }
+
+  .practice-start-sizes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .practice-start-sizes + .practice-start-note,
+  .practice-start-note + .practice-start-note {
+    margin-top: 10px;
+  }
+
+  .practice-start-mode {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid var(--practice-start-border);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .practice-start-mode + .practice-start-mode {
+    margin-top: 8px;
+  }
+
+  .practice-start-mode:has(:checked) {
+    border-color: var(--color-navy);
+    background: var(--color-pale-blue);
+    box-shadow: inset 0 0 0 1px var(--color-navy);
+  }
+
+  .practice-start-limit {
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .practice-start-go {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-inline: -16px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--practice-start-border);
+    background: var(--color-white);
+  }
+
+  .practice-start-status {
+    color: var(--color-navy);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .practice-start-status:not(:empty) {
+    margin-top: 8px;
+  }
+
+  /* Keyboard focus never ends up under the start bar. */
+  .practice-start-grid :is(input, a, button) {
+    scroll-margin-block: 140px;
+  }
+
+  /* Phones: the start bar sits on the menu's tabs. */
+  @media (max-width: 699px) {
+    .practice-start-go {
+      bottom: calc(65px + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (min-width: 700px) {
+    .practice-start-title {
+      font-size: 48px;
+      line-height: 1.05;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .practice-start-in {
+      padding: 40px 24px 64px;
+    }
+
+    .practice-start-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* The right column, wherever it sits in the page. */
+    .practice-start-side {
+      grid-column: 2;
+      grid-row: 1;
+      display: block;
+      border: 1px solid var(--practice-start-border);
+      border-radius: var(--radius-card);
+      background: var(--color-white);
+      box-shadow:
+        0 1px 2px rgb(3 45 96 / 0.06),
+        0 8px 24px rgb(3 45 96 / 0.08);
+    }
+
+    .practice-start-sections {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .practice-start-options {
+      padding: 24px;
+      border: 0;
+      box-shadow: none;
+      background: none;
+    }
+
+    .practice-start-go {
+      position: static;
+      margin: 0;
+      padding: 0 24px 24px;
+      border: 0;
+      background: none;
+    }
+  }
+
+  /* It stays in view, when the window is tall enough to hold it. */
+  @media (min-width: 900px) and (min-height: 760px) {
+    .practice-start-side {
+      position: sticky;
+      top: 88px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .practice-start * {
+      transition: none;
+    }
+  }
+}
