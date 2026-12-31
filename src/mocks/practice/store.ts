@@ -24,13 +24,16 @@ export type PracticeSet = {
   given: Record<number, Given>;
   flagged: Set<number>;
   isFinished: boolean;
+  /** Its answers already count in the learner's reviews (screen 21). */
+  isCounted?: true;
 };
 
 // ponytail: one process's memory, lost on restart. Swap for Supabase tables behind these functions.
-type Store = { sets: Map<string, PracticeSet>; saved: Map<string, Set<string>> };
+/** `saved`: by account, question id → ISO time it was saved. */
+type Store = { sets: Map<string, PracticeSet>; saved: Map<string, Map<string, string>> };
 const globalStore = globalThis as typeof globalThis & { __rlPractice?: Store };
 // Route handlers can be bundled separately; one object on globalThis keeps them on the same data.
-const store = (globalStore.__rlPractice ??= { sets: new Map(), saved: new Map() });
+const store: Store = (globalStore.__rlPractice ??= { sets: new Map(), saved: new Map() });
 
 const EXAM = "b2c-commerce-developer";
 const SET_SIZE = 20;
@@ -138,10 +141,20 @@ export function getSet(id: string, accountId: string): PracticeSet | null {
 }
 
 export const savedOf = (accountId: string) => {
-  const saved = store.saved.get(accountId) ?? new Set<string>();
+  const saved = store.saved.get(accountId) ?? new Map<string, string>();
   store.saved.set(accountId, saved);
   return saved;
 };
+
+export const addSet = (accountId: string, set: PracticeSet) => void store.sets.set(`${accountId}/${set.id}`, set);
+
+/** This learner has already seen the answer to this question in practice. */
+export const hasChecked = (accountId: string, questionId: string) =>
+  [...store.sets].some(
+    ([key, set]) =>
+      key.startsWith(`${accountId}/`) &&
+      set.items.some(({ question }, i) => question.id === questionId && (set.isFinished || (set.style === "practice" && set.given[i + 1]))),
+  );
 
 export const doneUrlOf = ({ exam, id }: PracticeSet) => `/exams/${exam}/practice/${id}/done`;
 
@@ -168,7 +181,7 @@ export function toSession(set: PracticeSet, accountId: string): PracticeSession 
     total: set.items.length,
     current: set.current,
     flagged: [...set.flagged].sort((a, b) => a - b),
-    saved: [...savedOf(accountId)],
+    saved: [...savedOf(accountId).keys()],
     answers: set.style === "exam" ? Object.fromEntries(Object.entries(set.given).map(([n, { selected }]) => [n, selected])) : {},
     checked: set.style === "practice" && given ? { ...given, result: resultFor(set, set.current) } : null,
     ...(set.isFinished ? { doneUrl: doneUrlOf(set) } : {}),
@@ -218,8 +231,8 @@ export function parseProgress(set: PracticeSet, body: Record<string, unknown>): 
 export function saveProgress(set: PracticeSet, accountId: string, { current, flags = {}, saves = {}, answers = {} }: Progress) {
   const saved = savedOf(accountId);
   for (const [id, isSaved] of Object.entries(saves)) {
-    saved.delete(id); // newest last
-    if (isSaved) saved.add(id);
+    if (isSaved) saved.set(id, new Date().toISOString());
+    else saved.delete(id);
   }
   if (set.isFinished) return;
   for (const [n, isFlagged] of Object.entries(flags)) set.flagged[isFlagged ? "add" : "delete"](Number(n));

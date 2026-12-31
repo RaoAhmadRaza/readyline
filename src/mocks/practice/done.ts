@@ -5,11 +5,12 @@ import type { ExamPageData } from "@/data/exams/types";
 import { latestMocks, sumSection } from "@/lib/strength";
 import type { Account } from "@/mocks/auth";
 import { homeFacts, reviewsDue } from "@/mocks/home";
+import { dueCount } from "@/mocks/reviews/page";
 import { isAllChecked, resultFor, rightCount, savedOf, type PracticeSet } from "./store";
 
 type Learner = Pick<Account, "id" | "email" | "checks" | "plans">;
 
-function rowAt(set: PracticeSet, n: number, saved: ReadonlySet<string>): DoneRow {
+function rowAt(set: PracticeSet, n: number, saved: ReadonlyMap<string, string>): DoneRow {
   const { question } = set.items[n - 1];
   const { selected = [], dontKnow = false } = set.given[n] ?? {};
   const isBlank = !dontKnow && selected.length === 0;
@@ -53,7 +54,7 @@ export function doneFacts(set: PracticeSet, account: Learner, exam: ExamPageData
     answered: answered.length,
     rows: shown.map((n) => rowAt(set, n, savedOf(account.id))),
     strength: set.isMixed ? null : { section: set.name, before, after },
-    reviewsDue: Math.max(0, reviewsDue(account, home.exam) - (isReview ? set.items.length : 0)),
+    reviewsDue: set.isCounted ? dueCount(account, exam) : Math.max(0, reviewsDue(account, home.exam) - (isReview ? set.items.length : 0)),
     tasks: home.tasks.filter(isLeft),
   };
 }

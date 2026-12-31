@@ -13,6 +13,7 @@ import type { Account } from "./auth";
 import { examOutcome } from "./exam-day/answers";
 import { unfinishedAttempt } from "./mock-exam/store";
 import { accountCheck } from "./planStore";
+import { sampleReviews } from "./reviews/store";
 
 type Learner = Pick<Account, "id" | "email" | "checks" | "plans">;
 type Options = { state?: string; today?: string };
@@ -101,10 +102,13 @@ export function sampleMocks(exam: Pick<HomeExam, "sections">, results: readonly 
   }));
 }
 
-function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
+function sampleFacts(account: Learner, exam: HomeExam, state: string | undefined): Facts {
   const { setup, order } = sampleSections(exam);
   const mocks = sampleMocks(exam);
-  const reviews: Task = { type: "reviews", dueCount: 6, minutes: 9 };
+  // The same list as the reviews page (21).
+  const due = sampleReviews(account.id, exam.slug, Object.fromEntries(exam.sections.map((section) => [sectionSlug(section), section.name])), DAY);
+  const own = (list: readonly Task[], doneCount = 0) => withIds(list, doneCount).map((task) => (task.type === "reviews" && due.isDone ? { ...task, isDone: true } : task));
+  const reviews: Task = { type: "reviews", dueCount: due.count, minutes: due.minutes };
   const read: Task = { type: "read", section: setup.name, topic: "Cartridge paths", href: `${setup.guideHref}#cartridge-paths`, minutes: 6 };
   const drill = (questions: number): Task => ({ type: "drill", section: setup.name, questions, minutes: minutesFor(questions) });
   const tasks = [reviews, drill(20), read];
@@ -113,7 +117,7 @@ function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
     today: DAY,
     timeZone: "UTC",
     plan,
-    tasks: withIds(tasks),
+    tasks: own(tasks),
     tomorrowMinutes: 30,
     mocks: mocks.slice(0, 1),
     runningMock: null,
@@ -131,16 +135,16 @@ function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
 
   switch (state) {
     case "progress":
-      return { ...day, tasks: withIds(tasks, 1) };
+      return { ...day, tasks: own(tasks, 1) };
     case "done":
-      return { ...day, tasks: withIds(tasks, tasks.length) };
+      return { ...day, tasks: own(tasks, tasks.length) };
     case "free":
       return {
         ...day,
         access: "free",
         mocks: [],
         plan: { ...plan, nextMock: null },
-        tasks: withIds(freeDay(tasks, setup.name)),
+        tasks: own(freeDay(tasks, setup.name)),
         check: order.map(({ name, approx }, i) => ({ section: name, atRisk: approx * [0.25, 0.5, 0.5, 0][i] })).toSorted((a, b) => b.atRisk - a.atRisk),
       };
     case "missed":
@@ -152,7 +156,7 @@ function sampleFacts(exam: HomeExam, state: string | undefined): Facts {
     case "first":
       return { ...day, today: FIRST_DAY, plan: { ...plan, nextMock: null }, tasks: [], mocks: [], hasPractised: false };
     case "ready":
-      return { ...late, today: THIRD_MOCK, tasks: withIds([reviews]), tomorrowMinutes: 30 };
+      return { ...late, today: THIRD_MOCK, tasks: own([reviews]), tomorrowMinutes: 30 };
     case "mock":
       return running(SAMPLE_TIME_LEFT_MS);
     case "mock-ended":
@@ -181,7 +185,7 @@ const isSample = ({ email }: Pick<Account, "email">, exam: HomeExam) =>
 /** `state` shows one of SAMPLE_STATES: the sample learner only, and never on a production build. */
 export function homeFacts(account: Learner, exam: HomeExam, { state, today }: Options = {}): HomeFacts {
   const isSampleLearner = isSample(account, exam);
-  const own = isSampleLearner ? sampleFacts(exam, state) : realFacts(account, exam, today);
+  const own = isSampleLearner ? sampleFacts(account, exam, state) : realFacts(account, exam, today);
   // A state asked for by name shows as it is; otherwise a real unfinished mock comes first.
   const attempt = isSampleLearner && state ? null : unfinishedAttempt(account.id, exam.slug);
   const runningMock = attempt ? { id: attempt.id, n: attempt.number, endsAt: attempt.endsAt, now: Date.now() } : own.runningMock;
