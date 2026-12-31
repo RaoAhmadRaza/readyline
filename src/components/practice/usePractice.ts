@@ -7,34 +7,14 @@ import { getSnapshot, onReconnect, sendWhenConnected } from "@/components/offlin
 import { sameChoice } from "@/components/question/logic";
 import type { CheckResult } from "@/components/question/types";
 import { finishSet, getQuestion, getSession, postAnswer, saveProgress } from "./api";
-import { isEmpty, isRefused, overlay, ProgressSaver } from "./progress";
+import { sendLeftovers } from "./leftovers";
+import { overlay, ProgressSaver } from "./progress";
 import { readCopy, removeCopy, writeCopy } from "./storage";
 import type { PracticeAnswer, PracticeQuestion, PracticeSession, Progress } from "./types";
 
 export type Phase = "loading" | "ready" | "failed" | "missing";
 
 const isOffline = () => !navigator.onLine || getSnapshot().status === "offline";
-
-/** What this device still had to send, sent first: the server's copy is then complete. What can't go now stays here. */
-async function sendLeftovers(set: string) {
-  const { check, unsent } = readCopy(set);
-  if (check) {
-    try {
-      await postAnswer(set, check);
-      writeCopy(set, { check: undefined });
-    } catch (error) {
-      if (isRefused(error)) writeCopy(set, { check: undefined });
-    }
-  }
-  if (!isEmpty(unsent)) {
-    try {
-      await saveProgress(set, unsent);
-      writeCopy(set, { unsent: {} });
-    } catch (error) {
-      if (isRefused(error)) writeCopy(set, { unsent: {} });
-    }
-  }
-}
 
 /** The set: what the server knows, what this device still has to send, and the questions as they are needed. */
 export function usePractice(exam: string, set: string) {
