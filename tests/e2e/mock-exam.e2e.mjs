@@ -15,6 +15,9 @@ const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 const TIMER = "[role=timer]";
 const NOT_SENT = "Not sent yet. Your answers are safe. Trying again.";
+/** Seconds left in the tests that wait for the end. The clock already runs while the page opens, so a slow computer needs room. */
+const NEAR_END = 45;
+const SLOW = { timeout: 60_000 };
 
 let browser;
 before(async () => (browser = await chromium.launch()));
@@ -469,11 +472,11 @@ describe("taking the mock", { concurrency: 4 }, () => {
   });
 
   it("time's up closes everything, locks, confirms, then opens the result", async () => {
-    const { page, context, url, api } = await openReady({ sample: { secondsLeft: 15 } });
+    const { page, context, url, api } = await openReady({ sample: { secondsLeft: NEAR_END } });
     await page.getByRole("button", { name: "Hide clock" }).click();
     await page.getByRole("button", { name: "Report this question" }).click();
     await page.getByRole("dialog").waitFor();
-    await page.getByRole("heading", { name: "Time's up." }).waitFor();
+    await page.getByRole("heading", { name: "Time's up." }).waitFor(SLOW);
     assert.equal(await page.getByRole("dialog").count(), 0);
     assert.equal(await page.locator(".qc-card, .mock-exam-grid").count(), 0);
     assert.equal(await clock(page).textContent(), "00:00");
@@ -482,23 +485,23 @@ describe("taking the mock", { concurrency: 4 }, () => {
     for (const key of ["1", "ArrowRight", "g", "f", "Enter"]) await page.keyboard.press(key);
     await page.getByText("Your answers are in.").waitFor();
     assert.deepEqual((await session(page, api)).answers, before);
-    await page.waitForURL(`${BASE}${url}/result`);
+    await page.waitForURL(`${BASE}${url}/result`, SLOW);
     await context.close();
   });
 
   it("time's up without a connection never says the answers are in before they are", async () => {
-    const { page, context, url, api } = await openReady({ sample: { secondsLeft: 15, blank: [23] } });
+    const { page, context, url, api } = await openReady({ sample: { secondsLeft: NEAR_END, blank: [23] } });
     await context.setOffline(true);
     await page.keyboard.press("1");
     await page.getByRole("button", { name: "Finish" }).click();
-    await page.getByRole("heading", { name: "Time's up." }).waitFor();
+    await page.getByRole("heading", { name: "Time's up." }).waitFor(SLOW);
     assert.equal(await page.getByRole("dialog").count(), 0, "the review closes");
     await page.getByText(NOT_SENT).waitFor();
     assert.equal(await page.getByText("Your answers are in.").count(), 0);
     await context.setOffline(false);
     await page.getByText("Your answers are in.").waitFor();
     assert.equal((await session(page, api)).answers[23].length, 1, "given before the end, so it counts");
-    await page.waitForURL(`${BASE}${url}/result`);
+    await page.waitForURL(`${BASE}${url}/result`, SLOW);
     await context.close();
   });
 

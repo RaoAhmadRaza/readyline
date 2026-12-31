@@ -28,6 +28,8 @@ export const STORAGE: StorageEntry[] = [
   { key: "rl:check:{exam}", where: "localStorage", purpose: "necessary", why: "Your check, so you can continue it", lifetime: progress },
   { key: "rl:check:abandon-queue", where: "localStorage", purpose: "necessary", why: "Checks you left while offline, to close them on our server", lifetime: "Until sent" },
   { key: "rl:check-lock:{exam}", where: "localStorage", purpose: "necessary", why: "Stops one check running in two tabs", lifetime: UNTIL_CLEARED },
+  { key: "rl:practice:{set}", where: "localStorage", purpose: "necessary", why: "Your place and answers in a practice set, so none is lost", lifetime: "Until the set is finished" },
+  { key: "rl:practice-lock:{set}", where: "localStorage", purpose: "necessary", why: "Stops one practice set running in two tabs", lifetime: UNTIL_CLEARED },
   { key: "rl:mock-exam:{attempt}", where: "localStorage", purpose: "necessary", why: "Your answers in a running mock, so none is lost", lifetime: "Until the mock is finished" },
   { key: "rl:mock-exam-lock:{attempt}", where: "localStorage", purpose: "necessary", why: "Stops one mock running in two tabs", lifetime: "Until the tab closes" },
   { key: "rl:exam:{exam}", where: "localStorage", purpose: "necessary", why: "Your progress on the exam page", lifetime: UNTIL_CLEARED },

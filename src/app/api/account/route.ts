@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { EXAM_COOKIE, HOME_CLOSED_COOKIE, SESSION_COOKIE, SIGNED_IN_COOKIE } from "@/config/cookies";
+import { LOGIN_COOKIES } from "@/config/cookies";
+import { GUEST_COOKIE } from "@/data/checks/sessionStore";
 import { deleteEverything } from "@/mocks/account/facts";
 import { accountRequest } from "@/mocks/account/http";
 import { normalizeEmail } from "@/mocks/authRules";
@@ -11,8 +12,9 @@ export async function DELETE(request: NextRequest) {
   if (asked instanceof NextResponse) return asked;
   const { account, body } = asked;
   if (typeof body.email !== "string" || normalizeEmail(body.email) !== account.email) return reply({ error: "That isn't this account's email." }, 422);
-  deleteEverything(account.id);
+  deleteEverything(account);
   const response = reply({ deleted: true });
-  for (const name of [SESSION_COOKIE, SIGNED_IN_COOKIE, EXAM_COOKIE, HOME_CLOSED_COOKIE]) response.cookies.delete(name);
+  // The guest id too: an unfinished check would otherwise move into the next account made in this browser.
+  for (const name of [...LOGIN_COOKIES, GUEST_COOKIE]) response.cookies.delete(name);
   return response;
 }

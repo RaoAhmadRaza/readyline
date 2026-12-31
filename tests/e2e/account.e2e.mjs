@@ -271,19 +271,32 @@ describe("login", { concurrency: 3 }, () => {
     await dialog(page).getByText("Until you open it, you log in with your old address.").waitFor();
     await button(page, "Close").last().click();
     await row(page, "Email").getByText(`Open the link we sent to ${next}.`).waitFor();
+    const other = await browser.newContext();
+    await logIn(other, email);
     await page.goto(devLink);
     await page.getByRole("heading", { name: "Use this email?" }).waitFor();
+    await page.getByText(`The account p***@example.com will log in with ${next} from now on.`).waitFor();
+    assert.ok(!(await page.locator("main").innerText()).includes(email), "the old address is never shown in full");
     await button(page, "Use this email").click();
     await page.getByRole("heading", { name: "Your email is changed." }).waitFor();
-    await page.getByRole("link", { name: "Go to my account" }).click();
+    const elsewhere = await other.newPage();
+    await elsewhere.goto(`${BASE}/account`);
+    await elsewhere.waitForURL(/\/login/);
+    await other.close();
+    await page.getByRole("link", { name: "Log in", exact: true }).click();
+    await page.waitForURL(/\/login\?next=%2Faccount/);
+    await logIn(context, next);
+    await go(page);
     await until(async () => (await row(page, "Email").innerText()).includes(next), "the new address");
     await page.goto(devLink);
     await page.getByRole("heading", { name: "This link no longer works." }).waitFor();
     await context.close();
   });
 
-  it("log out on every device ends the login on another one", async () => {
+  it("log out on every device ends the login on another one, and cancels a waiting new email", async () => {
     const { context, page, email } = await open();
+    const asked = await context.request.post(`${BASE}/api/account/email`, { data: { email: `not-mine-${randomUUID().slice(0, 13)}@example.com` } });
+    const { devLink } = await asked.json();
     const other = await browser.newContext();
     await logIn(other, email);
     const elsewhere = await other.newPage();
@@ -293,6 +306,8 @@ describe("login", { concurrency: 3 }, () => {
     await page.waitForURL(`${BASE}/`);
     await elsewhere.reload();
     await elsewhere.waitForURL(/\/login/);
+    await elsewhere.goto(devLink);
+    await elsewhere.getByRole("heading", { name: "This link no longer works." }).waitFor();
     await Promise.all([context.close(), other.close()]);
   });
 });
@@ -312,12 +327,22 @@ describe("delete my account", { concurrency: 3 }, () => {
     await dialog(page).waitFor({ state: "hidden" });
     await button(page, "Delete my account").click();
     await page.getByLabel("Type your email to confirm").fill(email);
+    assert.ok((await context.cookies()).some(({ name }) => name === "rl_guest"));
     await confirm.click();
     await page.getByRole("heading", { name: "Your account is deleted." }).waitFor();
+    assert.ok(!(await context.cookies()).some(({ name }) => name === "rl_guest"), "an unfinished check can't move into the next account");
     await button(page, "Go to the start page").click();
     await page.waitForURL(`${BASE}/`);
     await page.goto(`${BASE}/account`);
     await page.waitForURL(/\/login/);
+    await context.close();
+  });
+
+  it("a refund request that is waiting is still answered", async () => {
+    const { context, page } = await open("?sample=requested");
+    await button(page, "Delete my account").click();
+    await dialog(page).getByText("Your access ends. We still answer your refund request by email.").waitFor();
+    assert.equal(await dialog(page).getByText("without a refund").count(), 0);
     await context.close();
   });
 

@@ -29,8 +29,8 @@ One column of cards, 760 px. From 1024 px a list on the left jumps to each card.
 | Exam date, study days | The questions from plan set-up. "What changes" shows what moves before saving, from the same plan builder. "Keep my plan" saves nothing. Screen 22 uses the same dialogs |
 | Time zone | A list of all zones. The plan's dates stay |
 | Refund | Possible or not, why, both facts ("Bought 10 days ago. 1 mock started."), one optional question, then "Request sent. We reply within one working day." |
-| Change my email | A link goes to the new address. The login changes only after "Use this email" is pressed on the page behind the link. It works once, for 1 hour |
-| Delete my account | What goes, what the law makes us keep, access ends without a refund. The learner types their email. Focus starts on "Keep my account" |
+| Change my email | A link goes to the new address. The login changes only after "Use this email" is pressed on the page behind the link. It works once, for 1 hour. The page shows the current address partly hidden, and pressing the button logs the account out everywhere |
+| Delete my account | What goes, what the law makes us keep, access ends without a refund. Practice sets, saved questions and the guest cookie go too. A refund request that is waiting stays, with the address to answer, and the dialog says so. The learner types their email. Focus starts on "Keep my account" |
 
 ## 4. States
 

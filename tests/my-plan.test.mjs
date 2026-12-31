@@ -95,7 +95,7 @@ test("reading is ticked by hand; everything else, other plans and other learners
   assert.equal(tickReading(account, exam, null, version, reading.id, false), "saved");
   assert.equal(see(account).tasks[TODAY][2].isDone, false);
   tickReading(account, exam, null, version, reading.id, true);
-  deleteEverything(account.id);
+  deleteEverything(account);
   assert.equal(see(account).tasks[TODAY][2].isDone, false, "a deleted account leaves no ticks");
 });
 
