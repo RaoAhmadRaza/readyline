@@ -1,0 +1,264 @@
+/* The dialog of the calm app pages (22, 23). CSS-only motion of 160 ms. */
+@layer components {
+  .app-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(3 45 96 / 0.24);
+    animation: app-dialog-fade 160ms cubic-bezier(0.2, 0, 0, 1);
+    transition: opacity 140ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .app-dialog {
+    --app-dialog-border: #c9d3e0;
+    --app-dialog-field: #7d8da6;
+    --app-dialog-error: #e5532a;
+    --app-dialog-ease: cubic-bezier(0.2, 0, 0, 1);
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 61;
+    width: min(600px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 24px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: -50% -50%;
+    border: 1px solid var(--app-dialog-border);
+    border-radius: 28px;
+    background: var(--color-white);
+    box-shadow: 0 24px 60px -20px rgb(3 45 96 / 0.35);
+    color: var(--color-navy);
+    font-size: 17px;
+    line-height: 1.45;
+    animation: app-dialog-grow 160ms var(--app-dialog-ease);
+    transition: opacity 140ms var(--app-dialog-ease);
+  }
+
+  .app-dialog :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .app-dialog-backdrop[data-ending-style],
+  .app-dialog[data-ending-style] {
+    opacity: 0;
+  }
+
+  .app-dialog-title {
+    margin-bottom: 16px;
+    padding-right: 48px;
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .app-dialog-title[data-hidden] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The question is the title here: it leaves room for the close button. */
+  .app-dialog-title[data-hidden] + form .plan-q > .plan-label {
+    padding-right: 44px;
+    font-size: 26px;
+  }
+
+  .app-dialog-close {
+    position: absolute;
+    top: 14px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .app-dialog-close svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .app-dialog-soft {
+    color: var(--color-slate);
+    font-size: 16px;
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .app-dialog-choices {
+    display: grid;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .app-dialog-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 20px;
+    border: 2px solid var(--color-navy);
+    border-radius: 999px;
+    background: var(--color-white);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--app-dialog-ease),
+      transform 100ms var(--app-dialog-ease);
+  }
+
+  .app-dialog-button[data-mint] {
+    border-color: transparent;
+    background: var(--color-chartreuse);
+  }
+
+  .app-dialog-button:active:not([aria-disabled], [aria-busy="true"]) {
+    transform: scale(0.98);
+  }
+
+  .app-dialog-button[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  .app-dialog-button[aria-disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .app-dialog-link {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Fields ---------- */
+
+  .app-dialog-label {
+    display: block;
+    margin: 20px 0 8px;
+    font-weight: 600;
+  }
+
+  .app-dialog-label span {
+    color: var(--color-slate);
+    font-weight: 500;
+  }
+
+  .app-dialog-field {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border: 1.5px solid var(--app-dialog-field);
+    border-radius: 12px;
+    background: var(--color-white);
+    color: var(--color-navy);
+    font: inherit;
+  }
+
+  textarea.app-dialog-field {
+    min-height: 96px;
+    resize: vertical;
+  }
+
+  .app-dialog-field[aria-invalid="true"] {
+    border-color: var(--app-dialog-error);
+  }
+
+  .app-dialog-error,
+  .app-dialog-trouble:not(:empty) {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .app-dialog-error svg,
+  .app-dialog-trouble svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    color: var(--app-dialog-error);
+  }
+
+  @media (hover: hover) {
+    .app-dialog-button:hover:not([aria-disabled], [aria-busy="true"]) {
+      background: var(--color-pale-blue);
+    }
+
+    .app-dialog-button[data-mint]:hover:not([aria-disabled], [aria-busy="true"]) {
+      background: #93dfb6;
+    }
+
+    .app-dialog-close:hover {
+      background: var(--color-pale-blue);
+    }
+
+    .app-dialog-link:hover {
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  @media (min-width: 700px) {
+    .app-dialog {
+      padding: 36px 40px 40px;
+    }
+
+    .app-dialog-title,
+    .app-dialog-title[data-hidden] + form .plan-q > .plan-label {
+      font-size: 30px;
+    }
+
+    .app-dialog-close {
+      top: 28px;
+      right: 28px;
+    }
+
+    .app-dialog-choices[data-pair] {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @keyframes app-dialog-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes app-dialog-grow {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-dialog-backdrop,
+    .app-dialog,
+    .app-dialog * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

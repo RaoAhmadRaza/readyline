@@ -84,11 +84,16 @@ export const CONTEXT_RULES: Record<QuestionContext, ContextRules> = {
   guide: { hasDontKnow: false, hasCheck: true, hasExplanation: true, hasFlag: false },
   // The mock only saves the selection: no feedback until it is submitted.
   mock: { hasDontKnow: false, hasCheck: false, hasExplanation: false, hasFlag: true },
+  practice: { hasDontKnow: true, hasCheck: true, hasExplanation: true, hasFlag: true },
 };
+
+/** Exam style: the learner sees everything at the end of the set, so the card only takes the answer. */
+export const withoutFeedback = (rules: ContextRules): ContextRules => ({ ...rules, hasDontKnow: false, hasCheck: false, hasExplanation: false });
 
 export function nextLabel(context: QuestionContext, isLast = false): string | null {
   if (context === "q1") return "Take the 10-question check →";
   if (context === "check") return isLast ? "See my result →" : "Next question →";
+  if (context === "practice") return isLast ? "Finish set →" : "Next question →";
   return null;
 }
 
@@ -106,9 +111,21 @@ export function optionResult(id: string, result: CheckResult, selected: string[]
 }
 
 /** "B, Business Manager site settings, correct, your answer" */
-export function resultLabel(letter: string, text: string, kind: OptionResult, isChosen: boolean) {
+export function resultLabel(letter: string, text: string, kind: OptionResult, isChosen: boolean, isTrap = false) {
   const words = kind === "correct" ? ["correct"] : ["wrong"];
-  return [letter, text, ...words, ...(isChosen ? ["your answer"] : [])].join(", ");
+  return [letter, text, ...words, ...(isTrap ? ["trap"] : []), ...(isChosen ? ["your answer"] : [])].join(", ");
+}
+
+/** "This comes back tomorrow." */
+export const comesBackLine = (days: number) => `This comes back ${days === 1 ? "tomorrow" : `in ${days} days`}.`;
+
+/** "Review · 3 days later" */
+export const reviewLabel = (days: number) => `Review · ${days} ${days === 1 ? "day" : "days"} later`;
+
+/** The question's text around its deciding words, or null when they aren't in it. */
+export function splitAt(text: string, words: string): [string, string, string] | null {
+  const at = text.indexOf(words);
+  return at < 0 || words === "" ? null : [text.slice(0, at), words, text.slice(at + words.length)];
 }
 
 /** Text spans with `code` split out, for question text, reasons and the mix-up note. */

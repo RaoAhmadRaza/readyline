@@ -1,3 +1,4 @@
+import "@/components/hero/hero.css"; // the cart's Checkout button
 import "./pricing.css";
 import Link from "next/link";
 import { CartDrawer } from "@/components/cart/CartDrawer";

@@ -30,6 +30,13 @@ export const FlagMarkIcon = ({ isFilled }: { isFilled: boolean }) => (
   </Line>
 );
 
+/** Outlined, or filled once the question is saved. */
+export const BookmarkIcon = ({ isFilled }: { isFilled: boolean }) => (
+  <Line className="qc-flag-icon">
+    <path d="M6.5 4h11v16.500L12 16l-5.500 4.500z" fill={isFilled ? "currentColor" : "none"} />
+  </Line>
+);
+
 /** ⊘. The disc fills navy when the option is ruled out (see .qc-ruleout). */
 export const RuleOutIcon = () => (
   <Line className="qc-ruleout-icon">

@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { processReport } from "@/components/report/server";
 import { readBody, visitorIp } from "@/lib/request";
 import { guestFrom, setGuest } from "@/mocks/check/guest";
+import { currentAccount } from "@/mocks/learner";
+import { ownQuestionsByRef } from "@/mocks/mock-exam/store";
 import { hashed, hasTopic, memory, notify, questionsByRef, reportsAreStored, store } from "@/mocks/reports";
 
 /** 1000 characters of text, at most 4 bytes each, plus the other fields. */
@@ -34,8 +36,10 @@ export async function POST(request: NextRequest) {
   }
   // The guest id only spots a repeat within 24 hours; it is hashed for that and never stored with the report.
   const guest = guestFrom(request) ?? randomUUID();
+  // A mock's questions count only for the learner whose mock it is. They stay out of the shared list: the public lookup reads that.
+  const account = await currentAccount();
   const { status, error } = processReport(body, {
-    questionsByRef,
+    questionsByRef: (ref) => [...questionsByRef(ref), ...(account ? ownQuestionsByRef(account.id, ref) : [])],
     hasTopic,
     store,
     limiter: memory.limiter,

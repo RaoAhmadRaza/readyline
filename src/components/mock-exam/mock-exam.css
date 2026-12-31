@@ -894,6 +894,50 @@
     }
   }
 
+  /* A larger text size (Account) leaves less room, so phones use the narrow bars sooner. */
+  @media (max-width: 431.98px) {
+    html:has([data-look="large"], [data-look="larger"]) {
+      .mock-exam-bar-in {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        padding-inline: 12px;
+      }
+
+      .mock-exam-title {
+        font-size: 16px;
+      }
+
+      .mock-exam-clock {
+        width: 102px;
+        font-size: 20px;
+      }
+
+      .mock-exam-notice {
+        margin: 0;
+        padding: 0;
+        background: none;
+        color: #fff;
+        font-size: 12px;
+      }
+
+      .mock-exam-phone-bar {
+        padding-inline: 12px;
+      }
+
+      .mock-exam-phone-bar .mock-exam-pill {
+        padding-inline: 14px;
+      }
+    }
+  }
+
+  @media (max-width: 359.98px) {
+    html:has([data-look="large"], [data-look="larger"]) .mock-exam-clock {
+      width: 90px;
+      font-size: 17px;
+    }
+  }
+
   @keyframes mock-exam-fade {
     from {
       opacity: 0;

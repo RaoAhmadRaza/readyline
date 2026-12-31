@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import "./helpers/resolve-ts.mjs";
 
 const logic = await import("../src/components/report/logic.ts");
@@ -9,7 +10,7 @@ const { sideOf } = await import("../src/components/report/placement.ts");
 const { processReport } = await import("../src/components/report/server.ts");
 const { countChars, createLimiter, crossing } = await import("../src/components/contact/rules.ts");
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (file) => readFileSync(path.join(ROOT, file), "utf8");
 const UUID = "3f0e2b1c-5a6d-4e7f-8a9b-0c1d2e3f4a5b";
 const NOW = Date.parse("2026-12-23T10:00:00Z");
@@ -168,6 +169,24 @@ test("limiter: a sliding hour, so steady light use is never refused", () => {
   const limiter = createLimiter();
   const everyHalfHour = Array.from({ length: 20 }, (_, i) => limiter.allow("ip", 2, NOW + (i * logic.HOUR) / 2));
   assert.ok(everyHalfHour.every(Boolean));
+});
+
+test("server: a report from practice is accepted, an unknown place is still refused", () => {
+  const { rows, send } = server();
+  assert.equal(send({ ...payload, context: "practice" }).status, 201);
+  assert.equal(rows.get(UUID).context, "practice");
+  for (const [n, context] of ["exam", "Practice", "practice ", ""].entries()) {
+    assert.equal(send({ ...payload, reportId: other(n + 1), context }, { hashedDevice: `device-${n}` }).status, 400, context);
+  }
+  assert.equal(rows.size, 1);
+});
+
+test("the practice story question can be reported, and the list holds nothing about its answer", async () => {
+  const { questionsByRef } = await import("../src/mocks/reports.ts");
+  const [story, ...others] = questionsByRef("#B2C-0145");
+  assert.equal(others.length, 0);
+  assert.deepEqual(Object.keys(story).sort(), ["id", "mode", "options", "ref", "section", "text", "version"]);
+  for (const option of story.options) assert.deepEqual(Object.keys(option).sort(), ["id", "text"]);
 });
 
 test("server: checks everything again", () => {

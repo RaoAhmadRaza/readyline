@@ -16,6 +16,8 @@ type Props = {
   isLocked: boolean;
   /** Set after checking. */
   result?: OptionResult;
+  /** After checking, in practice: the most tempting wrong option. */
+  isTrap?: boolean;
   onPointerPick: (id: string, event: PointerEvent) => void;
   onRuleOut: (id: string) => void;
 };
@@ -33,7 +35,7 @@ function ResultBadge({ result, isChosen }: { result: OptionResult; isChosen: boo
   );
 }
 
-export function OptionRow({ option, letter, isMulti, isSelected, isRuledOut, isLocked, result, onPointerPick, onRuleOut }: Props) {
+export function OptionRow({ option, letter, isMulti, isSelected, isRuledOut, isLocked, result, isTrap = false, onPointerPick, onRuleOut }: Props) {
   const Root = isMulti ? Checkbox.Root : Radio.Root;
   const showsResultBadge = result === "correct" || result === "chosen-wrong";
 
@@ -43,13 +45,14 @@ export function OptionRow({ option, letter, isMulti, isSelected, isRuledOut, isL
       data-selected={isSelected || undefined}
       data-ruled-out={isRuledOut || undefined}
       data-result={result}
+      data-trap={isTrap || undefined}
     >
       <Root
         value={option.id}
         readOnly={isLocked}
         data-option-id={option.id}
         className="qc-option-hit"
-        aria-label={result ? resultLabel(letter, option.text, result, isSelected) : undefined}
+        aria-label={result ? resultLabel(letter, option.text, result, isSelected, isTrap) : undefined}
         onPointerDown={(event: PointerEvent) => onPointerPick(option.id, event)}
       >
         {showsResultBadge ? (
@@ -63,6 +66,11 @@ export function OptionRow({ option, letter, isMulti, isSelected, isRuledOut, isL
           <span className="qc-strike">{option.text}</span>
         </span>
       </Root>
+      {isTrap && (
+        <span className="qc-trap" aria-hidden="true">
+          Trap
+        </span>
+      )}
       <button
         type="button"
         className="qc-ruleout"

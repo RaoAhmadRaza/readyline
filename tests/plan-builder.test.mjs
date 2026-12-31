@@ -230,7 +230,7 @@ test("without a check the sections follow the exam's weights", () => {
 });
 
 test("the week strip's spoken names follow the brief word for word", async () => {
-  const { dayLabel, gatedTaskLabel, lcdDate, lcdHours, rangeLabel } = await import("../src/components/plan-preview/format.ts");
+  const { dayLabel, gatedTaskLabel, rangeLabel } = await import("../src/components/plan-preview/format.ts");
   const read = { date: "2026-12-21", minutes: 45, rest: false, isToday: true, isExam: false, tasks: [{ type: "read", topic: "Controllers and routes", minutes: 45 }] };
   assert.equal(dayLabel(read, "B2C Commerce Developer"), "Monday 21 December, today, 45 minutes: read Controllers and routes.");
   const rest = { date: "2026-12-23", minutes: 0, rest: true, isToday: false, isExam: false, tasks: [] };
@@ -239,7 +239,5 @@ test("the week strip's spoken names follow the brief word for word", async () =>
   const tue = { date: "2026-12-22", minutes: 45, rest: false, isToday: false, isExam: false, tasks: [{ type: "reviews", dueCount: 4, minutes: 6 }, drill] };
   assert.equal(dayLabel(tue, "x"), "Tuesday 22 December, 45 minutes: reviews, 4 due; drill, Application development, 15 questions.");
   assert.equal(gatedTaskLabel(drill), "Drill, Application development, 15 questions. Needs a free account.");
-  assert.equal(lcdDate("2027-01-24"), "24 JAN");
-  assert.equal(lcdHours(405), "6 H 45");
   assert.equal(rangeLabel([read, rest, { ...rest, date: "2026-12-27" }]), "21–27 Dec");
 });

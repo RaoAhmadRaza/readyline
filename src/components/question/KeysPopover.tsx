@@ -15,13 +15,15 @@ const KEYS = [
 type Props = {
   /** Rows a screen adds, such as the check's "N / Enter: next question". */
   extraKeys?: readonly (readonly [string, string])[];
+  /** Rows this screen leaves out because the key does something else there. */
+  withoutKeys?: readonly string[];
   side?: "top" | "bottom";
   align?: "start" | "end";
   className?: string;
 };
 
 /** Hidden on touch-only devices (see CSS): there are no keys to list. */
-export function KeysPopover({ extraKeys = [], side = "top", align = "start", className = "qc-keys" }: Props) {
+export function KeysPopover({ extraKeys = [], withoutKeys = [], side = "top", align = "start", className = "qc-keys" }: Props) {
   return (
     <Popover.Root>
       <Popover.Trigger className={className}>
@@ -34,7 +36,7 @@ export function KeysPopover({ extraKeys = [], side = "top", align = "start", cla
             <Popover.Title className="qc-keys-title">Keyboard shortcuts</Popover.Title>
             <table className="qc-keys-table">
               <tbody>
-                {[...KEYS, ...extraKeys].map(([key, does]) => (
+                {[...KEYS.filter(([key]) => !withoutKeys.includes(key)), ...extraKeys].map(([key, does]) => (
                   <tr key={key}>
                     <th scope="row">
                       <kbd>{key}</kbd>

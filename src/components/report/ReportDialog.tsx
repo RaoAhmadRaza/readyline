@@ -8,6 +8,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { flushSync } from "react-dom";
 import { FieldError, Notice } from "@/components/contact/parts";
 import { isRef, maskEmail, normalizeRef } from "@/components/contact/rules";
+import { wantsLessMovement } from "@/components/look/lookSettings";
 import { CheckIcon, InfoIcon } from "@/components/question/icons";
 import { useMockSession } from "@/mocks/session";
 import { keep, letGo, markReported, recentSends, recordSend, refreshReported, sendReport, settle, wasReported } from "./device";
@@ -245,7 +246,7 @@ export function ReportDialog({ target, trigger, onClosed }: ReportDialogProps) {
           {(phase === "form" || phase === "sending") && (
             <form noValidate onSubmit={submit} className="report-form">
               <div className="report-body">
-                <ReportFields id={id} kind={target.kind} values={values} errors={errors} isSignedIn={isSignedIn} onChange={change} />
+                <ReportFields id={id} kind={target.kind} context={target.kind === "question" ? target.context : undefined} values={values} errors={errors} isSignedIn={isSignedIn} onChange={change} />
               </div>
               <div className="report-foot">
                 {(isLimited || isOutdated) && (
@@ -340,7 +341,7 @@ function useEaseHeight(popup: RefObject<HTMLDivElement | null>, phase: Phase) {
     if (!node) return;
     const { phase: before, height } = last.current;
     const isSwap = before === "sending" && phase !== "form" && phase !== "sending";
-    if (isSwap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (isSwap && !wantsLessMovement()) {
       node.animate([{ height: `${height}px` }, { height: `${node.offsetHeight}px` }], { duration: RESIZE_MS, easing: "ease-out" });
     }
     last.current = { phase, height: node.offsetHeight };

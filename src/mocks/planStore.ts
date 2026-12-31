@@ -6,7 +6,7 @@ import { guideFor } from "@/components/guide/load";
 import type { ExamPageData } from "@/data/exams/types";
 import { WEEKDAYS, type PlanInputs, type Weekday } from "@/components/plan/logic";
 import { parseFinishedSession } from "@/components/result/session";
-import { buildPlan, type Plan, type PlanMode } from "@/lib/planBuilder";
+import { buildPlan, type Plan, type PlanDone, type PlanMode } from "@/lib/planBuilder";
 import { PLAN_CONFIG } from "@/lib/planConfig";
 import { pointsAtRisk } from "@/lib/pointsAtRisk";
 import { CHECK_LENGTH } from "./check/logic";
@@ -90,7 +90,9 @@ export function accountCheck(exam: ExamPageData, answers: CheckSummary["answers"
 
 const minutesOf = (inputs: PlanInputs) => Object.fromEntries(WEEKDAYS.map((day) => [day, inputs.minutes[day] ?? 0])) as Record<Weekday, number>;
 
-function planFor(exam: ExamPageData, record: Omit<PlanRecord, "plan">, id: string, today: string, version: number, mode?: PlanMode) {
+type PlanOptions = { mode?: PlanMode; mocksTaken?: number; done?: PlanDone };
+
+function planFor(exam: ExamPageData, record: Omit<PlanRecord, "plan">, id: string, today: string, version: number, options: PlanOptions = {}) {
   return buildPlan({
     id,
     version,
@@ -101,7 +103,7 @@ function planFor(exam: ExamPageData, record: Omit<PlanRecord, "plan">, id: strin
     minutes: minutesOf(record.inputs),
     timeZone: record.inputs.timeZone,
     today,
-    mode,
+    ...options,
     config: PLAN_CONFIG,
     practiceQuestions: QUESTION_BANK.practice,
     // Published topics only, so a Read task always opens a real page.
@@ -110,9 +112,9 @@ function planFor(exam: ExamPageData, record: Omit<PlanRecord, "plan">, id: strin
 }
 
 /** Builds a plan without keeping it. */
-export function newPlan(exam: ExamPageData, guestId: string, inputs: PlanInputs, check: CheckSummary | null, today: string): PlanRecord {
+export function newPlan(exam: ExamPageData, guestId: string, inputs: PlanInputs, check: CheckSummary | null, today: string, options?: PlanOptions): PlanRecord {
   const base = { guestId, exam: exam.slug, inputs, check };
-  return { ...base, plan: planFor(exam, base, crypto.randomUUID(), today, 1) };
+  return { ...base, plan: planFor(exam, base, crypto.randomUUID(), today, 1, options) };
 }
 
 export function createPlan(exam: ExamPageData, guestId: string, inputs: PlanInputs, check: CheckSummary | null, today: string) {
@@ -125,7 +127,7 @@ export function createPlan(exam: ExamPageData, guestId: string, inputs: PlanInpu
 export function rebuildPlan(exam: ExamPageData, record: PlanRecord, today: string, change: { mode?: PlanMode; examDate?: string }) {
   const inputs = change.examDate ? { ...record.inputs, examDate: change.examDate, noDate: false } : record.inputs;
   const base = { guestId: record.guestId, exam: record.exam, inputs, check: record.check };
-  const next: PlanRecord = { ...base, plan: planFor(exam, base, record.plan.id, today, record.plan.version + 1, change.mode) };
+  const next: PlanRecord = { ...base, plan: planFor(exam, base, record.plan.id, today, record.plan.version + 1, { mode: change.mode }) };
   plans.set(record.plan.id, next);
   return next;
 }
