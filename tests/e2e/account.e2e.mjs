@@ -165,7 +165,8 @@ describe("choices that save at once", { concurrency: 3 }, () => {
 
   it("a save that fails brings the old value back, and Try again works", async () => {
     const { context, page } = await open("?sample=fails");
-    await choose(page, "Larger");
+    // Not check(): the old value can be back before it looks.
+    await page.getByRole("radio", { name: "Larger", exact: true }).click();
     await row(page, "Text size").getByText("Couldn't save.").waitFor();
     assert.ok(await page.getByRole("radio", { name: "Normal" }).isChecked());
     assert.equal(await zoomOf(page), 1);
