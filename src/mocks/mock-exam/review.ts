@@ -1,20 +1,20 @@
 // A finished mock, question by question, for looking back and the gap report (27). Server only. Nothing here answers
 // before the mock is finished: findResult() decides that, as for the result page.
 import "server-only";
+import { accessUntil } from "@/components/checkout/logic";
 import type { ReviewQuestion, ReviewRow } from "@/components/look-back/types";
 import type { LostMark } from "@/components/gap-report/logic";
 import { practiceHref, sectionSlug } from "@/components/home-screen/logic";
 import { dayMonth, type ResultFacts } from "@/components/mock-result/logic";
 import { isValidAnswer } from "@/components/question/logic";
 import type { CheckResult } from "@/components/question/types";
-import { PRICING } from "@/config/pricing";
 import { CORRECTIONS } from "@/data/corrections";
 import type { ExamPageData } from "@/data/exams/types";
 import type { MockResult } from "@/lib/strength";
+import { lastAccess } from "@/mocks/checkout/orders";
 import { score } from "@/mocks/verdict";
 import { mockItems, SAMPLE } from "./bank";
 import { SAMPLE_LEARNER, type Learner } from "./history";
-import { accessOf } from "./list";
 import { answerKey, serve, type MockItem, type ServedQuestion } from "./logic";
 import { findResult } from "./results";
 import { getAttempt, sampleAnswer, type MockAttempt } from "./store";
@@ -74,17 +74,10 @@ function standIn(name: string, { sections }: MockResult): Sheet {
   };
 }
 
-function accessEnd({ paidOn }: { paidOn: string }) {
-  const end = new Date(paidOn);
-  end.setUTCMonth(end.getUTCMonth() + PRICING.accessMonths);
-  return end.toISOString().slice(0, 10);
-}
-
 function endedOn(account: Learner, exam: string, name: string, today: string) {
-  // Null also means "nothing stores yet who has paid", so it closes nothing.
-  const access = name === "sample-ended" ? SAMPLE_LEARNER : accessOf(account, exam);
-  const end = access && accessEnd(access);
-  return end && today > end ? end : null;
+  // No purchase closes nothing: only a development sample can be opened without one.
+  const until = name === "sample-ended" ? accessUntil(SAMPLE_LEARNER.paidOn) : lastAccess(account, exam)?.until;
+  return until && today > until ? until : null;
 }
 
 function verdictOf(line: string, selected: string[], choose = 1) {

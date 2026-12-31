@@ -127,17 +127,21 @@ const paidOn = (account: Buyer, order: Order, exam: string) => (order.isSample ?
 
 export type Access = { paidOn: string; until: string };
 
-/** Paid access that hasn't ended. The sample learner has it from the start. */
-export function boughtAccess(account: Buyer, exam: string): Access | null {
+/** The latest paid access, also after it has ended. The sample learner has it from the start. */
+export function lastAccess(account: Buyer, exam: string): Access | null {
   if (isSampleLearner(account, exam)) return { paidOn: SAMPLE_LEARNER.paidOn, until: accessUntil(SAMPLE_LEARNER.paidOn) };
-  const today = dayFor(account, exam);
   const days = ordersOf(account.id)
     .filter(({ status, isSample, quote }) => status === "paid" && !isSample && quote.items.some(({ slug }) => slug === exam))
     .map((order) => paidOn(account, order, exam))
     .toSorted();
   const last = days.at(-1);
-  const until = last && accessUntil(last);
-  return last && until && today <= until ? { paidOn: last, until } : null;
+  return last ? { paidOn: last, until: accessUntil(last) } : null;
+}
+
+/** Paid access that hasn't ended. */
+export function boughtAccess(account: Buyer, exam: string): Access | null {
+  const access = lastAccess(account, exam);
+  return access && dayFor(account, exam) <= access.until ? access : null;
 }
 
 // ---------- Receipts
