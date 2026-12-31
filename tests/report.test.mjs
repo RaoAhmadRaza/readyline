@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import "./helpers/resolve-ts.mjs";
 
 const logic = await import("../src/components/report/logic.ts");
@@ -9,7 +10,7 @@ const { sideOf } = await import("../src/components/report/placement.ts");
 const { processReport } = await import("../src/components/report/server.ts");
 const { countChars, createLimiter, crossing } = await import("../src/components/contact/rules.ts");
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (file) => readFileSync(path.join(ROOT, file), "utf8");
 const UUID = "3f0e2b1c-5a6d-4e7f-8a9b-0c1d2e3f4a5b";
 const NOW = Date.parse("2026-12-23T10:00:00Z");
