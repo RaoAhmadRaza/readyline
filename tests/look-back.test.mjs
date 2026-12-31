@@ -13,7 +13,7 @@ const { getExamPage } = await import("@/data/exams/pages");
 const { sampleMocks } = await import("@/mocks/home");
 const { mockItems, SAMPLE } = await import("@/mocks/mock-exam/bank");
 const { findResult } = await import("@/mocks/mock-exam/results");
-const { failsAsSample, findReview } = await import("@/mocks/mock-exam/review");
+const { failsAsSample, findReview, isClosed } = await import("@/mocks/mock-exam/review");
 const { TOPIC_IDS } = await import("@/mocks/mock-exam/topics");
 const orders = await import("@/mocks/checkout/orders");
 const store = await import("@/mocks/mock-exam/store");
@@ -182,6 +182,31 @@ test("a finished mock closes when the learner's own access ends, and opens again
   assert.equal((await review(attempt.id, account)).rows.length, 60, "the counts stay");
   buy();
   assert.equal(await endedOn("2028-03-01"), null, "bought again");
+});
+
+test("the mock's own questions close by the same rule, but never while it is running", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-02-28T12:00:00Z") });
+  const account = learner("closed");
+  const buy = () => {
+    const { order } = orders.startOrder(account, { exams: [B2C.slug], country: "AE", company: null, totalCents: 2520, isSample: false });
+    orders.settleSample(account.id, order.id, "paid");
+    t.mock.timers.tick(3000);
+  };
+  const closedOn = (day, id) => {
+    t.mock.timers.setTime(Date.parse(`${day}T12:00:00Z`));
+    return isClosed(account, store.getAttempt(id, account.id));
+  };
+  buy();
+  const first = store.startMock(account.id, B2C.slug, 1, 1).attempt.id;
+  store.finishAttempt(first);
+  assert.equal(closedOn("2028-02-28", first), false, "the last day still counts");
+  const second = store.startMock(account.id, B2C.slug, 2, 2).attempt.id;
+  assert.equal(closedOn("2028-02-29", first), true, "the day after");
+  assert.equal(closedOn("2028-02-29", second), false, "still running");
+  store.finishAttempt(second);
+  assert.equal(closedOn("2028-02-29", second), true, "finished after access ended");
+  buy();
+  assert.equal(closedOn("2028-03-01", first), false, "bought again");
 });
 
 test("every topic exists in the guide, in the question's own section", () => {
