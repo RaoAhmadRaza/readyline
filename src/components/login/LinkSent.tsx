@@ -29,7 +29,6 @@ export function LinkSent({ email, seconds, error, isSending, isOffline, next, ti
   };
   return (
     <div className="login-sent">
-      <h1 className="sr-only">Log in</h1>
       <h2 ref={titleRef} tabIndex={-1} className="login-title">
         Check your email.
       </h2>

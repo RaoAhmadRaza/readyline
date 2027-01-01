@@ -2,53 +2,25 @@
 
 import { Collapsible } from "@base-ui/react/collapsible";
 import Link from "next/link";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import { FlagIcon } from "@/components/question/icons";
 import { openReport } from "@/components/report/ReportHost";
+import { useSignedInHint } from "@/lib/signedInHint";
 import type { Neighbour } from "./content";
+import { PracticeOffer } from "./PracticeOffer";
 import { useSection } from "./SectionClient";
 
-/**
- * Stand-in for AccountOffer's compact variant (the plan-preview build, not on this branch yet). Same place,
- * same intent ("practice"); it sends nothing.
- * ponytail: replace with <AccountOffer variant="compact" intent="practice" /> once plan preview is merged.
- */
-function AccountOfferStub() {
-  const id = useId();
-  const [sentTo, setSentTo] = useState<string | null>(null);
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSentTo(String(new FormData(event.currentTarget).get("email")));
-  };
-  return (
-    <form className="gs-offer-form" onSubmit={submit}>
-      <input type="hidden" name="intent" value="practice" />
-      <label htmlFor={`${id}-email`} className="gs-offer-label">
-        Email
-      </label>
-      <div className="gs-offer-row">
-        {/* The learner just asked for this form, so it takes focus. */}
-        <input id={`${id}-email`} name="email" type="email" required autoComplete="email" autoFocus className="gs-offer-input" />
-        <button type="submit" className="gs-pill gs-pill-mint">
-          Send me a sign-in link
-        </button>
-      </div>
-      <p className="gs-offer-note" role="status">
-        {sentTo && `Accounts aren't switched on yet, so nothing was sent to ${sentTo}.`}
-      </p>
-    </form>
-  );
-}
-
-function Practise({ exam, section, title, isSignedIn }: { exam: string; section: string; title: string; isSignedIn: boolean }) {
+function Practise({ exam, section, title }: { exam: string; section: string; title: string }) {
+  const isSignedIn = useSignedInHint();
   const trigger = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isOffering, setIsOffering] = useState(false);
   const label = `Practise ${title}`;
+  const practice = `/exams/${exam}/practice?section=${section}`;
 
   if (isSignedIn) {
     return (
-      <Link href={`/exams/${exam}/practice?section=${section}`} className="gs-practise">
+      <Link href={practice} prefetch={false} className="gs-practise">
         {label}
       </Link>
     );
@@ -69,7 +41,7 @@ function Practise({ exam, section, title, isSignedIn }: { exam: string; section:
       <Collapsible.Panel className="gs-offer">
         <p className="gs-offer-text">Practice needs a free account: 10 questions a day free, all of them with full access.</p>
         {isOffering ? (
-          <AccountOfferStub />
+          <PracticeOffer next={practice} />
         ) : (
           <div className="gs-offer-actions">
             <button type="button" className="gs-pill gs-pill-mint" onClick={() => setIsOffering(true)}>
@@ -106,10 +78,9 @@ type Props = {
   next: Neighbour | null;
   /** When the section was last checked: the version a report names. */
   lastChecked: string | null;
-  isSignedIn: boolean;
 };
 
-export function SectionEnd({ section, title, previous, next, lastChecked, isSignedIn }: Props) {
+export function SectionEnd({ section, title, previous, next, lastChecked }: Props) {
   const { exam, current } = useSection();
   const report = (button: HTMLButtonElement) =>
     openReport(
@@ -118,7 +89,7 @@ export function SectionEnd({ section, title, previous, next, lastChecked, isSign
     );
   return (
     <div className="gs-end">
-      <Practise exam={exam} section={section} title={title} isSignedIn={isSignedIn} />
+      <Practise exam={exam} section={section} title={title} />
       {(previous || next) && (
         <nav aria-label="Other sections" className="gs-pager">
           {previous && <SectionCard exam={exam} to={previous} direction="previous" />}
