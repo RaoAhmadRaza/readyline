@@ -28,6 +28,8 @@ export type BuildInput = {
   result: Pick<SectionResult, "section" | "atRisk">[];
   /** Wrong and "I don't know" answers from the check. */
   missed: { questionId: string; checkedAt: string }[];
+  /** The learner's whole review list, when they have one: it counts instead of `missed`. */
+  waiting?: readonly Waiting[];
   /** null = "No date yet". */
   examDate: string | null;
   /** 120 means "120 or more". */
@@ -42,9 +44,12 @@ export type BuildInput = {
   config: PlanConfig;
   /** Practice questions written for this exam, shared between its sections by exam weight. */
   practiceQuestions: number;
-  /** Guide topics per section name, in reading order. */
-  topics: Record<string, { id: string; title: string }[]>;
+  /** Guide topics per section name, in reading order, with the minutes each takes to read. */
+  topics: Record<string, { id: string; title: string; minutes: number }[]>;
 };
+
+/** A question that still comes back: the day it was last seen, and which gap it waits for. */
+export type Waiting = { last: string; step: number };
 
 export type Task = {
   type: "read" | "drill" | "reviews" | "mock";
@@ -142,21 +147,26 @@ function rankedSections(input: BuildInput) {
   return [...asked, ...rest].map((name) => ({ name, weight: weightOf(name) }));
 }
 
-/** Each missed question's review dates, moved off rest days; past dates come back on the first study day. */
-function reviewsByDate(input: BuildInput, end: string) {
-  const isStudyDay = (date: string) => input.minutes[weekdayOf(date)] > 0;
-  const due = new Map<string, Set<string>>();
-  for (const { questionId, checkedAt } of input.missed) {
-    const base = dateIn(checkedAt, input.timeZone);
-    for (const offset of input.config.reviewOffsets) {
-      let date = addDays(base, offset);
-      if (date < input.today) date = input.today;
+type ReviewDays = { from: string; end: string; gaps: readonly number[]; isStudyDay: (date: string) => boolean };
+
+/**
+ * How many reviews come back on each day before `end`, if every review is done on its day: each gap counts from the last
+ * review. Dates move off rest days; past ones come back on the first study day.
+ */
+export function reviewsByDate(waiting: readonly Waiting[], { from, end, gaps, isStudyDay }: ReviewDays) {
+  const due = new Map<string, number>();
+  for (const { last, step } of waiting) {
+    let seen = last;
+    for (const gap of gaps.slice(step)) {
+      let date = addDays(seen, gap);
+      if (date < from) date = from;
       while (date < end && !isStudyDay(date)) date = addDays(date, 1);
-      if (date >= end) continue;
-      due.set(date, (due.get(date) ?? new Set()).add(questionId));
+      if (date >= end) break;
+      due.set(date, (due.get(date) ?? 0) + 1);
+      seen = date;
     }
   }
-  return new Map([...due].map(([date, ids]) => [date, ids.size]));
+  return due;
 }
 
 /** Today stays exactly as it was. */
@@ -167,7 +177,8 @@ function pickMocks(input: BuildInput, end: string) {
   const taken = input.mocksTaken ?? 0;
   const mocks = Math.max(0, input.config.mocks - taken);
   const lastDays = addDays(end, -reviewOnlyDays);
-  const firstDay = keepsToday(input) ? addDays(input.today, 1) : input.today;
+  const hasMockToday = input.done?.today.some(({ type }) => type === "mock") ?? false;
+  const firstDay = keepsToday(input) || hasMockToday ? addDays(input.today, 1) : input.today;
   const longDays = (windowDays: number) => {
     const windowStart = addDays(end, -windowDays);
     const candidates: string[] = [];
@@ -192,7 +203,10 @@ function withoutRead(input: BuildInput): BuildInput {
   return { ...input, topics: Object.fromEntries(topics) };
 }
 
-/** Weak sections first: each slot goes to the section furthest behind its risk-weighted share. */
+/**
+ * Weak sections first: each slot goes to the section furthest behind its risk-weighted share. A topic takes its own reading
+ * time; practice in the same section fills the rest of the slot, or the next section's work when that one has none left.
+ */
 function makeAllocator(input: BuildInput) {
   const sections = rankedSections(input);
   const focus = input.mode === "focus" ? new Set(sections.slice(0, input.config.focusSections).map(({ name }) => name)) : null;
@@ -204,12 +218,12 @@ function makeAllocator(input: BuildInput) {
   const left = new Map(input.exam.sections.map(({ name, weight }) => [name, Math.max(0, floorTo5((input.practiceQuestions * weight) / 100) - (input.done?.questions[name] ?? 0))]));
   let total = 0;
 
-  return (slotMinutes: number, usedToday: Set<string>): Task | null => {
+  return function allocate(slotMinutes: number, usedToday: Set<string>): Task[] {
     // In focus mode the smaller sections still get their one Read, if the guide has one for them.
     const canRead = (name: string) => reads.get(name) === 0 && (input.topics[name] ?? []).length > 0;
     const hasNew = (name: string) => (left.get(name) ?? 0) > 0 || (reads.get(name) ?? 0) < (input.topics[name] ?? []).length;
     const open = sections.filter(({ name }) => !usedToday.has(name) && (focus && !focus.has(name) ? canRead(name) : hasNew(name)));
-    if (!open.length) return null;
+    if (!open.length) return [];
     const behind = ({ name, weight }: { name: string; weight: number }) =>
       (weight / totalWeight) * (total + slotMinutes) - (assigned.get(name) ?? 0);
     const pick = open.reduce((best, candidate) => (behind(candidate) > behind(best) ? candidate : best));
@@ -218,24 +232,35 @@ function makeAllocator(input: BuildInput) {
     const readCount = reads.get(name) ?? 0;
     const drillCount = drills.get(name) ?? 0;
     const isFocusOnly = focus !== null && !focus.has(name);
-    const questionsLeft = left.get(name) ?? 0;
-    const shouldRead = readCount < topics.length && (isFocusOnly || !questionsLeft || readCount <= drillCount / 2);
-    const { drillMinutesPerQuestion } = input.config;
-    const wanted = roundTo5(slotMinutes / drillMinutesPerQuestion);
-    const questions = Math.min(wanted, questionsLeft);
-    const minutes = shouldRead || questions === wanted ? slotMinutes : Math.ceil(questions * drillMinutesPerQuestion);
-
-    assigned.set(name, (assigned.get(name) ?? 0) + minutes);
-    total += minutes;
+    const questionsLeft = isFocusOnly ? 0 : (left.get(name) ?? 0);
+    const shouldRead = readCount < topics.length && (!questionsLeft || readCount <= drillCount / 2);
+    const { drillMinutesPerQuestion, maxDrillQuestions, readMinutes, quickCheckMinutes } = input.config;
     usedToday.add(name);
+    const spend = (minutes: number) => {
+      assigned.set(name, (assigned.get(name) ?? 0) + minutes);
+      total += minutes;
+    };
+
+    const tasks: Task[] = [];
+    let free = slotMinutes;
     if (shouldRead) {
-      reads.set(name, readCount + 1);
       const topic = topics[readCount];
-      return { type: "read", section: name, topic: topic.title, href: topicHref(input, name, topic.id), minutes: slotMinutes };
+      const minutes = Math.min(topic.minutes + quickCheckMinutes, readMinutes, slotMinutes);
+      tasks.push({ type: "read", section: name, topic: topic.title, href: topicHref(input, name, topic.id), minutes });
+      reads.set(name, readCount + 1);
+      spend(minutes);
+      free -= minutes;
+      // Too short for the smallest set.
+      if (free < ROUND_TO * drillMinutesPerQuestion) return tasks;
+      if (!questionsLeft) return [...tasks, ...allocate(free, usedToday)];
     }
+    const wanted = roundTo5(free / drillMinutesPerQuestion);
+    const questions = Math.min(wanted, questionsLeft, maxDrillQuestions);
+    const minutes = questions === wanted ? free : Math.ceil(questions * drillMinutesPerQuestion);
+    spend(minutes);
     drills.set(name, drillCount + 1);
     left.set(name, questionsLeft - questions);
-    return { type: "drill", section: name, questions, minutes };
+    return [...tasks, { type: "drill", section: name, questions, minutes }];
   };
 }
 
@@ -280,7 +305,8 @@ export function buildPlan(asked: BuildInput): Plan {
   const isTarget = input.examDate === null;
   const end = input.examDate ?? addDays(today, config.targetWeeksNoDate * WEEK);
   const lastDays = addDays(end, -config.reviewOnlyDays);
-  const reviews = reviewsByDate(input, end);
+  const waiting = input.waiting ?? input.missed.map(({ checkedAt }) => ({ last: dateIn(checkedAt, input.timeZone), step: 0 }));
+  const reviews = reviewsByDate(waiting, { from: today, end, gaps: config.reviewOffsets, isStudyDay: (date) => input.minutes[weekdayOf(date)] > 0 });
   const mocks = pickMocks(input, end);
   const allocate = makeAllocator(input);
 
@@ -297,7 +323,7 @@ export function buildPlan(asked: BuildInput): Plan {
     const dueCount = hasReviewed ? 0 : (reviews.get(date) ?? 0);
     const reviewMinutes = Math.ceil(dueCount * config.reviewMinutesPerQuestion);
     if (date >= lastDays) {
-      if (!hasReviewed) day.tasks.push({ type: "reviews", dueCount, minutes });
+      if (!hasReviewed) day.tasks.push({ type: "reviews", dueCount, minutes: dueCount ? reviewMinutes : minutes });
       continue;
     }
     if (dueCount) day.tasks.push({ type: "reviews", dueCount, minutes: reviewMinutes });
@@ -307,12 +333,9 @@ export function buildPlan(asked: BuildInput): Plan {
       continue;
     }
     const free = minutes - usedMinutes - (dueCount ? reviewMinutes : 0);
-    const slots = free <= 0 ? 0 : Math.min(minutes >= config.twoTaskMinutes ? 2 : 1, 2 - day.tasks.length);
+    const slots = free <= 0 ? 0 : Math.min(minutes >= config.twoTaskMinutes ? 2 : 1, 2 - day.tasks.filter(({ type }) => type !== "read").length);
     const usedToday = new Set<string>();
-    for (let slot = 0; slot < slots; slot++) {
-      const task = allocate(Math.floor(free / slots), usedToday);
-      if (task) day.tasks.push(task);
-    }
+    for (let slot = 0; slot < slots; slot++) day.tasks.push(...allocate(Math.floor(free / slots), usedToday));
     // Nothing new is left to read or practise: the day is for reviews.
     if (!day.tasks.length) day.tasks.push({ type: "reviews", dueCount, minutes });
   }

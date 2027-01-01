@@ -91,7 +91,7 @@ describe("home screen", { concurrency: 4 }, () => {
     assert.match(await words(ready), /Not yet\. One good mock so far\..*Not yet · 46, one more to go.*0 repeated.*Checked after mock 2.*4 days ago/);
     const weak = page.getByRole("region", { name: "What is still weak" }).getByRole("listitem");
     assert.equal(await weak.count(), 4);
-    assert.match(await words(weak.first()), /Setup.*57%.*Under 60%.*about 3 marks.*Practise Setup/);
+    assert.match(await words(weak.first()), /Setup.*57%.*Under 60%.*Early estimate.*about 3 marks.*Practise Setup/);
     assert.match(await words(weak.nth(3)), /86%.*about 1 mark$/);
     assert.match(await words(page.getByRole("link", { name: /Next mock/ })), /Mock 2 · Saturday 16 January/);
     assert.deepEqual(errors, []);
@@ -291,7 +291,7 @@ describe("home screen", { concurrency: 4 }, () => {
       at(`${B2C}/reviews`),
       at(`${B2C}/practice?section=setup&size=20`),
       at(`${B2C}/guide/setup#cartridge-paths`),
-      at(`${B2C}/mocks`),
+      at(`${B2C}/mocks/sample-1/result`),
       at(`${B2C}/practice?section=setup`),
     ]);
     assert.equal(seen[8], at(`${B2C}/mocks`));

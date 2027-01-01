@@ -3,7 +3,7 @@ import { READY } from "@/config/ready";
 import { sectionStrength, type SectionStrength } from "@/lib/strength";
 import { GoLink } from "./GoLink";
 import { ArrowIcon } from "./icons";
-import { aboutMarks, mocksLine, practiceHref, type HomeExam, type HomeFacts } from "./logic";
+import { aboutMarks, practiceHref, sourceLine, type HomeExam, type HomeFacts } from "./logic";
 
 const LINE = { "--line": `${READY.sectionMinPct}%` } as CSSProperties;
 
@@ -16,7 +16,7 @@ const Bar = ({ pct }: { pct: number }) => (
 );
 
 function WeakRow({ row, exam }: { row: SectionStrength; exam: HomeExam }) {
-  const { section, pct, marks, isUnder } = row;
+  const { section, pct, marks, isUnder, isEarly } = row;
   const href = practiceHref(exam, section);
   const inside = (
     <>
@@ -25,11 +25,21 @@ function WeakRow({ row, exam }: { row: SectionStrength; exam: HomeExam }) {
       <Bar pct={pct} />
       <span className="hs-weak-pct">{pct}%</span>
       <span className="sr-only">, </span>
-      {isUnder && (
-        <>
-          <span className="hs-tag">Under {READY.sectionMinPct}%</span>
-          <span className="sr-only">, </span>
-        </>
+      {(isUnder || isEarly) && (
+        <span className="hs-tags">
+          {isUnder && (
+            <>
+              <span className="hs-tag">Under {READY.sectionMinPct}%</span>
+              <span className="sr-only">, </span>
+            </>
+          )}
+          {isEarly && (
+            <>
+              <span className="hs-early">Early estimate</span>
+              <span className="sr-only">, </span>
+            </>
+          )}
+        </span>
       )}
       <span className="hs-weak-marks">{aboutMarks(marks)}</span>
     </>
@@ -83,27 +93,26 @@ function Card({ line, children }: { line: string; children?: ReactNode }) {
   );
 }
 
-export function WeakCard({ facts }: { facts: Pick<HomeFacts, "mocks" | "check" | "exam"> }) {
-  const { mocks, check, exam } = facts;
-  if (mocks.length > 0) {
-    const { from, rows } = sectionStrength(mocks, exam.sections);
+export function WeakCard({ facts }: { facts: Pick<HomeFacts, "mocks" | "practice" | "check" | "exam"> }) {
+  const { mocks, practice, check, exam } = facts;
+  const { from, rows } = sectionStrength(mocks, exam.sections, practice);
+  // Two questions a section are too few for a fair percentage, so the check gives marks only, where nothing better is known.
+  const fromCheck = (check ?? [])
+    .map(({ section, atRisk }) => ({ section, marks: Math.round(atRisk) }))
+    .filter(({ section, marks }) => marks > 0 && !rows.some((row) => row.section === section));
+  const checkRows = fromCheck.map(({ section, marks }) => <CheckRow key={section} section={section} marks={marks} exam={exam} />);
+  if (rows.length > 0) {
+    const line = `${sourceLine(from, Object.keys(practice).length > 0)} The line marks ${READY.sectionMinPct}%.`;
     return (
-      <Card line={`${mocksLine(from)} The line marks ${READY.sectionMinPct}%.`}>
+      <Card line={checkRows.length > 0 ? `${line} Sections without a bar are from your check.` : line}>
         {rows.map((row) => (
           <WeakRow key={row.section} row={row} exam={exam} />
         ))}
+        {checkRows}
       </Card>
     );
   }
   if (!check) return <Card line="Your first practice set starts this." />;
-  // Two questions a section are too few for a fair percentage, so the check gives marks only.
-  const rows = check.map(({ section, atRisk }) => ({ section, marks: Math.round(atRisk) })).filter(({ marks }) => marks > 0);
-  if (rows.length === 0) return <Card line="No section lost marks on your check. Practice shows more." />;
-  return (
-    <Card line="From your check. An early estimate.">
-      {rows.map(({ section, marks }) => (
-        <CheckRow key={section} section={section} marks={marks} exam={exam} />
-      ))}
-    </Card>
-  );
+  if (checkRows.length === 0) return <Card line="No section lost marks on your check. Practice shows more." />;
+  return <Card line="From your check. An early estimate.">{checkRows}</Card>;
 }

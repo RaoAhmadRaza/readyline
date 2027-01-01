@@ -50,7 +50,7 @@ Login ─► Set-up ─► Home ─► Practice / Reviews / Guide ─► Mock �
 - Reuse what exists: `QuestionCard`, `ReportDialog`, `AppTopBar`, `OfflineBar`, the plan's week cards, the section bars, buttons and icons. Don't make a second version.
 - Shared code has one owner. Only screen 19 changes `src/components/question/`. Only screen 17 changes the menu. For anything else shared, ask first.
 - Two shared lists need one new line when you use them: `src/config/storage.ts` (anything kept in the browser) and `src/config/events.ts` (usage events). Tests check both.
-- Two answers have one home. "Am I ready?" comes from `readyAnswer()` in `src/lib/ready.ts`, and a section's strength from `src/lib/strength.ts`. The small switch is `src/components/ready-switch/`. Use them on 18, 26 and 27; don't work the answer out again.
+- Two answers have one home. "Am I ready?" comes from `readyAnswer()` in `src/lib/ready.ts`, and a section's strength from `src/lib/strength.ts`: the latest mocks and all finished practice together. The ready rules and the mock result count mocks only. The small switch is `src/components/ready-switch/`. Use them on 18, 26 and 27; don't work the answer out again.
 - The home screen shows your screen's results. When 21, 22, 26 or 29 has its own data, replace the matching sample in `src/mocks/home.ts`.
 - Read numbers from `src/config/` (`ready.ts`, `reviews.ts`, `questionBank.ts`, `refunds.ts`, `pricing.ts`, `plan.ts`). Never type them into a page.
 - **Right answers never reach the browser early.** In practice they arrive after the learner checks an answer. In a mock they arrive only after it is finished. Sample answers live in a server-only file, as `src/mocks/answers.ts` does.

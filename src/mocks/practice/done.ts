@@ -2,11 +2,11 @@
 import "server-only";
 import type { DoneFacts, DoneRow } from "@/components/practice-done/types";
 import type { ExamPageData } from "@/data/exams/types";
-import { latestMocks, sumSection } from "@/lib/strength";
+import { addScores, sectionScore } from "@/lib/strength";
 import type { Account } from "@/mocks/auth";
-import { homeFacts, reviewsDue } from "@/mocks/home";
-import { dueCount } from "@/mocks/reviews/page";
-import { isAllChecked, resultFor, rightCount, savedOf, type PracticeSet } from "./store";
+import { homeFacts } from "@/mocks/home";
+import { dueCount } from "@/mocks/reviews/store";
+import { isOver as isSetOver, practisedIn, resultFor, rightCount, savedOf, sectionAt, type PracticeSet } from "./store";
 
 type Learner = Pick<Account, "id" | "email" | "checks" | "plans">;
 
@@ -27,7 +27,7 @@ function rowAt(set: PracticeSet, n: number, saved: ReadonlyMap<string, string>):
 }
 
 export function doneFacts(set: PracticeSet, account: Learner, exam: ExamPageData): DoneFacts {
-  const isOver = set.isFinished || isAllChecked(set);
+  const isOver = isSetOver(set);
   const isReview = set.reviewDays !== undefined;
   const numbers = set.items.map((_, i) => i + 1);
   const isAnswered = (n: number) => set.given[n] !== undefined && (set.given[n].dontKnow || set.given[n].selected.length > 0);
@@ -36,10 +36,9 @@ export function doneFacts(set: PracticeSet, account: Learner, exam: ExamPageData
   const shown = isOver ? numbers : set.style === "exam" ? [] : answered;
   const home = homeFacts(account, exam);
 
-  const earlier = set.earlier ?? { right: 0, of: 0 };
-  const inMocks = sumSection(latestMocks(home.mocks), set.name);
-  const before = { right: inMocks.right + earlier.right, of: inMocks.of + earlier.of };
-  const after = { right: before.right + rightCount(set), of: before.of + set.items.length };
+  const section = sectionAt(set, 1);
+  const before = addScores(sectionScore(home.mocks, practisedIn(account.id, exam.slug, set), section), set.earlier);
+  const after = addScores(before, { right: rightCount(set), of: set.items.length });
 
   // What this set was itself is left out here, whether or not it was enough to tick the task.
   const isLeft = ({ type, section, isDone }: DoneFacts["tasks"][number]) => !isDone && type !== "reviews" && !(type === "drill" && section === set.name);
@@ -53,8 +52,9 @@ export function doneFacts(set: PracticeSet, account: Learner, exam: ExamPageData
     isOver,
     answered: answered.length,
     rows: shown.map((n) => rowAt(set, n, savedOf(account.id))),
-    strength: set.isMixed ? null : { section: set.name, before, after },
-    reviewsDue: set.isCounted ? dueCount(account, exam) : Math.max(0, reviewsDue(account, home.exam) - (isReview ? set.items.length : 0)),
+    strength: set.isMixed ? null : { section, before, after },
+    // The sample review set is nobody's list, so it is taken off by hand.
+    reviewsDue: Math.max(0, dueCount(account, exam) - (isReview && !set.isCounted ? set.items.length : 0)),
     tasks: home.tasks.filter(isLeft),
   };
 }

@@ -2,11 +2,12 @@
 import { QUESTION_BANK } from "@/config/questionBank";
 import { checkQuestions } from "@/data/checks";
 import { GUEST_COOKIE } from "@/data/checks/sessionStore";
+import { WORDS_PER_MINUTE } from "@/components/guide-section/content";
 import { guideFor } from "@/components/guide/load";
 import type { ExamPageData } from "@/data/exams/types";
 import { WEEKDAYS, type PlanInputs, type Weekday } from "@/components/plan/logic";
 import { parseFinishedSession } from "@/components/result/session";
-import { buildPlan, type Plan, type PlanDone, type PlanMode } from "@/lib/planBuilder";
+import { buildPlan, type Plan, type PlanDone, type PlanMode, type Waiting } from "@/lib/planBuilder";
 import { PLAN_CONFIG } from "@/lib/planConfig";
 import { pointsAtRisk } from "@/lib/pointsAtRisk";
 import { CHECK_LENGTH } from "./check/logic";
@@ -90,7 +91,7 @@ export function accountCheck(exam: ExamPageData, answers: CheckSummary["answers"
 
 const minutesOf = (inputs: PlanInputs) => Object.fromEntries(WEEKDAYS.map((day) => [day, inputs.minutes[day] ?? 0])) as Record<Weekday, number>;
 
-type PlanOptions = { mode?: PlanMode; mocksTaken?: number; done?: PlanDone };
+type PlanOptions = { mode?: PlanMode; mocksTaken?: number; done?: PlanDone; waiting?: readonly Waiting[] };
 
 function planFor(exam: ExamPageData, record: Omit<PlanRecord, "plan">, id: string, today: string, version: number, options: PlanOptions = {}) {
   return buildPlan({
@@ -107,7 +108,7 @@ function planFor(exam: ExamPageData, record: Omit<PlanRecord, "plan">, id: strin
     config: PLAN_CONFIG,
     practiceQuestions: QUESTION_BANK.practice,
     // Published topics only, so a Read task always opens a real page.
-    topics: Object.fromEntries((guideFor(exam.slug)?.sections ?? []).map(({ title, topics }) => [title, topics])),
+    topics: Object.fromEntries((guideFor(exam.slug)?.sections ?? []).map(({ title, topics }) => [title, topics.map(({ id, title: name, words }) => ({ id, title: name, minutes: Math.ceil(words / WORDS_PER_MINUTE) }))])),
   });
 }
 

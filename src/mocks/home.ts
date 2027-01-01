@@ -1,10 +1,12 @@
 // Everything the home screen knows about a learner. Sample data for one account until Supabase; everyone else gets their
-// own plan and nothing invented.
+// own plan, practice and reviews, and nothing invented.
 import "server-only";
-import { sectionSlug, type HomeExam, type HomeFacts, type HomeTask } from "@/components/home-screen/logic";
+import type { HomeExam, HomeFacts, HomeTask } from "@/components/home-screen/logic";
+import { dueMistakes, reviewMinutes } from "@/components/reviews/logic";
 import { getExamPage } from "@/data/exams/pages";
 import { addDays, type Task } from "@/lib/planBuilder";
 import { PLAN_CONFIG } from "@/lib/planConfig";
+import { mocksAhead } from "@/lib/planMocks";
 import { freeDay, taskId, trackPlan } from "@/lib/planProgress";
 import { readyAnswer } from "@/lib/ready";
 import type { Account } from "./auth";
@@ -14,7 +16,8 @@ import { mockHistory } from "./mock-exam/history";
 import { unfinishedAttempt } from "./mock-exam/store";
 import { progressOf, tickedIds } from "./my-plan/progress";
 import { accountCheck } from "./planStore";
-import { sampleReviews } from "./reviews/store";
+import { hasPractised, practisedIn, unfinishedSet } from "./practice/store";
+import { dueCount, planReviews, standing } from "./reviews/store";
 import { SAMPLE_EMAIL, sampleMocks, sampleSections, SECOND_MOCK, THIRD_MOCK } from "./sampleMocks";
 
 export { SAMPLE_EMAIL, sampleMocks };
@@ -31,6 +34,12 @@ const withIds = (tasks: readonly Task[], doneCount = 0): HomeTask[] =>
   tasks.map((task, i) => ({ ...task, id: [i, task.type, task.section ?? task.n].filter((part) => part !== undefined).join("-"), isDone: i < doneCount }));
 const sumMinutes = (tasks: readonly Task[]) => tasks.reduce((sum, { minutes }) => sum + minutes, 0);
 
+/** What the learner really practised. */
+function practised({ id }: Learner, exam: HomeExam): Pick<HomeFacts, "practice" | "unfinishedSet"> {
+  const set = unfinishedSet(id, exam.slug);
+  return { practice: practisedIn(id, exam.slug), unfinishedSet: set && { id: set.id, name: set.name, at: set.current, size: set.items.length } };
+}
+
 /** A learner's own plan, as My plan (22) follows it, with the access they bought and the mocks they finished. */
 function realFacts(account: Learner, exam: HomeExam, asked?: string): Facts {
   const page = getExamPage(exam.slug)!;
@@ -38,19 +47,18 @@ function realFacts(account: Learner, exam: HomeExam, asked?: string): Facts {
   const today = asked ?? history.today;
   const until = lastAccess(account, exam.slug)?.until;
   const access = !until ? "free" : until < today ? "ended" : "full";
-  // Practice isn't saved yet.
-  const base = { today, access, mocks: history.finished, unfinishedSet: null, hasPractised: false, runningMock: null } as const;
+  const base = { today, access, mocks: history.finished, hasPractised: hasPractised(account.id, exam.slug), runningMock: null, ...practised(account, exam) } as const;
 
   const record = Object.hasOwn(account.plans, exam.slug) ? account.plans[exam.slug] : null;
   if (!record?.plan) return { ...base, timeZone: "UTC", plan: null, tasks: [], tomorrowMinutes: null, moved: null, check: accountCheck(page, account.checks[exam.slug])?.result ?? null };
 
   const { plan, inputs, check } = record;
   const isFree = access !== "full";
-  const { days, moved } = trackPlan({ plan, progress: progressOf({ account, exam: exam.slug, sample: null }, plan), mocks: history.finished, today, isFree, config: PLAN_CONFIG });
+  const { days, moved } = trackPlan({ plan, progress: progressOf({ account, exam: exam.slug, sample: null }, plan), mocks: history.finished, started: history.started, reviews: planReviews(account, page, today), today, isFree, config: PLAN_CONFIG });
   const dayOf = (date: string) => days.find((day) => day.date === date);
   const tomorrow = dayOf(addDays(today, 1));
   // Without full access the days hold no mocks, so none is announced.
-  const [nextMock = null] = days.flatMap(({ date, tasks }) => tasks.flatMap(({ type, n, doneOn }) => (type === "mock" && n && !doneOn ? [{ n, date }] : [])));
+  const [nextMock = null] = mocksAhead(days, history.started);
   return {
     ...base,
     timeZone: inputs.timeZone,
@@ -83,11 +91,19 @@ export function sampleTasks(exam: Pick<HomeExam, "sections">): [Task, Task, Task
   ];
 }
 
+/** The reviews of 14 January that are left, or all of them once they are done. */
+function sampleReviews(account: Learner, exam: HomeExam) {
+  const { mistakes, morning, today } = standing(account, exam);
+  const left = dueMistakes(mistakes, today).length;
+  const count = left || dueMistakes(morning, today).length;
+  return { count, minutes: reviewMinutes(count), isDone: left === 0 };
+}
+
 function sampleFacts(account: Learner, exam: HomeExam, state: string | undefined): Facts {
   const { setup, order } = sampleSections(exam);
-  const mocks = sampleMocks(exam);
+  const mocks = sampleMocks(exam).map((mock) => ({ ...mock, attempt: `sample-${mock.n}` }));
   // The same list as the reviews page (21).
-  const due = sampleReviews(account, exam.slug, Object.fromEntries(exam.sections.map((section) => [sectionSlug(section), section.name])), DAY);
+  const due = sampleReviews(account, exam);
   const own = (list: readonly Task[], doneCount = 0) => withIds(list, doneCount).map((task) => (task.type === "reviews" && due.isDone ? { ...task, isDone: true } : task));
   const [planned, drill, read] = sampleTasks(exam);
   const reviews: Task = { ...planned, dueCount: due.count, minutes: due.minutes };
@@ -101,6 +117,7 @@ function sampleFacts(account: Learner, exam: HomeExam, state: string | undefined
     tomorrowMinutes: 30,
     mocks: mocks.slice(0, 1),
     runningMock: null,
+    practice: {},
     unfinishedSet: null,
     moved: null,
     check: null,
@@ -130,7 +147,7 @@ function sampleFacts(account: Learner, exam: HomeExam, state: string | undefined
     case "missed":
       return { ...day, moved: { from: ["2027-01-12"], to: SECOND_MOCK } };
     case "unfinished":
-      return { ...day, unfinishedSet: { id: "sample", section: setup.name, at: 7, size: 20 } };
+      return { ...day, unfinishedSet: { id: "sample", name: setup.name, at: 7, size: 20 } };
     case "rest":
       return { ...day, today: REST_DAY, tasks: [], tomorrowMinutes: 45 };
     case "first":
@@ -165,7 +182,7 @@ const isSample = ({ email }: Pick<Account, "email">, exam: HomeExam) =>
 /** `state` shows one of SAMPLE_STATES: the sample learner only, and never on a production build. */
 export function homeFacts(account: Learner, exam: HomeExam, { state, today }: Options = {}): HomeFacts {
   const isSampleLearner = isSample(account, exam);
-  const own = isSampleLearner ? sampleFacts(account, exam, state) : realFacts(account, exam, today);
+  const own = isSampleLearner ? { ...sampleFacts(account, exam, state), ...(state ? {} : practised(account, exam)) } : realFacts(account, exam, today);
   if (isSampleLearner && !state) {
     const ticked = tickedIds({ account, exam: exam.slug, sample: null });
     own.tasks = own.tasks.map((task, i) => ({ ...task, isDone: task.isDone || ticked.has(taskId(DAY, i)) }));
@@ -176,6 +193,5 @@ export function homeFacts(account: Learner, exam: HomeExam, { state, today }: Op
   return { ...own, runningMock, exam, isReady: readyAnswer(own.mocks, exam, own.today)?.isReady ?? false };
 }
 
-/** The reviews still open today: the menu's count. */
-export const reviewsDue = (account: Learner, exam: HomeExam) =>
-  homeFacts(account, exam).tasks.reduce((sum, { type, dueCount = 0, isDone }) => sum + (type === "reviews" && !isDone ? dueCount : 0), 0);
+/** The menu's count: the same as on the reviews page (21), also on a rest day. */
+export const reviewsDue = dueCount;

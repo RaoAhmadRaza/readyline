@@ -13,10 +13,11 @@ import { sampleMocks } from "@/mocks/home";
 import { SAMPLE } from "@/mocks/mock-exam/bank";
 import { isSampleLearner, mockHistory, SAMPLE_LEARNER } from "@/mocks/mock-exam/history";
 import { hasSample } from "@/mocks/mock-exam/store";
+import { myPlanFacts } from "@/mocks/my-plan/facts";
 import { accountCheck, newPlan, type PlanRecord } from "@/mocks/planStore";
 import { examOutcome, keepOutcome } from "./answers";
 
-type Learner = Pick<Account, "id" | "email" | "plans">;
+type Learner = Pick<Account, "id" | "email" | "checks" | "plans">;
 type Day = { today: string; mocks: ExamDayFacts["mocks"]; record: PlanRecord | null };
 
 // ---- One sample for each state: /exams/b2c-commerce-developer/exam-day?sample=<name>, on a development server only ----
@@ -90,13 +91,15 @@ function dayOf(account: Learner, exam: ExamPageData, sample: string | null): Day
 export function examDayFacts(account: Learner, exam: ExamPageData, sample: string | null): ExamDayFacts {
   const { today, mocks, record } = dayOf(account, exam, sample);
   const access = boughtAccess(account, exam.slug);
+  // The same days as on My plan, with its missed work, mocks and reviews.
+  const days = sample ? undefined : myPlanFacts(account, exam, null).plan?.tracked.days;
   const saved = record && examOutcome(account.id, exam.slug, record.plan.examDate, sample);
   const answer = sample && record && !samples.moved.has(sampleKey(account, sample)) ? SAMPLES[sample].answer : undefined;
   return {
     exam,
     today,
     timeZone: record?.inputs.timeZone ?? "UTC",
-    plan: record?.plan ?? null,
+    plan: record && { ...record.plan, ...(days && { days }) },
     check: record?.check?.result ?? null,
     mocks,
     outcome: saved ?? (answer ? newOutcome(answer) : null),

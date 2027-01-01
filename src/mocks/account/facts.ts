@@ -17,7 +17,7 @@ import { forgetChangedPlans, savedPlan, type PlanSample } from "./plan";
 import { isRefundRequested, keepRefundContact, keepRefundRequest } from "./refunds";
 import { forgetSettings, settingsOf } from "./settings";
 
-type Learner = Pick<Account, "id" | "email" | "plans">;
+type Learner = Pick<Account, "id" | "email" | "checks" | "plans">;
 
 // ---- One sample for each state: /account?sample=<name>, on a development server only ----
 
@@ -33,7 +33,7 @@ const SAMPLES: Record<string, Sample> = {
   "no-plan": { plan: "none", mocksStarted: 0 },
   fails: { fails: true },
   // My plan (22) shows these.
-  missed: { today: "2027-01-08", mocksStarted: 0, plan: "first", missed: ["2027-01-07"] },
+  missed: { today: "2027-01-09", mocksStarted: 0, plan: "first", missed: ["2027-01-07"] },
   tight: { plan: "tight" },
   "last-days": { today: "2027-01-22", mocksStarted: 3 },
   "exam-day": { today: SAMPLE_LEARNER.examDate, mocksStarted: 3 },

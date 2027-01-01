@@ -1,8 +1,12 @@
 // Following a saved plan: what is ticked, what was missed, and where missed work goes. Pure, so the server and tests share it.
 import { QUESTION_BANK } from "@/config/questionBank";
 import type { Weekday } from "@/components/plan/logic";
-import { addDays, weekdayOf, type Plan, type PlanDay, type PlanDone, type Task } from "./planBuilder";
-import type { PlanConfig } from "./planConfig";
+import { addDays, reviewsByDate, weekdayOf, type Plan, type PlanDay, type PlanDone, type Task } from "./planBuilder";
+import { PLAN_CONFIG, type PlanConfig } from "./planConfig";
+import { isToNumber, mockPlaces, takenMocks, taskId, tasksOf } from "./planMocks";
+import { isOpen, isSpare, minutesOf, reviewsId, withReviews, type ReviewList } from "./planReviews";
+
+export { taskId };
 
 /** `id` is the day it was planned for and its place there; it stays when the task moves. */
 export type TrackedTask = Task & { id: string; doneOn: string | null };
@@ -37,7 +41,6 @@ export type TrackedPlan = {
   leftMinutes: number;
 };
 
-export const taskId = (date: string, index: number) => `${date}/${index}`;
 const dateOf = (id: string) => id.slice(0, 10);
 
 /** What a free account can do of one day: a few new questions, and practice in the weakest section instead of a mock. */
@@ -51,49 +54,90 @@ export function freeDay<T extends Task>(tasks: readonly T[], weakest: string, mi
   });
 }
 
-/** Reviews that only fill a day with no other work: nothing is due, so the time is free. */
-const isSpare = ({ type, dueCount }: Task) => type === "reviews" && !dueCount;
-const isOpen = ({ doneOn }: TrackedTask) => doneOn === null;
 const hasMock = ({ tasks }: { tasks: Task[] }) => tasks.some(({ type }) => type === "mock");
+
+/**
+ * Ten new questions on every study day before the last ones, for as long as the plan has questions: what one day is cut by
+ * comes on a later one.
+ */
+function freeDays(days: readonly TrackedDay[], topSection: string, lastDays: string, minutesFor: (questions: number) => number, done: PlanProgress["done"]): TrackedDay[] {
+  const cut = new Map<string, number>();
+  const count = (tasks: readonly Task[], sign: 1 | -1) => {
+    for (const { type, section, questions = 0 } of tasks) if (type === "drill" && section) cut.set(section, (cut.get(section) ?? 0) + sign * questions);
+  };
+  return days.map((day) => {
+    const tasks = freeDay(day.tasks, topSection, minutesFor);
+    count(day.tasks, 1);
+    count(tasks, -1);
+    const [section, left] = [...cut].toSorted((a, b) => b[1] - a[1])[0] ?? ["", 0];
+    const questions = Math.min(left, QUESTION_BANK.freePerDay);
+    const isFull = minutesOf(tasks) + minutesFor(questions) > day.minutes || tasks.some(({ type }) => type === "drill");
+    if (questions <= 0 || isFull || day.date >= lastDays) return { ...day, tasks };
+    const id = `${day.date}/practice`;
+    const drill: TrackedTask = { type: "drill", section, questions, minutes: minutesFor(questions), id, doneOn: done[id] ?? null };
+    count([drill], -1);
+    return { ...day, tasks: [...tasks.filter((task) => !isSpare(task)), drill] };
+  });
+}
 
 type TrackInput = {
   plan: Plan;
   progress: PlanProgress;
   mocks: readonly MockDone[];
+  /** Mocks begun, finished or not. */
+  started?: number;
+  /** Without it, the plan's own counts stay. */
+  reviews?: ReviewList;
   today: string;
   isFree: boolean;
   config: PlanConfig;
 };
 
-export function trackPlan({ plan, progress, mocks, today, isFree, config }: TrackInput): TrackedPlan {
+export function trackPlan({ plan, progress, mocks, started = mocks.length, reviews, today, isFree, config }: TrackInput): TrackedPlan {
   const minutesFor = (questions: number) => Math.ceil(questions * config.drillMinutesPerQuestion);
-  const mockOf = (n?: number) => mocks.find((mock) => mock.n === n);
-  const track = (day: PlanDay): TrackedDay => {
-    const tasks = day.tasks.map((task, i): TrackedTask => {
-      const id = taskId(day.date, i);
-      return { ...task, id, doneOn: (task.type === "mock" ? mockOf(task.n)?.date : progress.done[id]) ?? null };
-    });
-    return { ...day, isToday: day.date === today, tasks: isFree ? freeDay(tasks, plan.topSection, minutesFor) : tasks };
+  const lastDays = addDays(plan.examDate, -config.reviewOnlyDays);
+  const taken = takenMocks(mocks, started, today);
+  const places = mockPlaces(plan, taken, Math.max(0, config.mocks - started));
+  /** Without mocks in the plan, a mock's day holds practice, which has a tick of its own. */
+  const freeTask = (date: string) => (task: Task, i: number): TrackedTask => {
+    const id = taskId(date, i);
+    return { ...task, id, doneOn: progress.done[id] ?? (task.type === "mock" && mocks.some((mock) => mock.date === date) ? date : null) };
   };
-  const tracked = plan.days.map(track);
+  const track = (day: PlanDay): TrackedDay => {
+    const isToday = day.date === today;
+    const tasks = isFree ? day.tasks.map(freeTask(day.date)) : tasksOf(day, progress.done, mocks, places);
+    const id = reviewsId(day.date);
+    const doneOn = isToday ? undefined : progress.done[id];
+    return { ...day, isToday, tasks: doneOn ? [{ type: "reviews", minutes: 0, id, doneOn }, ...tasks] : tasks };
+  };
+  const asPlanned = (days: TrackedDay[]) => (isFree ? freeDays(days, plan.topSection, lastDays, minutesFor, progress.done) : days);
+  const tracked = asPlanned(plan.days.map(track));
   const late = tracked.filter(({ date }) => date < today);
   const days = tracked.filter(({ date }) => date >= today);
-  const earlier = progress.past.filter(({ date }) => date < plan.builtOn).map(track);
+  const earlier = asPlanned(progress.past.filter(({ date }) => date < plan.builtOn).map(track));
 
-  const lastDays = addDays(plan.examDate, -config.reviewOnlyDays);
   const studyDays = days.filter(({ rest, isExam }) => !rest && !isExam);
   const workDays = studyDays.filter(({ date }) => date < lastDays);
-  const freeMinutes = (day: TrackedDay) => day.minutes - day.tasks.reduce((sum, task) => sum + (isSpare(task) ? 0 : task.minutes), 0);
+  const freeMinutes = (day: TrackedDay) => day.minutes - minutesOf(day.tasks);
   const put = (day: TrackedDay, task: TrackedTask) => {
     day.tasks = [...day.tasks.filter((other) => !isSpare(other)), task];
     movedTo.set(task.id, day.date);
   };
   const movedTo = new Map<string, string>();
+  const work: TrackedTask[] = [];
   let leftMinutes = 0;
 
+  const [first] = days;
+  if (!isFree && first?.isToday && !first.isExam) {
+    const planned = new Set([...places.values()].map((place) => (typeof place === "string" ? null : place.n)));
+    for (const { n, isRunning } of taken.filter((mock) => mock.date === today && !planned.has(mock.n))) {
+      first.tasks = [...first.tasks.filter((task) => !isSpare(task)), { type: "mock", n, minutes: config.mockMinutes, id: `${today}/mock-${n}`, doneOn: isRunning ? null : today }];
+      first.rest = false;
+    }
+  }
+
   const waiting = late.flatMap(({ tasks }) => tasks.filter((task) => isOpen(task) && !isSpare(task)));
-  const work: TrackedTask[] = [];
-  for (const task of waiting.filter(({ type }) => type === "mock")) {
+  for (const task of waiting.filter(isToNumber)) {
     const day = workDays.find((one) => one.minutes >= config.mockMinutes && !hasMock(one));
     if (!day) continue; // the page says that a mock no longer fits
     const isPushedOut = (other: TrackedTask) => isOpen(other) && (other.type === "read" || other.type === "drill");
@@ -101,33 +145,53 @@ export function trackPlan({ plan, progress, mocks, today, isFree, config }: Trac
     day.tasks = day.tasks.filter((other) => !isPushedOut(other));
     put(day, task);
   }
-  for (const task of waiting.filter(({ type }) => type === "reviews")) {
-    const [day] = studyDays;
-    if (!day) break;
-    const same = day.tasks.find((other) => other.type === "reviews" && isOpen(other));
-    movedTo.set(task.id, day.date);
-    if (!same) day.tasks = [task, ...day.tasks];
-    // A question that came back twice is still one review, so the larger count holds.
-    else {
-      const dueCount = Math.max(same.dueCount ?? 0, task.dueCount ?? 0);
-      const minutes = isSpare(same) ? same.minutes : Math.ceil(dueCount * config.reviewMinutesPerQuestion);
-      day.tasks = day.tasks.map((other) => (other === same ? { ...same, dueCount, minutes } : other));
+  // In the order of their days, whichever mock each day was planned for.
+  let n = started;
+  for (const day of days) day.tasks = day.tasks.map((task) => (isToNumber(task) ? { ...task, n: (n += 1) } : task));
+
+  const missed = waiting.filter(({ type }) => type === "reviews");
+  if (reviews) {
+    const isStudyDay = (date: string) => studyDays.some((day) => day.date === date);
+    const due = reviewsByDate(reviews.waiting, { from: today, end: plan.examDate, gaps: config.reviewOffsets, isStudyDay });
+    for (const day of studyDays) {
+      const { tasks, pushedOut } = withReviews(day, { due: due.get(day.date) ?? 0, dueThisMorning: day.isToday ? reviews.dueThisMorning : 0, isLight: day.date >= lastDays, config });
+      day.tasks = tasks;
+      work.push(...pushedOut);
+    }
+    // Before the oldest one that waits, nothing was due after all.
+    const [oldest = today] = reviews.waiting.map(({ last, step }) => addDays(last, config.reviewOffsets[step])).toSorted();
+    for (const day of late.filter(({ date }) => date < oldest)) day.tasks = day.tasks.filter((task) => !missed.includes(task));
+    for (const { id } of missed) if (dateOf(id) >= oldest && studyDays[0]) movedTo.set(id, studyDays[0].date);
+  } else {
+    for (const task of missed) {
+      const [day] = studyDays;
+      if (!day) break;
+      const same = day.tasks.find((other) => other.type === "reviews" && isOpen(other));
+      movedTo.set(task.id, day.date);
+      if (!same) day.tasks = [task, ...day.tasks];
+      // A question that came back twice is still one review, so the larger count holds.
+      else {
+        const dueCount = Math.max(same.dueCount ?? 0, task.dueCount ?? 0);
+        const minutes = isSpare(same) ? same.minutes : Math.ceil(dueCount * config.reviewMinutesPerQuestion);
+        day.tasks = day.tasks.map((other) => (other === same ? { ...same, dueCount, minutes } : other));
+      }
     }
   }
+  // A mock's day that isn't needed any more has time for other work.
+  for (const day of studyDays) if (day.tasks.length === 0) day.tasks = [{ type: "reviews", dueCount: 0, minutes: day.minutes, id: reviewsId(day.date), doneOn: null }];
+
   work.unshift(...waiting.filter(({ type }) => type === "read" || type === "drill"));
   for (const task of work) {
-    // A topic takes as long as the learner gives it; a set of questions needs its own time.
-    const needed = task.type === "read" ? Math.min(task.minutes, config.readMinutes) : task.minutes;
     const isFull = (day: TrackedDay) => hasMock(day) || (isFree && task.type === "drill" && day.tasks.some(({ type }) => type === "drill"));
-    const day = workDays.find((one) => !isFull(one) && freeMinutes(one) >= needed);
-    if (day) put(day, { ...task, minutes: Math.min(task.minutes, freeMinutes(day)) });
+    const day = workDays.find((one) => !isFull(one) && freeMinutes(one) >= task.minutes);
+    if (day) put(day, task);
     // A free account gets new questions every day, so none is ever left over.
     else if (!(isFree && task.type === "drill")) leftMinutes += task.minutes;
   }
 
   const before = [...earlier, ...late];
   // Missed work finished today belongs to today.
-  const caughtUp = before.flatMap(({ tasks }) => tasks.filter(({ doneOn }) => doneOn === today));
+  const caughtUp = before.flatMap(({ tasks }) => tasks.filter(({ type, doneOn }) => doneOn === today && !(reviews && type === "reviews")));
   if (caughtUp.length > 0 && days[0]?.date === today) days[0].tasks = [...days[0].tasks.filter((task) => !isSpare(task) || !isOpen(task)), ...caughtUp];
 
   const goal = (task: TrackedTask) => task.doneOn ?? movedTo.get(task.id) ?? null;
@@ -173,15 +237,33 @@ export function timeShortFor(leftMinutes: number, today: string, examDate: strin
  * Today's work stays. `canStay` is false when today becomes a rest day or a day for reviews only: then only ticked tasks do,
  * and today is planned again beside them. A mock that isn't taken yet is planned again too, today or on a better day.
  */
-export function readyToRebuild(plan: Plan, progress: PlanProgress, mocks: readonly MockDone[], today: string, canStay: boolean): { done: PlanDone; progress: PlanProgress } {
+export function readyToRebuild(
+  plan: Plan,
+  progress: PlanProgress,
+  mocks: readonly MockDone[],
+  today: string,
+  canStay: boolean,
+  started = mocks.length,
+): { done: PlanDone; progress: PlanProgress } {
   const isInPlan = (date: string) => date >= plan.builtOn;
   const archived = [...progress.past.filter(({ date }) => !isInPlan(date)), ...plan.days.filter(({ date }) => date < today)];
-  const mockDates = new Map(mocks.map(({ n, date }) => [n, date]));
-  const withDone = (day: PlanDay) =>
-    day.tasks.map((task, i) => ({ task, doneOn: (task.type === "mock" ? mockDates.get(task.n!) : progress.done[taskId(day.date, i)]) ?? null }));
+  const places = mockPlaces(plan, takenMocks(mocks, started, today), Math.max(0, PLAN_CONFIG.mocks - started));
+  // The old id goes along unread: every version of the plan numbers its own tasks.
+  const withDone = (day: PlanDay) => tasksOf(day, progress.done, mocks, places).map(({ doneOn, ...task }): { task: Task; doneOn: string | null } => ({ task, doneOn }));
+  /** Mocks that were taken on a day without one in the plan. */
+  const unplanned = (list: readonly { task: Task }[], fits: (date: string) => boolean) => mocks.filter(({ n, date }) => fits(date) && !list.some(({ task }) => task.type === "mock" && task.n === n));
+  const mockTask = ({ n, date }: MockDone) => ({ task: { type: "mock", n, minutes: PLAN_CONFIG.mockMinutes } as Task, doneOn: date });
 
   const old = archived.flatMap(withDone).filter(({ doneOn }) => doneOn !== null);
-  const now = plan.days.filter(({ date }) => date === today).flatMap(withDone);
+  const sum = (tasks: readonly { task: Task }[]) => tasks.reduce((minutes, { task }) => minutes + task.minutes, 0);
+  // A finished day counts in full: its tasks can take less than the time the learner gave.
+  const studied = archived.map((day) => {
+    const tasks = withDone(day);
+    const isFinished = tasks.length > 0 && tasks.every(({ task, doneOn }) => doneOn !== null || isSpare(task));
+    return Math.max(isFinished ? day.minutes : 0, sum(tasks.filter(({ doneOn }) => doneOn !== null)));
+  });
+  const own = plan.days.filter(({ date }) => date === today).flatMap(withDone);
+  const now = [...own, ...unplanned(own, (date) => date === today).map(mockTask)];
   const staysWhole = canStay && !now.some(({ task, doneOn }) => task.type === "mock" && !doneOn);
   // Reading ticked ahead of its day has nowhere else to stay.
   const ahead = plan.days.filter(({ date }) => date > today).flatMap(withDone).filter(({ task, doneOn }) => doneOn && task.type !== "mock");
@@ -194,7 +276,7 @@ export function readyToRebuild(plan: Plan, progress: PlanProgress, mocks: readon
     done: {
       read: known.flatMap(({ type, href }) => (type === "read" && href ? [href] : [])),
       questions,
-      minutes: old.reduce((sum, { task }) => sum + task.minutes, 0),
+      minutes: studied.reduce((total, minutes) => total + minutes, sum(unplanned(old, (date) => date < today).map(mockTask))),
       today: stay.map(({ task }) => task),
       isTodayOpen: !staysWhole || now.length === 0,
     },

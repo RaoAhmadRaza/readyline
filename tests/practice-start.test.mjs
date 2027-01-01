@@ -95,11 +95,12 @@ test("the address chooses the row; the rest is remembered; what doesn't fit is d
   assert.equal(initialChoice(rows, null, { section: "nope", size: "7" }, "junk").section, "all");
   assert.equal(initialChoice(rows, null, { section: "setup", size: "30" }, null).size, 10, "22 questions can't make 30");
   assert.equal(initialChoice(rows, 4, {}, saved).size, 10);
+  assert.deepEqual(["5", "15", "25"].map((size) => initialChoice(rows, null, { section: "application-development", size }, null).size), [10, 20, 30], "a set that holds the plan's task");
 });
 
 test("with no mock, the free check orders the rows", () => {
   const check = [{ section: "Setup", atRisk: 3.5 }];
-  const ordered = sectionRows({ sections: B2C.sections, mocks: [], check, seen: {}, topics: {} });
+  const ordered = sectionRows({ sections: B2C.sections, mocks: [], practice: {}, check, seen: {}, topics: {} });
   assert.equal(ordered[0].name, "Setup");
   assert.equal(ordered[0].strength, null);
 });

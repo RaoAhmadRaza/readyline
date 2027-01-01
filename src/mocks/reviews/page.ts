@@ -2,54 +2,31 @@
 import "server-only";
 import { todayIn } from "@/components/plan/logic";
 import { sectionSlug } from "@/components/home-screen/logic";
-import { dueMistakes, inListOrder, PRACTISE_AT_ONCE } from "@/components/reviews/logic";
+import { dueMistakes, dueOn, inListOrder, PRACTISE_AT_ONCE } from "@/components/reviews/logic";
 import type { Mistake, ReviewsFacts, StartBody } from "@/components/reviews/types";
 import { checkQuestions } from "@/data/checks";
 import { getExamPage } from "@/data/exams/pages";
 import type { ExamPageData } from "@/data/exams/types";
 import { taskId } from "@/lib/planProgress";
+import { reviewsId } from "@/lib/planReviews";
 import { sectionStrength } from "@/lib/strength";
 import { savedPlan } from "@/mocks/account/plan";
 import type { Account } from "@/mocks/auth";
 import { homeFacts } from "@/mocks/home";
-import { dayFor, isSampleLearner, mockHistory, SAMPLE_LEARNER } from "@/mocks/mock-exam/history";
 import { progressOf, tickTask } from "@/mocks/my-plan/progress";
 import { practiceItems } from "@/mocks/practice/bank";
 import { hasChecked, isAllChecked, savedOf, type PracticeSet } from "@/mocks/practice/store";
 import { score } from "@/mocks/verdict";
-import { firstMiss, isSampleName, itemOf, listNow, openSample, sampleOf, startSession, type ReviewList } from "./store";
+import { checkAnswersOf, dueCount, isSampleName, itemOf, namesOf, openSample, standing, startSession, timeZoneOf } from "./store";
 
 type Learner = Pick<Account, "id" | "email" | "checks" | "plans">;
 
 const SAMPLE_EXAM = "b2c-commerce-developer";
-const namesOf = ({ sections }: Pick<ExamPageData, "sections">) => Object.fromEntries(sections.map((section) => [sectionSlug(section), section.name]));
-const timeZoneOf = (account: Learner, exam: string) => (Object.hasOwn(account.plans, exam) ? account.plans[exam].inputs.timeZone : "UTC");
-const answersOf = ({ checks }: Learner, exam: string) => (Object.hasOwn(checks, exam) ? checks[exam] : {});
-
-/** Where a learner's own list starts: what they missed in the free check. listNow() adds their practice. */
-function fromCheck(account: Learner, exam: ExamPageData): ReviewList {
-  const timeZone = timeZoneOf(account, exam.slug);
-  const sectionOf = new Map(checkQuestions(exam.slug).map(({ id, section }) => [id, section]));
-  const mistakes = Object.entries(answersOf(account, exam.slug)).flatMap(([id, { correct, at }]): Mistake[] => {
-    const item = itemOf(id);
-    const section = sectionOf.get(id);
-    if (correct || !item || !section) return [];
-    return [firstMiss({ id, text: item.question.text, topic: item.key.guide.title, section }, todayIn(timeZone, Date.parse(at)))];
-  });
-  return { mistakes, cleared: 0 };
-}
-
-function standing(account: Learner, exam: ExamPageData) {
-  if (isSampleLearner(account, exam.slug)) openSample(account.id, exam.slug, namesOf(exam));
-  const sample = sampleOf(account.id, exam.slug);
-  const today = sample ? SAMPLE_LEARNER.today : dayFor(account, exam.slug);
-  return { today, ...listNow(account, exam.slug, sample ?? fromCheck(account, exam), today) };
-}
-
-/** Most marks at risk first: from the latest mocks, or else the check, or else the exam's own order. */
+/** Most marks at risk first: from mocks and practice, or else the check, or else the exam's own order. */
 function sectionsOf(account: Learner, exam: ExamPageData) {
-  const strength = sectionStrength(mockHistory(account, exam).finished, exam.sections).rows;
-  const check = homeFacts(account, exam).check ?? [];
+  const { mocks, practice, check: fromCheck } = homeFacts(account, exam);
+  const strength = sectionStrength(mocks, exam.sections, practice).rows;
+  const check = fromCheck ?? [];
   const atRisk = (name: string) => strength.find(({ section }) => section === name)?.marks ?? check.find(({ section }) => section === name)?.atRisk ?? 0;
   return exam.sections.map((section) => ({ slug: sectionSlug(section), name: section.name })).toSorted((a, b) => atRisk(b.name) - atRisk(a.name));
 }
@@ -62,7 +39,7 @@ export function reviewsFacts(account: Learner, exam: ExamPageData): ReviewsFacts
   const { today, mistakes, cleared } = standing(account, exam);
   const sectionOf = new Map(checkQuestions(exam.slug).map(({ id, section }) => [id, section]));
   const wasMissed = new Set(mistakes.map(({ id }) => id));
-  const answered = answersOf(account, exam.slug);
+  const answered = checkAnswersOf(account, exam.slug);
   const isKnown = (id: string) => wasMissed.has(id) || Object.hasOwn(answered, id) || hasChecked(account.id, id);
   return {
     exam: { slug: exam.slug },
@@ -88,12 +65,6 @@ export function reviewsFacts(account: Learner, exam: ExamPageData): ReviewsFacts
   };
 }
 
-/** Reviews still due today. Screen 20 asks after a session. */
-export function dueCount(account: Learner, exam: ExamPageData) {
-  const { mistakes, today } = standing(account, exam);
-  return dueMistakes(mistakes, today).length;
-}
-
 /**
  * A set of reviews is finished and nothing is left for today: ticks the plan's reviews, also the ones still open from
  * earlier days, so they don't come back. Screen 19 calls this after each checked answer.
@@ -104,14 +75,17 @@ export function tickReviews(account: Learner, set: PracticeSet) {
   const { today, record, progress } = savedPlan(account, exam, null);
   if (!record) return;
   const owner = { account, exam: exam.slug, sample: null };
-  for (const { date, tasks } of record.plan.days.filter((day) => day.date <= today)) {
+  const tick = (id: string) => tickTask(owner, record.plan, progressOf(owner, record.plan, progress), id, today);
+  const [oldest = today] = standing(account, exam).morning.map(dueOn).toSorted();
+  const days = record.plan.days.filter(({ date }) => date <= today);
+  for (const { date, tasks } of days) {
     tasks.forEach(({ type, dueCount: planned }, i) => {
       const id = taskId(date, i);
-      const latest = progressOf(owner, record.plan, progress);
-      // An earlier day with nothing due had no review to miss.
-      if (type === "reviews" && !latest.done[id] && (date === today || planned)) tickTask(owner, record.plan, latest, id, today);
+      // On an earlier day, only what was really due was missed.
+      if (type === "reviews" && !progressOf(owner, record.plan, progress).done[id] && (date === today || (planned && date >= oldest))) tick(id);
     });
   }
+  if (!days.some(({ date, tasks }) => date === today && tasks.some(({ type }) => type === "reviews"))) tick(reviewsId(today));
 }
 
 /** The new set's address, or null when nothing is left to do. */

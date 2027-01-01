@@ -4,14 +4,15 @@ import { sectionSlug } from "@/components/home-screen/logic";
 import { guideFor } from "@/components/guide/load";
 import { bankSize, sectionRows, setLength } from "@/components/practice-start/logic";
 import { SIZES, type Again, type PracticeChoice, type StartFacts } from "@/components/practice-start/types";
-import { QUESTION_BANK } from "@/config/questionBank";
+import { reviewMinutes } from "@/components/reviews/logic";
 import { getExamPage } from "@/data/exams/pages";
 import type { ExamPageData } from "@/data/exams/types";
 import type { Account } from "@/mocks/auth";
 import { homeFacts, SAMPLE_EMAIL } from "@/mocks/home";
 import { reviewsFacts } from "@/mocks/reviews/page";
+import { dueCount } from "@/mocks/reviews/store";
 import { practiceItems } from "./bank";
-import { hasQuestions, newSet, setsOf, todayUtc, type PracticeSet } from "./store";
+import { freeLeftOf, hasQuestions, newSet, setsOf, unfinishedSet, type PracticeSet } from "./store";
 
 type Learner = Pick<Account, "id" | "email" | "checks" | "plans">;
 
@@ -23,7 +24,6 @@ const SAMPLE_FREE_LEFT = 4;
 
 const answeredIn = (set: PracticeSet) => Object.keys(set.given).length;
 const sumAnswered = (sets: PracticeSet[]) => sets.reduce((sum, set) => sum + answeredIn(set), 0);
-const freeLeftIn = (sets: PracticeSet[]) => Math.max(0, QUESTION_BANK.freePerDay - sumAnswered(sets.filter(({ startedOn }) => startedOn === todayUtc())));
 
 /** The sample's unfinished set: Setup, on question 7 of 20. */
 function sampleUnfinished(account: Learner, exam: ExamPageData) {
@@ -72,17 +72,17 @@ export function startFacts(account: Learner, exam: ExamPageData, asked?: string)
     (guideFor(exam.slug)?.sections ?? []).map((section) => [section.section, section.topics.filter(({ status }) => status === "published").map(({ id, title }) => ({ id, title }))]),
   );
 
-  const reviews = home.tasks.find(({ type, dueCount, isDone }) => type === "reviews" && dueCount && !isDone);
-  let unfinished = sets.findLast((set) => !set.isFinished && !set.reviewDays);
-  if (sample && sample !== "continue") unfinished = undefined;
+  const due = sample ? (home.tasks.find(({ type, isDone }) => type === "reviews" && !isDone)?.dueCount ?? 0) : dueCount(account, exam);
+  let unfinished = unfinishedSet(account.id, exam.slug);
+  if (sample && sample !== "continue") unfinished = null;
   if (sample === "continue") unfinished ??= sampleUnfinished(account, exam);
 
   return {
     exam: { slug: exam.slug, guideHref: exam.guideHref },
     hasQuestions: hasQuestions(exam.slug) && practiceItems.length > 0,
-    rows: sectionRows({ sections: exam.sections, mocks: home.mocks, check: home.check, seen, topics }),
-    freeLeft: home.access === "full" ? null : sample === "limit" ? 0 : sample === "free" ? SAMPLE_FREE_LEFT : freeLeftIn(sets),
-    reviews: reviews ? { count: reviews.dueCount!, minutes: reviews.minutes } : null,
+    rows: sectionRows({ sections: exam.sections, mocks: home.mocks, practice: home.practice, check: home.check, seen, topics }),
+    freeLeft: home.access === "full" ? null : sample === "limit" ? 0 : sample === "free" ? SAMPLE_FREE_LEFT : freeLeftOf(account.id, exam.slug),
+    reviews: due > 0 ? { count: due, minutes: reviewMinutes(due) } : null,
     unfinished: unfinished ? unfinishedFacts(unfinished, account, exam) : null,
   };
 }
@@ -97,8 +97,7 @@ export function startSet(account: Learner, { exam: slug, section, size, mode }: 
   const isSize = typeof size === "number" && Number.isInteger(size) && size >= 1 && size <= SIZES.at(-1)!;
   if ((!chosen && section !== "all") || !isSize || (mode !== "practice" && mode !== "exam")) return { refused: "bad" };
 
-  const sets = setsOf(account.id).filter((set) => set.exam === exam.slug);
-  const freeLeft = homeFacts(account, exam).access === "full" ? null : freeLeftIn(sets);
+  const freeLeft = homeFacts(account, exam).access === "full" ? null : freeLeftOf(account.id, exam.slug);
   if (freeLeft === 0) return { refused: "limit" };
 
   // The samples can't be picked by section or topic yet, so the set is only named after the choice.

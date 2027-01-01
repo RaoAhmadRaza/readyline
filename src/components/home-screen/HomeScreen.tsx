@@ -9,7 +9,7 @@ import { GoLink } from "./GoLink";
 import { HeaderLine } from "./HeaderLine";
 import "./home-screen.css";
 import { LinkCard } from "./LinkCard";
-import { examQuestionId, FIRST_SET, homeState, longDay, movedId, movedLine, pageHref, passedWords, practiceHref, type HomeFacts, type HomeState } from "./logic";
+import { examQuestionId, FIRST_SET, homeState, longDay, movedId, movedLine, pageHref, passedWords, practiceHref, setHref, type HomeFacts, type HomeState } from "./logic";
 import { MockRunning } from "./MockRunning";
 import { Notice } from "./Notice";
 import { ReadyCard, ReadyMain } from "./ReadyCard";
@@ -21,6 +21,8 @@ const EXAM_TIPS = ["Answer every question.", "Flag and move on when stuck.", "Us
 const SINGLE: HomeState[] = ["mock", "exam-day"];
 /** Days on which the plan runs as usual. */
 const PLAN_DAYS: HomeState[] = ["today", "done", "rest"];
+/** A set that was started can wait on any day before the exam. */
+const CONTINUE_DAYS: HomeState[] = [...PLAN_DAYS, "first", "no-plan", "ready"];
 
 function DatePassed({ facts }: { facts: HomeFacts }) {
   const { title, action } = passedWords(facts.plan!.isTarget);
@@ -121,7 +123,7 @@ function SideCards({ state, facts }: { state: HomeState; facts: HomeFacts }) {
         )
       ) : (
         <Right>
-          <ReadyCard answer={readyAnswer(mocks, exam, today)} exam={exam} />
+          <ReadyCard answer={readyAnswer(mocks, exam, today)} exam={exam} latest={mocks.at(-1)} />
         </Right>
       )}
       <Left>
@@ -166,10 +168,10 @@ export function HomeScreen({ facts, closedId }: HomeScreenProps) {
           {/* A saved plan returns to /home#plan. */}
           <Left id="plan">
             <MainCard state={state} facts={facts} />
-            {isPlanDay && unfinishedSet && (
-              // The set's own page, /practice/[set], comes with screen 19.
-              <LinkCard href={practiceHref(exam)} label="Continue">
-                {unfinishedSet.section} set, question {unfinishedSet.at} of {unfinishedSet.size}
+            {CONTINUE_DAYS.includes(state) && unfinishedSet && (
+              <LinkCard href={setHref(exam, unfinishedSet.id)} label="Continue">
+                {unfinishedSet.name}
+                {exam.sections.some(({ name }) => name === unfinishedSet.name) && " set"}, question {unfinishedSet.at} of {unfinishedSet.size}
               </LinkCard>
             )}
           </Left>
