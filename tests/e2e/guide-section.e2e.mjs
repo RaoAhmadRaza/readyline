@@ -202,7 +202,7 @@ test("the marks-at-risk strip shows only with a finished check, before paint and
   assert.equal(await page.locator(".gs-strip:visible").count(), 0);
   // A finished check where every application-development answer was wrong.
   await page.evaluate((exam) => {
-    const order = ["chk_b2c_0142", "chk_b2c_0105", "a", "b", "c", "d", "e", "f", "g", "h"];
+    const order = ["chk_b2c_0336", "chk_b2c_0105", "a", "b", "c", "d", "e", "f", "g", "h"];
     localStorage.setItem(`rl:check:${exam}`, JSON.stringify({ exam, status: "finished", order, answers: Object.fromEntries(order.map((id) => [id, { correct: false }])) }));
   }, B2C);
   await page.reload({ waitUntil: "load" });
@@ -260,7 +260,7 @@ test("tapping the topic you are already on in the sheet keeps focus on its title
 test("the pre-paint script shows the strip on its own, before React loads", async () => {
   const { context, page } = await open();
   await page.evaluate((exam) => {
-    const order = ["chk_b2c_0142", "chk_b2c_0105", "a", "b", "c", "d", "e", "f", "g", "h"];
+    const order = ["chk_b2c_0336", "chk_b2c_0105", "a", "b", "c", "d", "e", "f", "g", "h"];
     localStorage.setItem(`rl:check:${exam}`, JSON.stringify({ exam, status: "finished", order, answers: Object.fromEntries(order.map((id) => [id, { correct: true }])) }));
   }, B2C);
   // No JavaScript files: only the inline script can pick the strip.

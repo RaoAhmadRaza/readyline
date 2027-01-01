@@ -13,8 +13,8 @@ const B2C = "b2c-commerce-developer";
 const GUIDE = `${BASE}/exams/${B2C}/guide`;
 
 // A finished version A check: Application development 2 of 5 wrong, Data 1 of 3, Site 0 of 1, Setup 1 of 1.
-const ORDER = ["0105", "0142", "0217", "0318", "0021", "0324", "0230", "0331", "0241", "0342"].map((n) => `chk_b2c_${n}`);
-const WRONG = new Set(["chk_b2c_0142", "chk_b2c_0318", "chk_b2c_0217", "chk_b2c_0021"]);
+const ORDER = ["0105", "0336", "0217", "0318", "0021", "0324", "0230", "0331", "0241", "0342"].map((n) => `chk_b2c_${n}`);
+const WRONG = new Set(["chk_b2c_0336", "chk_b2c_0318", "chk_b2c_0217", "chk_b2c_0021"]);
 const FINISHED = {
   id: `chk_${B2C}_A_00000000-0000-4000-8000-000000000000`,
   exam: B2C,
@@ -234,10 +234,14 @@ test("phone: one column, the strip's button full width, tap targets at least 44 
   await context.close();
 });
 
-test("axe: no serious or critical violations, first visit and with a result", async () => {
-  for (const withResult of [false, true]) {
+test("axe: no serious or critical violations, first visit, with a result, and with sections coming soon", async () => {
+  for (const [withResult, url] of [[false], [true], [false, `${BASE}/exams/agentforce-sales-consultant/guide`]]) {
     const context = await newContext({ withResult });
     const page = await open(context);
+    if (url) {
+      await page.goto(url, { waitUntil: "load" });
+      await page.getByText("Coming soon").first().waitFor();
+    }
     await page.addScriptTag({ path: AXE });
     const { violations } = await page.evaluate(() => window.axe.run(document.querySelector(".guide-page")));
     const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes[0]?.target}`);

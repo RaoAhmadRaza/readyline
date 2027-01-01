@@ -103,6 +103,11 @@
     justify-content: space-between;
   }
 
+  .nav:has([data-signed-in]) .nav-guest,
+  .nav:not(:has([data-signed-in])) .nav-learner {
+    display: none;
+  }
+
   .nav-wordmark {
     padding-block: 8px;
     font-family: var(--font-display);

@@ -18,9 +18,6 @@ const CLOUDS = [
   { left: "92%", top: "84px", width: "9%" },
 ];
 
-/** No accounts yet, so every visitor gets the guest's practice panel. */
-const IS_SIGNED_IN = false;
-
 /** Safe inside a <script> tag: "<" can never close it. */
 const toScriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
@@ -124,7 +121,7 @@ export function GuideSection({ page }: { page: SectionPage }) {
           </div>
           <div className="gs-read">
             <SectionBody body={section.body} />
-            <SectionEnd section={section.section} title={section.title} previous={place.previous} next={place.next} lastChecked={section.lastChecked} isSignedIn={IS_SIGNED_IN} />
+            <SectionEnd section={section.section} title={section.title} previous={place.previous} next={place.next} lastChecked={section.lastChecked} />
           </div>
         </div>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toScriptJson(jsonLd(page)) }} />

@@ -191,6 +191,30 @@ test("terms say what they must, and never promise a pass or a renewal", async ()
   await context.close();
 });
 
+test("the site footer links to both pages at every width, and its year follows the date", async () => {
+  for (const width of [320, 375, 768, 1024, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date("2031-06-01T12:00:00Z"));
+    await page.goto(`${BASE}/exams/b2c-commerce-developer`, { waitUntil: "load" });
+    const footer = page.locator("footer.footer");
+    await footer.getByText("© 2031 Readyline").waitFor();
+    for (const [name, href] of [["Privacy", "/privacy"], ["Terms", "/terms"]]) {
+      const link = footer.getByRole("link", { name, exact: true });
+      assert.equal(await link.getAttribute("href"), href);
+      const { x, width: wide } = await link.boundingBox();
+      assert.ok(x >= 0 && x + wide <= width, `${name} fits at ${width}`);
+    }
+    const boxes = await footer.locator(".footer-main > *").evaluateAll((parts) => parts.map((part) => part.getBoundingClientRect()).map(({ x, y, right, bottom }) => ({ x, y, right, bottom })));
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
+      assert.ok(a.right <= b.x + 1 || b.right <= a.x + 1 || a.bottom <= b.y + 1 || b.bottom <= a.y + 1, `footer parts overlap at ${width}`);
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `no sideways scroll at ${width}`);
+    if (process.env.SHOTS) await footer.screenshot({ path: `${process.env.SHOTS}/footer-${width}.png` });
+    await context.close();
+  }
+});
+
 test("site-wide: no pre-ticked boxes, no 'by visiting' banner, no cookie banner", async () => {
   // The initial HTML, as the server sends it.
   const context = await browser.newContext({ javaScriptEnabled: false });

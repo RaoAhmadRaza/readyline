@@ -25,7 +25,7 @@ import {
   startWatch,
   summaryOf,
 } from "./machine";
-import { hasSummary, isStorageBlocked, readGuest, readMirror, readPending, writeGuest, writeMirror, writeSummary } from "./storage";
+import { isStartedOver, isStorageBlocked, readGuest, readMirror, readPending, writeGuest, writeMirror, writeSummary } from "./storage";
 import type { CheckAnswer, CheckSession, PendingAnswer } from "./types";
 import { useTabClaim } from "./useTabClaim";
 
@@ -67,10 +67,9 @@ async function openSession(exam: string, isRetake: boolean): Promise<CheckSessio
   const guest = readGuest();
   if (isRetake) return startCheck(exam, "retake", guest);
   const local = readMirror(exam);
-  // The exam page's "Start over" clears its record of the check: that means begin again.
-  if (local && !hasSummary(exam)) return startCheck(exam, "restart", guest);
   if (local) return withServerCopy(await withPending(local));
-  return startCheck(exam, "resume", guest);
+  // Said again here: the exam page's own message to the server may still be on its way, and "resume" would bring the old check back.
+  return startCheck(exam, isStartedOver(exam) ? "restart" : "resume", guest);
 }
 
 export function CheckRunner({ exam }: Props) {

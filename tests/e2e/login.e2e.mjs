@@ -620,6 +620,141 @@ describe("menu", { concurrency: 4 }, () => {
   });
 });
 
+/** What the visitor of a public page sees in its header. */
+const headerLinks = (page) => page.locator(".nav nav a:visible").allInnerTexts();
+const zoom = (page) => page.evaluate(() => getComputedStyle(document.documentElement).zoom);
+
+describe("public pages and the guide, signed in", { concurrency: 4 }, () => {
+  for (const [label, viewport, guest, learner] of [
+    ["desktop", DESKTOP, ["Exams", "Method", "Pricing", "Log in", "Start free"], ["Exams", "Method", "Pricing", "Home"]],
+    ["phone", PHONE, ["Start free"], ["Home"]],
+  ]) {
+    test(`the public header says Home to a learner, without a jump (${label})`, async () => {
+      const { ctx, page, errors } = await open({ viewport });
+      for (const path of ["/", `/exams/${SLUG}`]) {
+        await go(page, path);
+        assert.deepEqual(await headerLinks(page), guest, `guest ${path}`);
+      }
+      await signInAsSample(page);
+      for (const path of ["/", `/exams/${SLUG}`]) {
+        await go(page, path);
+        assert.deepEqual(await headerLinks(page), learner, `learner ${path}`);
+        assert.ok((await page.evaluate(() => window.__cls)) < 0.02, `${path} jumped`);
+        assert.ok(await fits(page));
+      }
+      if (viewport === PHONE) {
+        await page.getByRole("button", { name: "Menu" }).click();
+        assert.deepEqual(await page.locator("#nav-menu a:visible").allInnerTexts(), ["Exams", "Method", "Pricing"]);
+        await page.keyboard.press("Escape");
+      }
+      // Right before React loads too: the page is the same one guests get.
+      await page.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
+      await page.reload({ waitUntil: "load" });
+      assert.deepEqual(await headerLinks(page), learner);
+      await page.unroute(/\/_next\/static\/chunks\/.*\.js/);
+      await page.reload({ waitUntil: "networkidle" });
+      await page.locator(".nav").getByRole("link", { name: "Home", exact: true }).click();
+      await page.waitForURL(`${BASE}/home`);
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    });
+  }
+
+  const SECTION = `/exams/${SLUG}/guide/setup`;
+  const PRACTICE = `/exams/${SLUG}/practice?section=setup`;
+
+  test("the end of a guide section takes a learner straight to practice", async () => {
+    const { ctx, page, errors } = await open();
+    await signInAsSample(page, SECTION);
+    await page.getByRole("link", { name: "Practise Setup" }).click();
+    await page.waitForURL(BASE + PRACTICE);
+    assert.ok(await page.getByRole("radio", { name: /^Setup/ }).isChecked());
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
+  test("a guest gets the real sign-in link there, and it opens practice with the section chosen", async () => {
+    const { ctx, page, errors } = await open();
+    await go(page, SECTION);
+    await page.getByRole("button", { name: "Practise Setup" }).click();
+    await page.getByRole("button", { name: "Create a free account" }).click();
+    const panel = page.locator(".gs-offer");
+    const email = panel.getByLabel("Email");
+    assert.ok(await email.evaluate((input) => input === document.activeElement));
+    await email.fill("nope");
+    await page.keyboard.press("Enter");
+    await panel.getByText("That email doesn’t look right.").waitFor();
+    assert.deepEqual(await scan(page), []);
+
+    let sent;
+    await page.route("**/api/auth/email-link", async (route) => {
+      if (!sent) {
+        sent = { body: route.request().postDataJSON() };
+        return route.fulfill({ status: 502, json: { error: "send_failed" } });
+      }
+      const response = await route.fetch();
+      const json = await response.json();
+      sent = { ...sent, link: json.devLink };
+      return route.fulfill({ response, json });
+    });
+    await email.fill(newEmail("guide"));
+    await page.keyboard.press("Enter");
+    await panel.getByText("We couldn’t send the email. Try again in a minute.").waitFor();
+    assert.deepEqual([sent.body.intent, sent.body.next], ["log-in", PRACTICE]);
+    await ctx.setOffline(true);
+    await panel.locator(".login-offline").waitFor();
+    await ctx.setOffline(false);
+    await panel.getByRole("button", { name: SEND }).click();
+    await panel.getByRole("heading", { name: "Check your email." }).waitFor();
+    assert.equal(await focused(page), "Check your email.");
+    assert.match(await panel.innerText(), /We sent a link to g\*\*\*@example\.com\. It works once, for 1 hour\./);
+    assert.deepEqual(await scan(page), []);
+    assert.equal(await page.locator("h1").count(), 1);
+
+    const other = await ctx.newPage();
+    await go(other, sent.link.slice(BASE.length));
+    assert.equal(pathOf(other), PRACTICE);
+    assert.ok(await other.getByRole("radio", { name: /^Setup/ }).isChecked());
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
+  test("the learner's text size and less movement reach the guide, later pages before the first paint", async () => {
+    const { ctx, page, errors } = await open({ reducedMotion: "no-preference" });
+    await go(page, (await linkFor(page, newEmail(), SECTION)).slice(BASE.length));
+    assert.equal(await zoom(page), "1");
+    for (const data of [{ textSize: "larger" }, { lessMovement: true }]) {
+      const saved = await page.request.put(`${BASE}/api/account/settings`, { data: { exam: SLUG, ...data } });
+      assert.equal(saved.status(), 200);
+    }
+    await page.reload(); // this device hasn't seen the choice: it comes with /api/me
+    await page.waitForFunction(() => getComputedStyle(document.documentElement).zoom === "1.2");
+    assert.equal(await page.locator(".gs-practise").evaluate((link) => getComputedStyle(link).transitionDuration), "1e-05s");
+
+    // No answer from /api/me from here on. Not page.route(): it turns the cache off, and late fonts shift the page.
+    await page.addInitScript(() => {
+      const { fetch } = window;
+      window.fetch = (url, ...rest) => (url === "/api/me" ? new Promise(() => {}) : fetch(url, ...rest));
+    });
+    for (const path of [SECTION, `/exams/${SLUG}/guide`]) {
+      await page.goto(BASE + path, { waitUntil: "load" });
+      assert.equal(await zoom(page), "1.2", `${path} on its own`);
+      assert.ok((await page.evaluate(() => window.__cls)) < 0.02, `${path} jumped`);
+      assert.ok(await fits(page), path);
+    }
+    await go(page, PRACTICE);
+    await page.locator(".menu-bar:visible").getByRole("link", { name: "Guide", exact: true }).click();
+    await page.locator(".guide-page:visible").waitFor();
+    assert.equal(await zoom(page), "1.2", "from a page with the menu");
+    // Logged out, the guide is everyone's again.
+    await ctx.clearCookies();
+    await page.goto(BASE + SECTION, { waitUntil: "load" });
+    assert.equal(await zoom(page), "1");
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+});
+
 describe("every size", { concurrency: 4 }, () => {
   for (const viewport of [{ width: 320, height: 640 }, PHONE, { width: 720, height: 450 }, { width: 768, height: 1024 }, DESKTOP]) {
     test(`${viewport.width} px: nothing overflows, jumps or fails axe`, async () => {
