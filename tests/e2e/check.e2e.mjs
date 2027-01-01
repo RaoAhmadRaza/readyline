@@ -390,6 +390,42 @@ test("phone: the verdict comes to the top and Next sticks to the bottom", async 
   await context.close();
 });
 
+/** What sticks out of its option or of the card, and option texts squeezed into a sliver. */
+const misfits = (page) =>
+  page.$$eval(".check-stage :is(.qc-text, .qc-option-text, .qc-ruleout, .qc-reason-text, .qc-mixup)", (items) =>
+    items
+      .filter((el) => el.checkVisibility())
+      .filter((el) => {
+        const box = (el.closest(".qc-option") ?? el.closest(".qc-card")).getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const isSliver = el.matches(".qc-option-text") && el.textContent.length > 12 && el.getBoundingClientRect().width < 90;
+        return isSliver || [el, text].some((part) => part.getBoundingClientRect().right > box.right + 1);
+      })
+      .map((el) => `${el.className}: ${el.textContent.slice(0, 50)}`),
+  );
+
+for (const width of [320, 375]) {
+  test(`phone, ${width} px: long code and every answer stay inside their row, in both versions`, async () => {
+    const context = await newContext({ viewport: { width, height: 740 }, hasTouch: true, isMobile: true });
+    const page = await openCheck(context);
+    const look = async (i) => {
+      assert.deepEqual(await misfits(page), [], `question ${i}, before`);
+      await answerShown(page);
+      assert.deepEqual(await misfits(page), [], `question ${i}, checked`);
+      if (i < 10) await goNext(page);
+    };
+    for (let i = 1; i <= 10; i++) await look(i);
+    await page.getByRole("button", { name: "See my result →" }).click();
+    await rawScore(page);
+    await page.getByRole("link", { name: "Retake with new questions" }).click();
+    await page.getByRole("button", { name: "Start" }).click();
+    await page.locator(".check-stage .qc-option-hit").first().waitFor();
+    for (let i = 1; i <= 10; i++) await look(i);
+    await context.close();
+  });
+}
+
 test("no layout shift between questions", async () => {
   const context = await newContext();
   await context.addInitScript(() => {

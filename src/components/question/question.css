@@ -307,6 +307,11 @@
     }
   }
 
+  /* Long code has no spaces to break at, so it may break anywhere. This also lets a row get narrower than its code. */
+  :is(.qc-text, .qc-option-text, .qc-reason-text, .qc-mixup) {
+    overflow-wrap: anywhere;
+  }
+
   .qc-text {
     max-width: 68ch;
     margin: 4px 0 22px;
@@ -1313,14 +1318,14 @@
       justify-self: start;
     }
 
-    /* Practice: "Correct · Your answer", or "Your answer" beside Trap, leaves no room, so the option goes under it. */
-    .qc-card[data-context="practice"] .qc-option[data-selected]:is([data-result="correct"], [data-trap]) > .qc-option-hit {
+    /* "Correct · Your answer" and "Your answer" leave too little room, so the option goes under them. */
+    .qc-option[data-selected][data-result] > .qc-option-hit {
       flex-direction: column;
       align-items: flex-start;
       gap: 6px;
     }
 
-    .qc-card[data-context="practice"] .qc-option[data-selected]:is([data-result="correct"], [data-trap]) .qc-result-divider {
+    .qc-option[data-selected][data-result] .qc-result-divider {
       display: none;
     }
 
@@ -1407,15 +1412,15 @@
     }
   }
 
-  /* Practice on the narrowest phones, and at 400% zoom: no result fits beside its option. */
+  /* On the narrowest phones, and at 400% zoom: no result fits beside its option. */
   @media (max-width: 359.98px) {
-    .qc-card[data-context="practice"] .qc-option:is([data-result="correct"], [data-result="chosen-wrong"]) > .qc-option-hit {
+    .qc-option:is([data-result="correct"], [data-result="chosen-wrong"]) > .qc-option-hit {
       flex-direction: column;
       align-items: flex-start;
       gap: 6px;
     }
 
-    .qc-card[data-context="practice"] .qc-result-divider {
+    .qc-result-divider {
       display: none;
     }
   }
