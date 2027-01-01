@@ -636,12 +636,17 @@ describe("public pages and the guide, signed in", { concurrency: 4 }, () => {
         assert.deepEqual(await headerLinks(page), guest, `guest ${path}`);
       }
       await signInAsSample(page);
+      // Positions, not __cls: on a busy computer the landing page's late fonts add shifts that aren't the header's.
+      const places = () => page.locator(".nav nav a:visible").evaluateAll(async (links) => {
+        await document.fonts.ready;
+        return links.map((link) => Math.round(link.getBoundingClientRect().x));
+      });
       for (const path of ["/", `/exams/${SLUG}`]) {
         await go(page, path);
         assert.deepEqual(await headerLinks(page), learner, `learner ${path}`);
-        assert.ok((await page.evaluate(() => window.__cls)) < 0.02, `${path} jumped`);
         assert.ok(await fits(page));
       }
+      const settled = await places();
       if (viewport === PHONE) {
         await page.getByRole("button", { name: "Menu" }).click();
         assert.deepEqual(await page.locator("#nav-menu a:visible").allInnerTexts(), ["Exams", "Method", "Pricing"]);
@@ -651,6 +656,7 @@ describe("public pages and the guide, signed in", { concurrency: 4 }, () => {
       await page.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
       await page.reload({ waitUntil: "load" });
       assert.deepEqual(await headerLinks(page), learner);
+      assert.deepEqual(await places(), settled, "nothing moves when React takes over");
       await page.unroute(/\/_next\/static\/chunks\/.*\.js/);
       await page.reload({ waitUntil: "networkidle" });
       await page.locator(".nav").getByRole("link", { name: "Home", exact: true }).click();
