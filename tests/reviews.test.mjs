@@ -16,7 +16,10 @@ const { tickPlan } = await import("@/mocks/practice/plan");
 const { getExamPage } = await import("@/data/exams/pages");
 const { checkItems } = await import("@/mocks/check/bank");
 const { homeFacts, reviewsDue, SAMPLE_EMAIL } = await import("@/mocks/home");
+const { finishAttempt, newSample } = await import("@/mocks/mock-exam/store");
+const { doneView } = await import("@/components/practice-done/logic");
 const { doneFacts } = await import("@/mocks/practice/done");
+const { startSet } = await import("@/mocks/practice/start");
 const store = await import("@/mocks/practice/store");
 const { loadReviews, reviewsFacts, setSaved, startReviews, tickReviews } = await import("@/mocks/reviews/page");
 
@@ -230,6 +233,96 @@ test("home, the menu and the end of a set show the same count as this page", asy
   assert.equal(doneFacts(set, account, B2C).reviewsDue, 4);
   doSet(account, { from: "due" });
   assert.equal(reviewsDue(account, B2C), 0);
+});
+
+// ---------------------------------------------------------------- Misses in ordinary practice (18)
+
+const DAY_MS = 86_400_000;
+/** Starts ten ordinary questions. They go round four samples, so questions 1, 5 and 9 are the same one. */
+const practise = (account, mode = "practice") => store.getSet(startSet(account, { exam: B2C.slug, section: "all", size: 10, mode }).url.split("/").at(-1), account.id);
+const answerAt = (set, n, isRight) => store.answer(set, isRight ? { n, selected: set.items[n - 1].key.correctOptionIds, dontKnow: false } : { n, selected: [], dontKnow: true });
+
+test("misses in an ordinary practice set come back the next day, as its end page says", (t) => {
+  // 2 in the morning on Tuesday 2 February for this learner, and still Monday in UTC.
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-02-01T21:00:00Z") });
+  const account = learner();
+  account.plans = { [B2C.slug]: newPlan(B2C, account.id, { ...SAMPLE_INPUTS, examDate: "2027-03-01", timeZone: "Asia/Karachi" }, null, "2027-02-02") };
+  const set = practise(account);
+  answerAt(set, 1, false);
+  assert.deepEqual(now(account).counts, { due: 0, mistakes: 1 }, "at once: the card already said that it comes back");
+  for (let n = 2; n <= 10; n += 1) answerAt(set, n, n !== 2);
+  store.finishSet(set);
+
+  assert.equal(doneView(doneFacts(set, account, B2C)).comesBack, "2 questions come back tomorrow.");
+  const { counts, mistakes, due } = now(account);
+  assert.deepEqual([counts, due.detail], [{ due: 0, mistakes: 2 }, "Next: 2 on Wednesday."]);
+  assert.deepEqual(allRows({ mistakes }).map(({ id, missed, when }) => [id, missed, when]), [
+    [set.items[0].question.id, "Missed once", "Back on Wed 3 Feb"],
+    [set.items[1].question.id, "Missed once", "Back on Wed 3 Feb"],
+  ]);
+
+  t.mock.timers.tick(DAY_MS);
+  assert.equal(now(account).due.title, "2 reviews due today.");
+  doSet(account, { from: "due" }, (i) => i === 0);
+  assert.deepEqual(allRows(now(account)).map(({ missed, when }) => [missed, when]), [
+    ["Missed 2 times", "Back on Thu 4 Feb"],
+    ["Missed once", "Back on Sat 6 Feb"],
+  ]);
+  assert.deepEqual(now(learner()).counts, { due: 0, mistakes: 0 }, "nobody else's list");
+});
+
+test("a set left open over midnight: each miss counts from its own day", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-02-01T12:00:00Z") });
+  const account = learner();
+  const set = practise(account);
+  answerAt(set, 1, false);
+  t.mock.timers.tick(2 * DAY_MS);
+  answerAt(set, 2, false);
+  assert.deepEqual(allRows(now(account)).map(({ when }) => when), ["Due today", "Back on Thu 4 Feb"]);
+});
+
+test("exam style: nothing shows before the end; then wrong and blank answers come back", () => {
+  const account = learner();
+  const set = practise(account, "exam");
+  const right = Object.fromEntries([1, 2, 5, 6, 9, 10].map((n) => [n, set.items[n - 1].key.correctOptionIds]));
+  const wrong = set.items[2].question.options.find(({ id }) => !set.items[2].key.correctOptionIds.includes(id)).id;
+  store.saveProgress(set, account.id, { answers: { ...right, 3: [wrong], 7: [wrong] } });
+  assert.equal(now(account).counts.mistakes, 0, "the list would give away what is wrong");
+  store.finishSet(set);
+  assert.deepEqual(
+    allRows(now(account)).map(({ id, missed }) => [id, missed]).sort(),
+    [[set.items[2].question.id, "Missed 2 times"], [set.items[3].question.id, "Missed 2 times"]].sort(),
+  );
+});
+
+test("a question already on the list: a miss in practice starts it again from 1 day, a right answer changes nothing", () => {
+  const account = ahmed();
+  const first = () => allRows(now(account)).find(({ id }) => id === "q_b2c_0142");
+  const set = practise(account);
+  answerAt(set, 1, true);
+  assert.deepEqual([first().missed, first().when, now(account).counts.due], ["Missed 3 times", "Due today", 6]);
+  answerAt(set, 5, false); // the same question again
+  assert.deepEqual([first().missed, first().when], ["Missed 4 times", "Back on Fri 15 Jan"]);
+  assert.deepEqual([now(account).counts.due, reviewsDue(account, B2C)], [5, 5], "home and the menu agree");
+});
+
+test("sample sets and mock questions never join the list", () => {
+  const account = learner();
+  const sample = store.getSet("sample-done", account.id);
+  store.finishSet(sample);
+  const { id } = newSample(account.id);
+  finishAttempt(id);
+  assert.ok(homeFacts(account, B2C).mocks.at(-1).right < 60, "a finished mock with wrong answers");
+  assert.deepEqual(now(account).counts, { due: 0, mistakes: 0 });
+  assert.equal(startReviews(account, B2C, { from: "mistakes" }), null);
+});
+
+test("a sample opened by name starts afresh, without earlier practice", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  const account = ahmed();
+  answerAt(practise(account), 1, false);
+  t.mock.timers.tick(1000);
+  assert.deepEqual((await view("new", account)).counts, { due: 0, mistakes: 0 });
 });
 
 // ---------------------------------------------------------------- The plan (22)
