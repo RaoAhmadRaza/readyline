@@ -223,6 +223,29 @@ describe("choosing practice", { concurrency: 2 }, () => {
     await context.close();
   });
 
+  it("offline: Continue stays on the page and says why, and works again on return", async () => {
+    const context = await newLearner();
+    const started = await context.request.post(`${BASE}/api/practice`, { data: { exam: "b2c-commerce-developer", section: "setup", size: 10, mode: "practice" } });
+    const { url } = await started.json();
+    const page = await open(context);
+    const here = page.url();
+    const link = page.getByRole("link", { name: "Continue", exact: true });
+    await context.setOffline(true);
+    await link.click(); // at once, before the page has noticed
+    await page.getByText("Connect to continue this set.").waitFor();
+    assert.equal(await link.getAttribute("aria-disabled"), "true");
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+    assert.equal(page.url(), here);
+    await noAxeViolations(page, "offline");
+    await context.setOffline(false);
+    await page.getByText("Connect to continue this set.").waitFor({ state: "hidden" });
+    await link.click();
+    await page.waitForURL(`**${url}`);
+    await context.close();
+  });
+
   it("with the keyboard only: choose with the arrows, start with Enter", async () => {
     const context = await newLearner();
     const page = await open(context);

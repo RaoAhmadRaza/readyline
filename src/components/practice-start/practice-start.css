@@ -101,6 +101,7 @@
   }
 
   .practice-start-primary[aria-disabled="true"],
+  .practice-start-outline[aria-disabled="true"],
   .practice-start-textbutton[aria-disabled="true"] {
     opacity: 0.45;
     cursor: not-allowed;

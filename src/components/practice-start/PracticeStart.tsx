@@ -97,11 +97,23 @@ export function PracticeStart({ facts, query }: { facts: StartFacts; query: Star
 
         {unfinished && (
           <section className="practice-start-card practice-start-banner" aria-label="Unfinished set">
-            <p className="practice-start-banner-title">
-              {unfinished.name} · question {unfinished.at} of {unfinished.total}
-            </p>
+            <div>
+              <p className="practice-start-banner-title">
+                {unfinished.name} · question {unfinished.at} of {unfinished.total}
+              </p>
+              <p id="practice-start-continue" role="status" className="practice-start-note">
+                {isOffline && "Connect to continue this set."}
+              </p>
+            </div>
             <div className="practice-start-banner-actions">
-              <Link className="practice-start-outline" href={`/exams/${exam.slug}/practice/${unfinished.id}`}>
+              <Link
+                className="practice-start-outline"
+                href={`/exams/${exam.slug}/practice/${unfinished.id}`}
+                aria-disabled={isOffline || undefined}
+                aria-describedby={isOffline ? "practice-start-continue" : undefined}
+                // Following it offline opens the browser's error page.
+                onClick={(event) => (isOffline || !navigator.onLine) && event.preventDefault()}
+              >
                 Continue
               </Link>
               {!isLimit && (

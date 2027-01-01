@@ -20,6 +20,8 @@ export function PracticeDone({ set, view }: { set: string; view: DoneView }) {
   const isFromInside = useSyncExternalStore(noSubscribe, () => true, () => false);
   const [isArrival] = useState(isFromInside);
   const root = useRef<HTMLDivElement>(null);
+  /** The set itself needs the connection. */
+  const isBlocked = isOffline && !isOver;
 
   // The button that led here is on a page that is about to be hidden.
   useEffect(() => {
@@ -58,9 +60,21 @@ export function PracticeDone({ set, view }: { set: string; view: DoneView }) {
         {moved && <Moved {...moved} />}
         {tooFew && <p className="practice-done-note practice-done-few">{tooFew}</p>}
         {comesBack && <p className="practice-done-note">{comesBack}</p>}
-        <Link href={next.href} className="practice-done-button">
+        <Link
+          href={next.href}
+          className="practice-done-button"
+          aria-disabled={isBlocked || undefined}
+          aria-describedby={isBlocked ? "practice-done-continue" : undefined}
+          // Following it offline opens the browser's error page.
+          onClick={(event) => !isOver && (isOffline || !navigator.onLine) && event.preventDefault()}
+        >
           {next.label}
         </Link>
+        {!isOver && (
+          <p id="practice-done-continue" role="status" className="practice-done-note">
+            {isBlocked && "Connect to continue this set."}
+          </p>
+        )}
       </section>
       {rows.length > 0 && <AnswerList rows={rows} />}
       {again && (

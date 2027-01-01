@@ -135,6 +135,22 @@ describe("the end of a practice set", { concurrency: 2 }, () => {
     await context.close();
   });
 
+  it("stopped early and offline: Continue stays on the page and says why", async () => {
+    const { page, context } = await open("sample-review");
+    const link = page.getByRole("link", { name: "Continue", exact: true });
+    await context.setOffline(true);
+    await page.getByText("Connect to continue this set.").waitFor();
+    assert.equal(await link.getAttribute("aria-disabled"), "true");
+    await link.click({ force: true });
+    await page.waitForTimeout(500);
+    assert.equal(page.url(), doneUrl("sample-review"));
+    await context.setOffline(false);
+    await page.getByText("Connect to continue this set.").waitFor({ state: "hidden" });
+    await link.click();
+    await page.waitForURL(setUrl("sample-review"));
+    await context.close();
+  });
+
   it("exam style gives nothing away before its end, then opens every explanation", async () => {
     const context = await newLearner();
     const early = await (await context.request.get(doneUrl("sample-exam"))).text();
