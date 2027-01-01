@@ -234,10 +234,14 @@ test("phone: one column, the strip's button full width, tap targets at least 44 
   await context.close();
 });
 
-test("axe: no serious or critical violations, first visit and with a result", async () => {
-  for (const withResult of [false, true]) {
+test("axe: no serious or critical violations, first visit, with a result, and with sections coming soon", async () => {
+  for (const [withResult, url] of [[false], [true], [false, `${BASE}/exams/agentforce-sales-consultant/guide`]]) {
     const context = await newContext({ withResult });
     const page = await open(context);
+    if (url) {
+      await page.goto(url, { waitUntil: "load" });
+      await page.getByText("Coming soon").first().waitFor();
+    }
     await page.addScriptTag({ path: AXE });
     const { violations } = await page.evaluate(() => window.axe.run(document.querySelector(".guide-page")));
     const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes[0]?.target}`);
