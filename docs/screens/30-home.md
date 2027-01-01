@@ -36,7 +36,7 @@ Desktop: Today takes about 60% on the left; the other cards stack on the right. 
 | State | What shows |
 |---|---|
 | First visit | "Start here: your first practice set." No empty charts; ready and weak areas say what will fill them |
-| No plan | Two questions make one (7) |
+| No plan | Three short questions make one (17) |
 | Free account | Today holds only what a free learner can do: 10 practice questions a day, reviews and reading, no mocks. One quiet card: "See what full access adds" |
 | Ready | "Ready. Book your exam." with exam day (29) as the main button |
 | Missed days | "We moved Tuesday's work to Saturday." One line, can be closed |
@@ -63,5 +63,4 @@ Streaks, points, leaderboards, a wall of statistics, or a sales banner above Tod
 The brief is `docs/briefs/30-home.md`. The page is in `src/components/home-screen/`.
 
 - **See every state** while developing: log in at `/dev/sign-in?next=/home`, then open `/home?state=` with one of the names in `SAMPLE_STATES` (`src/mocks/home.ts`). A production build ignores it.
-- **The numbers are samples for now.** They all come from `homeFacts()` in `src/mocks/home.ts`. When screens 21, 22, 26 and 29 have their own data, replace the matching part there; the page doesn't change.
-- **Until screen 19 exists,** the unfinished set opens `/exams/[exam]/practice`.
+- **Only the sample learner has made-up numbers.** Everyone else's come from their own plan, practice, reviews and mocks, through `homeFacts()` in `src/mocks/home.ts`.
