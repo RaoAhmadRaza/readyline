@@ -16,7 +16,8 @@
   }
 
   .footer-main {
-    gap: 24px;
+    flex-wrap: wrap;
+    gap: 4px 24px;
     padding-block: calc(22 * var(--u)) calc(10 * var(--u));
     border-top: 1px solid rgb(227 239 255 / 0.25);
   }
@@ -42,8 +43,11 @@
     display: inline-block;
   }
 
+  /* Seven links don't fit between the name and the note, so they get a row of their own. */
   .footer-links {
     display: flex;
+    order: 3;
+    width: 100%;
     flex-wrap: wrap;
     column-gap: calc(34 * var(--u));
   }
@@ -130,33 +134,16 @@
 
   @media (max-width: 1279px) {
     .footer-main {
-      gap: 16px;
-    }
-
-    .footer-links {
-      column-gap: 20px;
-    }
-
-    .footer-note {
-      font-size: 14px;
-    }
-  }
-
-  @media (max-width: 1023px) {
-    .footer-note {
-      font-size: 16px;
-    }
-
-    .footer-main {
-      flex-wrap: wrap;
-      row-gap: 4px;
+      column-gap: 16px;
       padding-top: 24px;
     }
 
     .footer-links {
-      order: 3;
-      width: 100%;
       column-gap: 30px;
+    }
+
+    .footer-note {
+      font-size: 16px;
     }
   }
 
@@ -174,6 +161,7 @@
     .footer-links {
       display: grid;
       order: 0;
+      width: auto;
       grid-template-columns: 1fr 1fr;
     }
 
