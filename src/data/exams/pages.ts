@@ -1,6 +1,7 @@
 import { agentforceSalesConsultant } from "./agentforce-sales-consultant";
 import { b2cCommerceDeveloper } from "./b2c-commerce-developer";
 import { buildFaq } from "./faq";
+import { isExamOpen } from "./open";
 import type { ExamPageData, ExamSource } from "./types";
 
 /** Used for the canonical URL and the JSON-LD. Set NEXT_PUBLIC_SITE_URL once the domain is chosen. */
@@ -11,6 +12,9 @@ const withFaq = (source: ExamSource): ExamPageData => ({ ...source, faq: buildFa
 export const examPages: ExamPageData[] = [b2cCommerceDeveloper, agentforceSalesConsultant].map(withFaq);
 
 export const getExamPage = (slug: string) => examPages.find((exam) => exam.slug === slug);
+
+/** For a new plan: an exam that isn't open is as good as unknown. */
+export const getOpenExam = (slug: string) => (isExamOpen(slug) ? getExamPage(slug) : undefined);
 
 /** What still has to be confirmed before this page can ship. The build prints it. */
 export function launchWarnings(exam: ExamPageData): string[] {

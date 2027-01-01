@@ -1,4 +1,5 @@
 import { InfoIcon } from "@/components/question/icons";
+import { isExamOpen } from "@/data/exams/open";
 import { bannerScript } from "./deviceState";
 import { DismissBanner } from "./DismissBanner";
 import { InlineScript } from "./InlineScript";
@@ -100,9 +101,11 @@ export function ContinueBanner({ slug }: { slug: string }) {
                 <a href={`${check}?retake=1`} className="exam-text-button exam-banner-retake">
                   Retake with new questions
                 </a>
-                <a href={plan} className="exam-btn exam-btn-outline exam-banner-btn">
-                  Build my plan
-                </a>
+                {isExamOpen(slug) && (
+                  <a href={plan} className="exam-btn exam-btn-outline exam-banner-btn">
+                    Build my plan
+                  </a>
+                )}
                 <a data-rl-href="result" href={`${check}/result`} className="exam-btn exam-banner-btn" suppressHydrationWarning>
                   See my result <Arrow />
                 </a>

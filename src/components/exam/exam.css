@@ -992,6 +992,29 @@
     height: 22px;
   }
 
+  .exam-cart-slot {
+    position: relative;
+  }
+
+  .exam-cart-btn[data-owned] {
+    visibility: hidden;
+  }
+
+  .exam-cart-note {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .exam-cart-slot > .exam-cart-note {
+    position: absolute;
+    inset: 0;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
   .exam-cart-labels {
     display: grid;
   }

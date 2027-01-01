@@ -430,6 +430,15 @@
     text-align: center;
   }
 
+  .result-soon {
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: var(--color-pale-blue);
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+  }
+
   .result-secondary {
     display: flex;
     flex-wrap: wrap;

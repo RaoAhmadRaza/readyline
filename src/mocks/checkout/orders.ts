@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { accessUntil } from "@/components/checkout/logic";
 import type { Company, Draft, Quote, Receipt } from "@/components/checkout/types";
+import { isExamOpen } from "@/data/exams/open";
 import { products } from "@/data/products";
 import type { Account } from "@/mocks/auth";
 import { SAMPLE_EMAIL } from "@/mocks/sampleMocks";
@@ -44,9 +45,9 @@ const SAMPLE_COUNTRY = "AE";
 
 // ---------- Prices
 
-/** What these exams cost in this country, or null for an unknown exam or country. */
+/** What these exams cost in this country, or null for an unknown country, or an exam that is unknown or not open. */
 export function quoteFor(exams: readonly string[], country: string): Quote | null {
-  const items = products.filter(({ slug }) => exams.includes(slug)).map(({ slug, name, price }) => ({ slug, name, cents: Math.round(price * 100) }));
+  const items = products.filter(({ slug }) => exams.includes(slug) && isExamOpen(slug)).map(({ slug, name, price }) => ({ slug, name, cents: Math.round(price * 100) }));
   if (items.length === 0 || items.length !== exams.length) return null;
   const cents = items.reduce((sum, item) => sum + item.cents, 0);
   const tax = taxFor(country, cents);
@@ -143,6 +144,15 @@ export function boughtAccess(account: Buyer, exam: string): Access | null {
   const access = lastAccess(account, exam);
   return access && dayFor(account, exam) <= access.until ? access : null;
 }
+
+/** Each exam this learner can use now, with its last day. */
+export const accessDates = (account: Buyer): Record<string, string> =>
+  Object.fromEntries(
+    products.flatMap(({ slug }) => {
+      const access = boughtAccess(account, slug);
+      return access ? [[slug, access.until]] : [];
+    }),
+  );
 
 // ---------- Receipts
 

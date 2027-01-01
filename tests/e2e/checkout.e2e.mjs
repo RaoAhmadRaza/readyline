@@ -302,24 +302,45 @@ describe("states", () => {
     await context.close();
   });
 
-  it("the cart: both exams, one that is owned already, and an empty one", async () => {
+  it("the cart: an exam that is owned already, one that isn't open, and an empty one", async () => {
     const context = await newContext({}, "paid");
     await context.addInitScript(([key, value]) => localStorage.getItem("set") ?? (localStorage.setItem(key, value), localStorage.setItem("set", "1")), ["readyline:cart", JSON.stringify([EXAM, SALES])]);
     const page = await context.newPage();
     await page.goto(`${BASE}/checkout`);
-    await ready(page);
-    await page.getByText("You already have B2C Commerce Developer until 4 January 2028, so it isn't in this order.").waitFor();
-    assert.equal(await page.locator(".checkout-items li").count(), 1);
-    await country(page).selectOption("US");
-    await toPayment(page);
-    await page.getByRole("button", { name: "Pay", exact: true }).click();
-    await heading(page, "You're in.").waitFor();
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("readyline:cart"))), [EXAM], "what was bought leaves the cart");
+    await page.getByText("You already have this until 4 January 2028.").waitFor();
+    assert.equal(await page.getByText("Agentforce").count(), 0, "an exam that isn't open leaves a saved cart");
     await page.evaluate(() => localStorage.setItem("readyline:cart", "[]"));
     await page.goto(`${BASE}/checkout`);
     await page.getByRole("heading", { name: "Your cart is empty." }).waitFor();
     await page.getByRole("link", { name: "Pick an exam guide" }).waitFor();
     await context.close();
+  });
+
+  it("an exam that isn't open can't be bought: not from a cart, not from an address, and the server refuses", async () => {
+    const context = await newContext();
+    await context.addInitScript(([key, value]) => localStorage.getItem("set") ?? (localStorage.setItem(key, value), localStorage.setItem("set", "1")), ["readyline:cart", JSON.stringify([EXAM, SALES])]);
+    const page = await context.newPage();
+    await page.goto(`${BASE}/checkout`);
+    await ready(page);
+    assert.equal(await page.locator(".checkout-items li").count(), 1);
+    await country(page).selectOption("US");
+    await toPayment(page);
+    await page.getByRole("button", { name: "Pay", exact: true }).click();
+    await heading(page, "You're in.").waitFor();
+    await until(() => page.evaluate(() => localStorage.getItem("readyline:cart") === "[]"), "what was bought leaves the cart");
+
+    await page.goto(`${BASE}/checkout?exam=${SALES}&country=US`);
+    await page.getByRole("heading", { name: "Agentforce Sales Consultant: coming soon." }).waitFor();
+    assert.equal(await pay(page).count(), 0);
+    const order = { exams: [SALES], country: "US", company: null, totalCents: 2400, startNow: true };
+    assert.equal((await context.request.post(API, { data: order })).status(), 400);
+    assert.equal((await context.request.get(`${API}/quote?exam=${SALES}&country=US`)).status(), 404);
+    await context.close();
+
+    const other = await open(`${BASE}/checkout?exam=${EXAM}&exam=${SALES}&country=US`);
+    await other.page.getByText("Agentforce Sales Consultant is coming soon, so it isn't in this order.").waitFor();
+    assert.equal(await total(other.page), "$24.00");
+    await other.context.close();
   });
 
   it("the success page and receipts of a guest lead to the login", async () => {

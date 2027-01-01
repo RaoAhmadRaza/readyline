@@ -382,6 +382,29 @@ describe("the mock list", { concurrency: 3 }, () => {
     await context.close();
   });
 
+  it("refused while still logged in: the dialog says so and stays; once the login has ended, the login page", async () => {
+    const { context, page } = await openList();
+    await openDialog(page);
+    await page.route(API, (route) => route.fulfill({ status: 404, json: {} }));
+    await clockButton(page).click();
+    await dialog(page).getByText("We couldn't open your mock. Try again.").waitFor();
+    assert.equal(await clockButton(page).getAttribute("aria-busy"), null);
+    await page.unroute(API);
+    await context.clearCookies();
+    await clockButton(page).click();
+    await page.waitForURL("**/login?**");
+    await context.close();
+  });
+
+  it("an exam without mocks offers none", async () => {
+    const context = await newContext({}, "free");
+    const page = await context.newPage();
+    await page.goto(`${BASE}/exams/agentforce-sales-consultant/mocks`);
+    await main(page).getByText("Mocks for this exam aren't ready yet.").waitFor();
+    assert.equal(await main(page).locator(".mock-start-button, .mock-start-later").count(), 0);
+    await context.close();
+  });
+
   it("no question of the mock reaches this page, also with one running and one finished", async () => {
     const context = await newContext();
     const page = await context.newPage();

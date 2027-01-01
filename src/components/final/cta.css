@@ -95,6 +95,11 @@
     }
   }
 
+  /* Not a button: it doesn't react to the pointer. */
+  .final-cta-slot > div:has(> .final-soon) {
+    pointer-events: none;
+  }
+
   .final-labels {
     position: relative;
     display: grid;
