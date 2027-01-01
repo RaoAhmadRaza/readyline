@@ -3,12 +3,13 @@ import "server-only";
 import { sectionSlug } from "@/components/home-screen/logic";
 import { guideFor } from "@/components/guide/load";
 import { bankSize, sectionRows, setLength } from "@/components/practice-start/logic";
-import { SIZES, type PracticeChoice, type StartFacts } from "@/components/practice-start/types";
+import { SIZES, type Again, type PracticeChoice, type StartFacts } from "@/components/practice-start/types";
 import { QUESTION_BANK } from "@/config/questionBank";
 import { getExamPage } from "@/data/exams/pages";
 import type { ExamPageData } from "@/data/exams/types";
 import type { Account } from "@/mocks/auth";
 import { homeFacts, SAMPLE_EMAIL } from "@/mocks/home";
+import { reviewsFacts } from "@/mocks/reviews/page";
 import { practiceItems } from "./bank";
 import { hasQuestions, newSet, setsOf, todayUtc, type PracticeSet } from "./store";
 
@@ -34,12 +35,24 @@ function sampleUnfinished(account: Learner, exam: ExamPageData) {
   return set;
 }
 
-function unfinishedFacts(set: PracticeSet, exam: ExamPageData): StartFacts["unfinished"] {
+function againOf(set: PracticeSet, account: Learner, exam: ExamPageData): Again | null {
   const section = exam.sections.find(({ name }) => name === set.name);
+  // Started from "All mistakes" (21): of one section, or of all.
+  if (set.isCounted) {
+    const isLeft = reviewsFacts(account, exam).mistakes.some((mistake) => !section || mistake.section === section.name);
+    return isLeft ? { from: "mistakes", ...(section && { section: sectionSlug(section) }) } : null;
+  }
   const size = SIZES.find((n) => n === set.items.length) ?? SIZES[0];
-  const again: PracticeChoice = { section: section ? sectionSlug(section) : "all", topic: null, size, mode: set.style };
-  return { id: set.id, name: set.name, at: set.current, total: set.items.length, again };
+  return { section: section ? sectionSlug(section) : "all", topic: null, size, mode: set.style };
 }
+
+const unfinishedFacts = (set: PracticeSet, account: Learner, exam: ExamPageData): StartFacts["unfinished"] => ({
+  id: set.id,
+  name: set.name,
+  at: set.current,
+  total: set.items.length,
+  again: againOf(set, account, exam),
+});
 
 export function startFacts(account: Learner, exam: ExamPageData, asked?: string): StartFacts {
   const isSampleLearner = hasQuestions(exam.slug) && account.email === SAMPLE_EMAIL;
@@ -70,7 +83,7 @@ export function startFacts(account: Learner, exam: ExamPageData, asked?: string)
     rows: sectionRows({ sections: exam.sections, mocks: home.mocks, check: home.check, seen, topics }),
     freeLeft: home.access === "full" ? null : sample === "limit" ? 0 : sample === "free" ? SAMPLE_FREE_LEFT : freeLeftIn(sets),
     reviews: reviews ? { count: reviews.dueCount!, minutes: reviews.minutes } : null,
-    unfinished: unfinished ? unfinishedFacts(unfinished, exam) : null,
+    unfinished: unfinished ? unfinishedFacts(unfinished, account, exam) : null,
   };
 }
 

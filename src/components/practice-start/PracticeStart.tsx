@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getSnapshot, noteFailure, ONLINE, subscribe } from "@/components/offline/connection";
+import { startSet } from "@/components/reviews/api";
 import { QUESTION_BANK } from "@/config/questionBank";
 import { blockedReason, countsFor, initialChoice, seenNote, setLength, startLabel, type StartQuery } from "./logic";
 import { SectionList } from "./SectionList";
-import { SIZES, type PracticeChoice, type PracticeMode, type StartFacts } from "./types";
+import { SIZES, type Again, type PracticeChoice, type PracticeMode, type StartFacts } from "./types";
 
 const MODES: { mode: PracticeMode; name: string; detail: string }[] = [
   { mode: "practice", name: "Practice", detail: "see why after each answer" },
@@ -49,6 +50,7 @@ export function PracticeStart({ facts, query }: { facts: StartFacts; query: Star
   const length = setLength(choice.size, freeLeft);
   const reviewsHref = `/exams/${exam.slug}/reviews`;
   const isLimit = freeLeft === 0;
+  const again = unfinished?.again;
   const blocked = SIZES.map((size) => blockedReason(size, total, freeLeft)).find(Boolean);
   // A set cut short by the free limit says so, even when no bigger size is in question.
   const sizeNote = blocked ?? (length < choice.size ? `Only ${length} free ${length === 1 ? "question" : "questions"} left today.` : null);
@@ -67,10 +69,12 @@ export function PracticeStart({ facts, query }: { facts: StartFacts; query: Star
     }
   }
 
-  async function start({ section, size, mode }: PracticeChoice) {
+  async function start(wanted: Again) {
     if (isOffline || starting === "yes") return;
     setStarting("yes");
     try {
+      if ("from" in wanted) return router.push(await startSet(exam.slug, wanted));
+      const { section, size, mode } = wanted;
       const response = await fetch("/api/practice", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -85,6 +89,11 @@ export function PracticeStart({ facts, query }: { facts: StartFacts; query: Star
       if (!response.ok) return setStarting("failed");
       router.push(((await response.json()) as { url: string }).url);
     } catch (error) {
+      // The mistakes were cleared in another tab: the server's page no longer offers them.
+      if ((error as { status?: number }).status === 409) {
+        setStarting("no");
+        return router.refresh();
+      }
       noteFailure(error);
       setStarting("failed");
     }
@@ -116,8 +125,8 @@ export function PracticeStart({ facts, query }: { facts: StartFacts; query: Star
               >
                 Continue
               </Link>
-              {!isLimit && (
-                <button type="button" className="practice-start-textbutton" aria-disabled={isOffline || undefined} onClick={() => void start(unfinished.again)}>
+              {!isLimit && again && (
+                <button type="button" className="practice-start-textbutton" aria-disabled={isOffline || undefined} onClick={() => void start(again)}>
                   Start a new one
                 </button>
               )}

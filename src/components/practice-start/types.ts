@@ -1,3 +1,5 @@
+import type { StartBody } from "@/components/reviews/types";
+
 export const SIZES = [10, 20, 30] as const;
 
 export type PracticeSize = (typeof SIZES)[number];
@@ -26,6 +28,9 @@ export type SectionRow = {
   topics: Topic[];
 };
 
+/** What "Start a new one" sends: a choice, or "practise my mistakes" as on the reviews page. */
+export type Again = PracticeChoice | Extract<StartBody, { from: "mistakes" }>;
+
 export type StartFacts = {
   exam: { slug: string; guideHref: string };
   /** False while this exam has no practice questions to serve. */
@@ -35,6 +40,6 @@ export type StartFacts = {
   /** New questions left today on a free account; null with full access. */
   freeLeft: number | null;
   reviews: { count: number; minutes: number } | null;
-  /** The latest unfinished set, and the choice that starts another like it. */
-  unfinished: { id: string; name: string; at: number; total: number; again: PracticeChoice } | null;
+  /** The latest unfinished set, and what starts another like it: null when a set of mistakes has none left. */
+  unfinished: { id: string; name: string; at: number; total: number; again: Again | null } | null;
 };

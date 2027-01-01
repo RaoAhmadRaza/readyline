@@ -148,6 +148,35 @@ describe("choosing practice", { concurrency: 2 }, () => {
     await context.close();
   });
 
+  it("an unfinished set of mistakes: Start a new one starts mistakes again", async () => {
+    const context = await newLearner();
+    // The reviews page's sample list, for this learner only.
+    await context.request.get(`${BASE}${EXAM}/reviews?sample=day`);
+    const started = await context.request.post(`${BASE}/api/reviews/b2c-commerce-developer/start`, { data: { from: "mistakes" } });
+    const first = (await started.json()).url;
+    const page = await open(context);
+    await page.getByText("Your mistakes · question 1 of 10").waitFor();
+    await button(page, "Start a new one").click();
+    await page.waitForURL((url) => /\/practice\/[\w-]{36}$/.test(url.pathname) && url.pathname !== first);
+    const session = await (await context.request.get(`${BASE}/api/practice/${page.url().split("/").at(-1)}`)).json();
+    assert.deepEqual([session.name, session.total], ["Your mistakes", 10]);
+    await context.close();
+  });
+
+  it("a miss in an ordinary set is on the reviews page straight away, back tomorrow", async () => {
+    const context = await newLearner();
+    const page = await open(context);
+    await startButton(page).click();
+    await page.waitForURL(/\/practice\/set-[\w-]+$/);
+    await button(page, "I don't know").click();
+    await page.getByText("This comes back tomorrow.").waitFor();
+    await page.goto(`${BASE}${EXAM}/reviews`);
+    await page.getByRole("heading", { level: 1, name: "Nothing due today." }).waitFor();
+    await page.getByText(/^Next: 1 on \w+\.$/).waitFor();
+    await page.getByRole("tab", { name: "All mistakes 1", exact: true }).waitFor();
+    await context.close();
+  });
+
   it("a free account: its count, full access, then the limit with reviews and the guide", async () => {
     const context = await newLearner();
     const page = await open(context);
