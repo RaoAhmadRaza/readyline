@@ -189,7 +189,7 @@ test("open to everyone: no email field, no sign-up prompt, indexable", async () 
   assert.equal(await page.title(), "B2C Commerce Developer study guide: every exam section, free | Readyline");
   assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"), new RegExp(`/exams/${B2C}/guide$`));
   assert.equal(await page.locator("h1").count(), 1);
-  assert.deepEqual(await page.locator("h2").allTextContents(), [
+  assert.deepEqual(await page.locator("main h2").allTextContents(), [
     "Application development",
     "Data management using Business Manager",
     "Work with a B2C site",
