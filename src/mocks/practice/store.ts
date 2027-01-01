@@ -22,6 +22,8 @@ export type PracticeSet = {
   earlier?: SectionScore;
   /** UTC date the learner started it on screen 18. Samples have none. */
   startedOn?: string;
+  /** When the learner could see how each question went: after its check, or in exam style at the end of the set. */
+  markedAt?: Record<number, number>;
   current: number;
   given: Record<number, Given>;
   flagged: Set<number>;
@@ -220,9 +222,14 @@ export function questionAt(set: PracticeSet, n: number): PracticeQuestion | null
   return { question: set.items[n - 1].question, ...(reviewDays ? { reviewDays } : {}) };
 }
 
+const mark = (set: PracticeSet, n: number) => void ((set.markedAt ??= {})[n] ??= Date.now());
+
 /** Practice style: marks one answer. If the question already has one, that one stays and comes back. */
 export function answer(set: PracticeSet, { n, selected, dontKnow }: PracticeAnswer) {
-  if (!set.isFinished) set.given[n] ??= { selected, dontKnow };
+  if (!set.isFinished) {
+    set.given[n] ??= { selected, dontKnow };
+    mark(set, n);
+  }
   return { ...resultFor(set, n), selected: set.given[n].selected };
 }
 
@@ -273,6 +280,7 @@ export const isAllChecked = (set: PracticeSet) => set.style === "practice" && se
 export function finishSet(set: PracticeSet) {
   if (set.style === "practice" && !isAllChecked(set)) return false;
   set.isFinished = true;
+  set.items.forEach((_, i) => mark(set, i + 1));
   return true;
 }
 

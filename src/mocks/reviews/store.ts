@@ -1,15 +1,19 @@
 // The sample review list: which questions a learner still gets wrong, and the sessions that move them on. Server only.
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { daysBetween } from "@/components/plan/logic";
 import { afterAnswer, dueMistakes, reviewMinutes } from "@/components/reviews/logic";
 import type { Mistake } from "@/components/reviews/types";
 import { REVIEWS } from "@/config/reviews";
+import { addDays } from "@/lib/planBuilder";
 import { bankItem, toAnswerKey, toPublic } from "@/mocks/check/bank";
+import { dayFor, type Learner } from "@/mocks/mock-exam/history";
 import { practiceItems, type PracticeItem } from "@/mocks/practice/bank";
-import { addSet, resultFor, savedOf, type PracticeSet } from "@/mocks/practice/store";
+import { addSet, resultFor, savedOf, setsOf, type PracticeSet } from "@/mocks/practice/store";
 import { SAMPLES, sampleMistakes, sampleSaved, type SampleName } from "./sample";
 
-export type ReviewList = { mistakes: Mistake[]; cleared: number };
+/** `since`: answers from before this moment don't count. */
+export type ReviewList = { mistakes: Mistake[]; cleared: number; since?: number };
 type Sample = ReviewList & { name: SampleName };
 /** `ids[i]` is the mistake behind question i + 1 of the set. */
 type Session = { set: PracticeSet; ids: string[]; on: string };
@@ -33,7 +37,7 @@ export function openSample(accountId: string, exam: string, sectionNames: Record
   const key = keyOf(accountId, exam);
   const existing = memory.samples.get(key);
   if (existing && (name === undefined || existing.name === name)) return existing;
-  const sample = { name: name ?? "day", ...sampleMistakes(name ?? "day", sectionNames) };
+  const sample = { name: name ?? "day", ...sampleMistakes(name ?? "day", sectionNames), ...(name ? { since: Date.now() } : {}) };
   memory.samples.set(key, sample);
   memory.sessions.delete(key);
   const saved = savedOf(accountId);
@@ -50,29 +54,57 @@ export function forgetReviews(accountId: string) {
 export const sampleOf = (accountId: string, exam: string) => memory.samples.get(keyOf(accountId, exam)) ?? null;
 export const isSampleName = (value: unknown): value is SampleName => SAMPLES.some((name) => name === value);
 
-/** The list as it stands after every answer given in this learner's sessions. */
-export function listNow(accountId: string, exam: string, start: ReviewList): ReviewList & { practisedOn: Map<string, string> } {
+/**
+ * Every marked answer that can change the list, oldest first: from its own sessions, and from sets started on screen 18.
+ * Mock answers are kept somewhere else (src/mocks/mock-exam/store.ts), so they never come in here.
+ */
+function answersOf(accountId: string, exam: string) {
+  const sessions = memory.sessions.get(keyOf(accountId, exam)) ?? [];
+  return setsOf(accountId)
+    .filter((set) => set.exam === exam)
+    .flatMap((set) => {
+      const session = sessions.find((own) => own.set === set);
+      if (!session && !set.startedOn) return []; // one of the sample sets
+      return Object.entries(set.markedAt ?? {}).map(([n, at]) => ({ set, n: Number(n), at, session }));
+    })
+    .toSorted((a, b) => a.at - b.at);
+}
+
+/** The list as it stands after every answer this learner gave. `today`: their date now, which the sample learner's list fixes. */
+export function listNow(account: Learner, exam: string, start: ReviewList, today: string): ReviewList & { practisedOn: Map<string, string> } {
   const left = new Map(start.mistakes.map((mistake) => [mistake.id, mistake]));
   const practisedOn = new Map<string, string>();
+  const shift = daysBetween(dayFor(account, exam), today);
   let { cleared } = start;
-  for (const { set, ids, on } of memory.sessions.get(keyOf(accountId, exam)) ?? []) {
-    ids.forEach((id, i) => {
-      const mistake = left.get(id);
-      if (!mistake || !set.given[i + 1]) return;
-      practisedOn.set(id, on);
-      const after = afterAnswer(mistake, resultFor(set, i + 1).correct, on);
-      if (after) return left.set(id, after);
-      left.delete(id);
-      cleared++;
-    });
+  for (const { set, n, at, session } of answersOf(account.id, exam)) {
+    if (at < (start.since ?? 0)) continue;
+    const { question, key } = set.items[n - 1];
+    const id = session ? session.ids[n - 1] : question.id;
+    const on = session ? session.on : addDays(dayFor(account, exam, at), shift);
+    const isRight = resultFor(set, n).correct;
+    const mistake = left.get(id);
+    if (!session) {
+      // Ordinary practice only adds misses. Moving on is what reviews are for.
+      if (!isRight) left.set(id, mistake ? afterAnswer(mistake, false, on)! : firstMiss({ id, text: question.text, topic: key.guide.title, section: question.section ?? set.name }, on));
+      continue;
+    }
+    if (!mistake) continue;
+    practisedOn.set(id, on);
+    const after = afterAnswer(mistake, isRight, on);
+    if (after) {
+      left.set(id, after);
+      continue;
+    }
+    left.delete(id);
+    cleared++;
   }
   return { mistakes: [...left.values()], cleared, practisedOn };
 }
 
 /** Today's reviews of the sample learner, for the home screen's plan and the menu. */
-export function sampleReviews(accountId: string, exam: string, sectionNames: Record<string, string>, today: string) {
-  const sample = openSample(accountId, exam, sectionNames);
-  const left = dueMistakes(listNow(accountId, exam, sample).mistakes, today).length;
+export function sampleReviews(account: Learner, exam: string, sectionNames: Record<string, string>, today: string) {
+  const sample = openSample(account.id, exam, sectionNames);
+  const left = dueMistakes(listNow(account, exam, sample, today).mistakes, today).length;
   const count = left || dueMistakes(sample.mistakes, today).length;
   return { count, minutes: reviewMinutes(count), isDone: left === 0 };
 }

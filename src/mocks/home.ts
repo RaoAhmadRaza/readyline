@@ -87,7 +87,7 @@ function sampleFacts(account: Learner, exam: HomeExam, state: string | undefined
   const { setup, order } = sampleSections(exam);
   const mocks = sampleMocks(exam);
   // The same list as the reviews page (21).
-  const due = sampleReviews(account.id, exam.slug, Object.fromEntries(exam.sections.map((section) => [sectionSlug(section), section.name])), DAY);
+  const due = sampleReviews(account, exam.slug, Object.fromEntries(exam.sections.map((section) => [sectionSlug(section), section.name])), DAY);
   const own = (list: readonly Task[], doneCount = 0) => withIds(list, doneCount).map((task) => (task.type === "reviews" && due.isDone ? { ...task, isDone: true } : task));
   const [planned, drill, read] = sampleTasks(exam);
   const reviews: Task = { ...planned, dueCount: due.count, minutes: due.minutes };

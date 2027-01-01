@@ -26,10 +26,7 @@ const namesOf = ({ sections }: Pick<ExamPageData, "sections">) => Object.fromEnt
 const timeZoneOf = (account: Learner, exam: string) => (Object.hasOwn(account.plans, exam) ? account.plans[exam].inputs.timeZone : "UTC");
 const answersOf = ({ checks }: Learner, exam: string) => (Object.hasOwn(checks, exam) ? checks[exam] : {});
 
-/**
- * A learner's own list: what they missed in the free check.
- * ponytail: misses in practice sets join when sets are stored with their dates (Supabase); the sample sets have none.
- */
+/** Where a learner's own list starts: what they missed in the free check. listNow() adds their practice. */
 function fromCheck(account: Learner, exam: ExamPageData): ReviewList {
   const timeZone = timeZoneOf(account, exam.slug);
   const sectionOf = new Map(checkQuestions(exam.slug).map(({ id, section }) => [id, section]));
@@ -45,10 +42,8 @@ function fromCheck(account: Learner, exam: ExamPageData): ReviewList {
 function standing(account: Learner, exam: ExamPageData) {
   if (isSampleLearner(account, exam.slug)) openSample(account.id, exam.slug, namesOf(exam));
   const sample = sampleOf(account.id, exam.slug);
-  return {
-    today: sample ? SAMPLE_LEARNER.today : dayFor(account, exam.slug),
-    ...listNow(account.id, exam.slug, sample ?? fromCheck(account, exam)),
-  };
+  const today = sample ? SAMPLE_LEARNER.today : dayFor(account, exam.slug);
+  return { today, ...listNow(account, exam.slug, sample ?? fromCheck(account, exam), today) };
 }
 
 /** Most marks at risk first: from the latest mocks, or else the check, or else the exam's own order. */

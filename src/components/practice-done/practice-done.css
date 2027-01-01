@@ -175,6 +175,11 @@
     line-height: 1.45;
   }
 
+  /* Out of the grid while it waits, so it takes no gap. */
+  .practice-done-note:empty {
+    position: absolute;
+  }
+
   .practice-done-few {
     color: var(--color-slate);
   }
@@ -202,6 +207,11 @@
 
   .practice-done-button[aria-busy="true"] {
     cursor: progress;
+  }
+
+  .practice-done-button[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   .practice-done-shape {

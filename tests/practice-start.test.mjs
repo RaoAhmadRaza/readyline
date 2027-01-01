@@ -8,6 +8,7 @@ const { getExamPage } = await import("@/data/exams/pages");
 const { SAMPLE_EMAIL } = await import("@/mocks/home");
 const { startFacts, startSet } = await import("@/mocks/practice/start");
 const store = await import("@/mocks/practice/store");
+const { startReviews } = await import("@/mocks/reviews/page");
 
 const B2C = getExamPage("b2c-commerce-developer");
 let count = 0;
@@ -117,6 +118,38 @@ test("start makes a set of the choice, and it shows as unfinished until it is do
 
   const mixed = setOf(account, start(account, { section: "all" }));
   assert.deepEqual([mixed.name, mixed.isMixed], ["All sections", true]);
+});
+
+test("an unfinished set of mistakes starts mistakes again, of the same section; with none left, nothing is offered", () => {
+  const account = ahmed();
+  const again = () => startFacts(account, B2C).unfinished.again;
+  startReviews(account, B2C, { from: "mistakes" });
+  assert.equal(startFacts(account, B2C).unfinished.name, "Your mistakes");
+  assert.deepEqual(again(), { from: "mistakes" });
+  startReviews(account, B2C, { from: "mistakes", section: "setup" });
+  assert.deepEqual(again(), { from: "mistakes", section: "setup" });
+  start(account);
+  assert.deepEqual(again(), { section: "setup", topic: null, size: 10, mode: "practice" }, "an ordinary set stays ordinary");
+});
+
+test("an unfinished set of mistakes that are all cleared since offers no new one", (t) => {
+  const DAY_MS = 86_400_000;
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-02-01T12:00:00Z") });
+  const account = learner();
+  const set = setOf(account, start(account));
+  store.answer(set, { n: 1, selected: [], dontKnow: true });
+  for (let n = 2; n <= 10; n += 1) answer(set, n);
+  store.finishSet(set);
+  const mistakes = setOf(account, { url: startReviews(account, B2C, { from: "mistakes" }) });
+  assert.deepEqual(startFacts(account, B2C).unfinished.again, { from: "mistakes" });
+  for (const days of [1, 3, 7]) {
+    t.mock.timers.tick(days * DAY_MS);
+    const review = setOf(account, { url: startReviews(account, B2C, { from: "due" }) });
+    answer(review, 1);
+    store.finishSet(review);
+  }
+  const { unfinished } = startFacts(account, B2C);
+  assert.deepEqual([unfinished.id, unfinished.again], [mistakes.id, null], "Continue stays");
 });
 
 test("a free account: answers come off the day's 10, a set is cut to what is left, then none starts", () => {
