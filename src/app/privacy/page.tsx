@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PrivacyPage } from "@/components/legal/LegalPages";
 import { privacy } from "@/components/legal/load";
+import { SiteShell } from "@/components/site-shell/SiteShell";
 import { SITE_URL } from "@/data/examCards";
 
 export const metadata: Metadata = {
@@ -11,5 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <PrivacyPage />;
+  return (
+    <SiteShell>
+      <PrivacyPage />
+    </SiteShell>
+  );
 }

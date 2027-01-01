@@ -1,0 +1,28 @@
+/* The landing page's header and footer on the plain public pages. Sticky, so the page below needs no space kept for it. */
+@layer components {
+  .site-shell {
+    --site-header: 64px;
+  }
+
+  .site-shell > .nav {
+    position: sticky;
+    height: var(--site-header);
+    background: var(--color-sky);
+    box-shadow: 0 8px 24px -8px rgb(3 45 96 / 0.25);
+  }
+
+  .site-shell > .nav .nav-wordmark {
+    scale: 0.8235;
+  }
+
+  /* The study guide: a learner has the signed-in menu there, and no footer, as on every signed-in page. */
+  .site-shell:has(> .menu-slot[data-in]) > :is(.nav, .footer) {
+    display: none;
+  }
+
+  @media print {
+    .site-shell > :is(.nav, .footer) {
+      display: none;
+    }
+  }
+}

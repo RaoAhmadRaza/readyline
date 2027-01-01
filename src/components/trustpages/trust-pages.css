@@ -170,7 +170,7 @@
 
   .tp-nav {
     position: sticky;
-    top: 1.5rem;
+    top: calc(var(--site-header) + 1.5rem);
   }
 
   .tp-nav > .tp-label {
@@ -301,7 +301,7 @@
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.015em;
-    scroll-margin-top: 1.5rem;
+    scroll-margin-top: calc(var(--site-header) + 1.5rem);
   }
 
   .tp-h2:focus {
@@ -641,7 +641,7 @@
     padding: 1.25rem 1.5rem;
     font-size: 1.0625rem;
     line-height: 1.6;
-    scroll-margin-top: 1.5rem;
+    scroll-margin-top: calc(var(--site-header) + 1.5rem);
   }
 
   .tp-entry > * + * {
@@ -771,7 +771,7 @@
 
   .tp-fix {
     padding: 1.25rem 1.5rem;
-    scroll-margin-top: 1.5rem;
+    scroll-margin-top: calc(var(--site-header) + 1.5rem);
   }
 
   .tp-fix-head {

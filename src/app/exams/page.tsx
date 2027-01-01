@@ -9,6 +9,7 @@ import { cardOrder, itemListJsonLd } from "@/components/exams/logic";
 import { progressScript } from "@/components/exams/progressScript";
 import { CloudShape } from "@/components/hero/Clouds";
 import { monoBold } from "@/components/reading/font";
+import { SiteShell } from "@/components/site-shell/SiteShell";
 import { EXAMS_SEO, examCards, SITE_URL } from "@/data/examCards";
 
 export const metadata: Metadata = {
@@ -34,31 +35,33 @@ const toScriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\
 export default function ExamsPage() {
   const cards = cardOrder(examCards);
   return (
-    <main className={`exams-page ${monoBold.variable}`}>
-      <div className="exams-clouds" aria-hidden="true">
-        {CLOUDS.map((cloud) => (
-          <CloudShape key={cloud.left + cloud.top} {...cloud} />
-        ))}
-      </div>
-      <div className="exams-col">
-        <header className="exams-head">
-          <p className="exams-eyebrow">Exams</p>
-          <h1 className="exams-title">Pick your exam.</h1>
-          <p className="exams-sub">Start with a free question. No account.</p>
-        </header>
-
-        <div id="exam-cards" className="exams-grid">
-          {cards.map((card) => (
-            <ExamCardView key={card.slug} card={card} />
+    <SiteShell>
+      <main className={`exams-page ${monoBold.variable}`}>
+        <div className="exams-clouds" aria-hidden="true">
+          {CLOUDS.map((cloud) => (
+            <CloudShape key={cloud.left + cloud.top} {...cloud} />
           ))}
         </div>
-        <script dangerouslySetInnerHTML={{ __html: progressScript }} />
-        <BarsGrow target="exam-cards" />
+        <div className="exams-col">
+          <header className="exams-head">
+            <p className="exams-eyebrow">Exams</p>
+            <h1 className="exams-title">Pick your exam.</h1>
+            <p className="exams-sub">Start with a free question. No account.</p>
+          </header>
 
-        <ExamsVoteCard />
-        <p className="exams-notice">Independent. Not affiliated with Salesforce.</p>
-      </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toScriptJson(itemListJsonLd(cards, SITE_URL)) }} />
-    </main>
+          <div id="exam-cards" className="exams-grid">
+            {cards.map((card) => (
+              <ExamCardView key={card.slug} card={card} />
+            ))}
+          </div>
+          <script dangerouslySetInnerHTML={{ __html: progressScript }} />
+          <BarsGrow target="exam-cards" />
+
+          <ExamsVoteCard />
+          <p className="exams-notice">Independent. Not affiliated with Salesforce.</p>
+        </div>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toScriptJson(itemListJsonLd(cards, SITE_URL)) }} />
+      </main>
+    </SiteShell>
   );
 }

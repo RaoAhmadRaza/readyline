@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteShell } from "@/components/site-shell/SiteShell";
 import { UpdatesPage } from "@/components/trustpages/UpdatesPage";
 import { SITE_URL } from "@/data/examCards";
 
@@ -10,5 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <UpdatesPage />;
+  return (
+    <SiteShell>
+      <UpdatesPage />
+    </SiteShell>
+  );
 }
