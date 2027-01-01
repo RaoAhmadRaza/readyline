@@ -135,6 +135,12 @@ describe("the end of a practice set", { concurrency: 2 }, () => {
     await context.close();
   });
 
+  it("the learner's look is added once, by the layout", async () => {
+    const { page, context } = await open("sample-done");
+    assert.equal(await page.locator("[data-look]").count(), 1);
+    await context.close();
+  });
+
   it("stopped early and offline: Continue stays on the page and says why", async () => {
     const { page, context } = await open("sample-review");
     const link = page.getByRole("link", { name: "Continue", exact: true });
