@@ -1,5 +1,6 @@
 import "./guide.css";
 import Link from "next/link";
+import { InlineScript } from "@/components/exam/InlineScript";
 import { CloudShape } from "@/components/hero/Clouds";
 import { monoBold } from "@/components/reading/font";
 import { SITE_URL } from "@/data/examCards";
@@ -49,7 +50,7 @@ export function GuideOverview({ guide }: { guide: Guide }) {
 
   return (
     <main data-guide-root className={`guide-page ${monoBold.variable}`} suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: headScript(guide) }} />
+      <InlineScript code={headScript(guide)} />
       <div className="guide-clouds" aria-hidden="true">
         {CLOUDS.map((cloud) => (
           <CloudShape key={cloud.left + cloud.top} {...cloud} />
@@ -103,14 +104,14 @@ export function GuideOverview({ guide }: { guide: Guide }) {
             </div>
           )}
         </div>
-        <script dangerouslySetInnerHTML={{ __html: fillScript }} />
+        <InlineScript code={fillScript} />
 
         <div className="guide-grid">
           {sections.map((section) => (
             <SectionCard key={section.section} exam={exam.slug} section={section} />
           ))}
         </div>
-        <script dangerouslySetInnerHTML={{ __html: fillScript }} />
+        <InlineScript code={fillScript} />
         <GuideSync exam={exam.slug} sectionOf={guide.sectionOf} sizes={sizes} />
 
         <section className="guide-how" aria-labelledby="guide-how">

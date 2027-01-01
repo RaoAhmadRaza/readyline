@@ -38,6 +38,7 @@ export type CardView =
   | RunningView
   | { kind: "timeUp"; title: string; note: string; href: string }
   | { kind: "free"; href: string }
+  | { kind: "notReady"; title: string }
   | { kind: "none"; title: string; note: string; href: string }
   | NextView;
 

@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { InfoIcon } from "@/components/question/icons";
+import { isExamOpen } from "@/data/exams/open";
 import {
   dontKnowLine,
   EXAM_MARKS,
@@ -52,6 +53,7 @@ export function ResultView({
   guideHref,
   questions,
 }: ResultViewProps) {
+  const isOpen = isExamOpen(slug);
   const root = useRef<HTMLDivElement>(null);
   const check = useFinishedCheck(slug, questions);
   const items = check?.items ?? [];
@@ -139,16 +141,24 @@ export function ResultView({
       </p>
 
       <div data-intro="next" className="result-next">
-        <a href={`/exams/${slug}/plan`} className="result-cta" data-result-cta>
-          Build my study plan{" "}
-          <span aria-hidden="true" className="result-arrow">
-            →
-          </span>
-        </a>
-        <p className="result-cta-sub">
-          Your exam date and free evenings → a day-by-day plan, weak sections
-          first.
-        </p>
+        {isOpen ? (
+          <>
+            <a href={`/exams/${slug}/plan`} className="result-cta" data-result-cta>
+              Build my study plan{" "}
+              <span aria-hidden="true" className="result-arrow">
+                →
+              </span>
+            </a>
+            <p className="result-cta-sub">
+              Your exam date and free evenings → a day-by-day plan, weak sections
+              first.
+            </p>
+          </>
+        ) : (
+          <p className="result-soon">
+            The study plan and practice for this exam are coming soon.
+          </p>
+        )}
         <div className="result-secondary">
           <a href={`/exams/${slug}/check/review`} className="result-pill">
             Review my 10 answers
@@ -164,7 +174,7 @@ export function ResultView({
           How points at risk work →
         </a>
       </div>
-      <StickyCta href={`/exams/${slug}/plan`} />
+      {isOpen && <StickyCta href={`/exams/${slug}/plan`} />}
     </div>
   );
 }

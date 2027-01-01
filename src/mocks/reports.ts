@@ -5,6 +5,7 @@ import { createLimiter } from "@/components/contact/rules";
 import { sectionPage, sectionParams } from "@/components/guide-section/load";
 import type { QuestionPublic } from "@/components/question/types";
 import type { ReportRow, ReportStore } from "@/components/report/server";
+import { agentforceSalesConsultant } from "@/data/exams/agentforce-sales-consultant";
 import { checkExams, checkItems, toPublic } from "./check/bank";
 import { guideAnswerKeys } from "./guideChecks";
 import { publicQuestions, storySample } from "./questions";
@@ -34,6 +35,7 @@ export function notify({ reportId, ref, topicId, reason }: ReportRow) {
 
 const questions: QuestionPublic[] = [
   ...publicQuestions,
+  agentforceSalesConsultant.question1,
   storySample,
   ...checkExams.flatMap((exam) => [...(checkItems(exam, "A") ?? []), ...(checkItems(exam, "B") ?? [])]).map(toPublic),
   ...Object.values(guideAnswerKeys).map(({ question }) => question),

@@ -8,7 +8,7 @@ export function FreeAction() {
   const { signedIn } = useMockSession();
   return (
     <div className="pricing-action">
-      {signedIn ? <p className="pricing-signed-in">You have a free account ✓</p> : <AccountDialog intent="free-account" />}
+      {signedIn ? <p className="pricing-signed-in">You have a free account ✓</p> : <AccountDialog />}
     </div>
   );
 }

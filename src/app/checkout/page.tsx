@@ -4,6 +4,7 @@ import { AppTopBar } from "@/components/app-bar/AppTopBar";
 import { Checkout } from "@/components/checkout/Checkout";
 import { fullDate } from "@/components/checkout/logic";
 import { Look } from "@/components/look/Look";
+import { isExamOpen } from "@/data/exams/open";
 import { products } from "@/data/products";
 import { boughtAccess, confirmingOrder, draftFor, quoteFor } from "@/mocks/checkout/orders";
 import { COUNTRIES, countryName } from "@/mocks/checkout/tax";
@@ -38,7 +39,7 @@ export default async function Page({ searchParams }: PageProps<"/checkout">) {
   });
   const draft = learner && draftFor(learner.id, exams ?? SLUGS);
   const known = typeof country === "string" && countryName(country) ? country : isSample ? SAMPLE_COUNTRY : null;
-  const toPay = catalog.filter(({ slug, until }) => exams?.includes(slug) && !until).map(({ slug }) => slug);
+  const toPay = catalog.filter(({ slug, until }) => exams?.includes(slug) && !until && isExamOpen(slug)).map(({ slug }) => slug);
   const from = draft?.country ?? known;
   const hasQuoteFailed = sampleName === "tax";
   return (

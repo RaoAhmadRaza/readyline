@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AppTopBar } from "@/components/app-bar/AppTopBar";
+import { InlineScript } from "@/components/exam/InlineScript";
 import { LoginCard } from "@/components/login/LoginCard";
 import { savedScript } from "@/components/login/savedScript";
 import { examPages } from "@/data/exams/pages";
@@ -22,7 +23,7 @@ export default async function Page({ searchParams }: PageProps<"/login">) {
       <AppTopBar backHref="/" backLabel="Home" context="Log in" contextNarrow="Log in" />
       <div className="login-main">
         <LoginCard next={next} exams={EXAMS} />
-        <script dangerouslySetInnerHTML={{ __html: savedScript(EXAMS) }} />
+        <InlineScript code={savedScript(EXAMS)} />
       </div>
     </main>
   );

@@ -1,6 +1,7 @@
 // Answer keys for the sample questions. Only the check endpoint imports this; a client import fails the build.
 import "server-only";
 import { codeSamples } from "@/data/codeSamples";
+import { agentforceSalesConsultant } from "@/data/exams/agentforce-sales-consultant";
 import { CODE_ORDER, codeSample, multiSample, q1 } from "./questions";
 import type { AnswerKey } from "./verdict";
 
@@ -41,8 +42,24 @@ const codeAnswer: AnswerKey = {
   guide: { title: "Controllers and routes", href: `${GUIDE}/application-development#controllers-and-routes` },
 };
 
+const salesQ1 = agentforceSalesConsultant.question1;
+// DRAFT, like its question.
+const salesQ1Answer: AnswerKey = {
+  correctOptionIds: ["s3"],
+  reasons: {
+    s1: "It may help later, but nobody knows yet where the extra clicks come from.",
+    s2: "It changes one page before you know which steps slow the reps down.",
+    s3: "Seeing how reps log calls today shows which steps to remove. The tool comes after.",
+    s4: "It adds a task for every call, and may automate a step that reps don't need.",
+  },
+  easyToMixUp: "Each other option can be part of the answer later. First find out what takes the clicks.",
+  source: { title: "Discovery", url: "#", checkedAt: "not yet (draft)" },
+  guide: { title: "Discovery", href: agentforceSalesConsultant.guideHref },
+};
+
 export const answerKeys: Record<string, { question: typeof q1; key: AnswerKey }> = {
   [q1.id]: { question: q1, key: q1Answer },
   [multiSample.id]: { question: multiSample, key: multiAnswer },
   [codeSample.id]: { question: codeSample, key: codeAnswer },
+  [salesQ1.id]: { question: salesQ1, key: salesQ1Answer },
 };

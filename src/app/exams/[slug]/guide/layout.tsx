@@ -1,6 +1,7 @@
 import "@/components/look/look.css";
 import { CONTENT_ID } from "@/components/app-menu/items";
 import { GuideMenu } from "@/components/app-menu/GuideMenu";
+import { InlineScript } from "@/components/exam/InlineScript";
 import { LOOK_KEY } from "@/components/look/lookSettings";
 import { SiteShell } from "@/components/site-shell/SiteShell";
 import { SIGNED_IN_COOKIE } from "@/config/cookies";
@@ -23,7 +24,7 @@ export default async function Layout({ children, params }: LayoutProps<"/exams/[
     <>
       <GuideMenu />
       <span hidden data-look="normal" data-still="false" suppressHydrationWarning />
-      <script dangerouslySetInnerHTML={{ __html: reserveScript }} />
+      <InlineScript code={reserveScript} />
     </>
   );
   return (

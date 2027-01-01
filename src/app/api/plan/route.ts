@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { parseInputs, WEEKDAYS } from "@/components/plan/logic";
 import { GUEST_COOKIE } from "@/data/checks/sessionStore";
-import { getExamPage } from "@/data/exams/pages";
+import { getOpenExam } from "@/data/exams/pages";
 import { guestCheck, guestCookie, guestFrom } from "@/mocks/guest";
 import { buildPlan, MOCK_DELAY_MS } from "@/mocks/plan";
 
@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Send a JSON object." }, { status: 400 });
   }
 
-  const exam = typeof body.exam === "string" ? getExamPage(body.exam) : undefined;
+  const exam = typeof body.exam === "string" ? getOpenExam(body.exam) : undefined;
   if (!exam) return Response.json({ error: "Unknown exam." }, { status: 404 });
   const minutes = typeof body.minutesByWeekday === "object" && body.minutesByWeekday !== null ? body.minutesByWeekday : {};
   const inputs = parseInputs({

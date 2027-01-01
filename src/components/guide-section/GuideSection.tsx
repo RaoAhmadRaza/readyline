@@ -1,5 +1,6 @@
 import "./section.css";
 import Link from "next/link";
+import { InlineScript } from "@/components/exam/InlineScript";
 import { CloudShape } from "@/components/hero/Clouds";
 import { SITE_URL } from "@/data/examCards";
 import { ContentsNav, ContentsSheet } from "./Contents";
@@ -112,7 +113,7 @@ export function GuideSection({ page }: { page: SectionPage }) {
               <p>No marks at risk in your check here. Read it to keep it that way.</p>
             </div>
           </div>
-          <script dangerouslySetInnerHTML={{ __html: riskScript(page) }} />
+          <InlineScript code={riskScript(page)} />
         </div>
 
         <div className="gs-body">

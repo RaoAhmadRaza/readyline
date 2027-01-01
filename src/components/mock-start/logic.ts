@@ -5,6 +5,7 @@ import { daysBetween } from "@/components/plan/logic";
 import { PLAN } from "@/config/plan";
 import { QUESTION_BANK } from "@/config/questionBank";
 import { REFUNDS } from "@/config/refunds";
+import { isExamOpen } from "@/data/exams/open";
 import type { CardView, FinishedRow, MockListInput, MockListView, StartDialogView } from "./types";
 
 const ORDINALS = ["first", "second", "third"];
@@ -65,7 +66,7 @@ function spokenLength(seconds: number) {
   return `${Math.floor(seconds / 60)} minutes${rest ? ` ${rest} seconds` : ""}`;
 }
 
-/** The first that fits: an open mock, no access, none left, the next mock. */
+/** The first that fits: an open mock, an exam without mocks, no access, none left, the next mock. */
 function cardFor(input: MockListInput): CardView {
   const { exam, open, access, started, today, plannedDates, lengthSeconds } = input;
   if (open) {
@@ -75,6 +76,7 @@ function cardFor(input: MockListInput): CardView {
     const name = open.exam.slug === exam.slug ? "Mock" : `${open.exam.name} mock`;
     return { kind: "running", title: `${name} ${open.n} is running.`, href, secondsLeft: open.secondsLeft, asOf: open.asOf };
   }
+  if (!isExamOpen(exam.slug)) return { kind: "notReady", title: "Mocks for this exam aren't ready yet." };
   if (!access) return { kind: "free", href: `/checkout?exam=${exam.slug}` };
   if (started >= QUESTION_BANK.mocks) {
     return {
@@ -101,7 +103,7 @@ export function listView(input: MockListInput): MockListView {
   const { exam, today, finished, access, started, plannedDates } = input;
   const card = cardFor(input);
   const remaining = datesFor(plannedDates, today, Math.max(0, QUESTION_BANK.mocks - started)).map((date, i) => ({ n: started + 1 + i, date }));
-  const later = access ? remaining.slice(card.kind === "next" ? 1 : 0) : [];
+  const later = access && isExamOpen(exam.slug) ? remaining.slice(card.kind === "next" ? 1 : 0) : [];
   return {
     card,
     finished: finished

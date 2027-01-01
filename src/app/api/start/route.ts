@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { parseInputs, WEEKDAYS } from "@/components/plan/logic";
 import { SESSION_COOKIE } from "@/config/cookies";
-import { getExamPage } from "@/data/exams/pages";
+import { getOpenExam } from "@/data/exams/pages";
 import { makeAccountPlan } from "@/mocks/accountPlan";
 import { accountForSession } from "@/mocks/auth";
 import { examCookie } from "@/mocks/learner";
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   if (typeof body !== "object" || body === null) return answer(400, { error: "Send a JSON object." });
   const { exam: slug, check, examDate, minutesByWeekday, timeZone, today } = body as Record<string, unknown>;
 
-  const exam = typeof slug === "string" ? getExamPage(slug) : undefined;
+  const exam = typeof slug === "string" ? getOpenExam(slug) : undefined;
   if (!exam) return answer(404, { error: "Unknown exam." });
   const minutes = (typeof minutesByWeekday === "object" ? minutesByWeekday : null) as Record<string, unknown> | null;
   const inputs = parseInputs({

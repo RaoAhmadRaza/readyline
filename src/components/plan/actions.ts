@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { GUEST_COOKIE } from "@/data/checks/sessionStore";
-import { getExamPage } from "@/data/exams/pages";
+import { getOpenExam } from "@/data/exams/pages";
 import { guestCheck, guestCookie, guestFrom } from "@/mocks/guest";
 import { buildPlan } from "@/mocks/plan";
 import { inputsFromForm, type PlanErrors, type PlanInputs } from "./logic";
@@ -15,7 +15,7 @@ export type PlanActionState = { values: PlanInputs | null; errors: PlanErrors | 
  * only for a real form post: it validates on the server, then re-renders with the errors or goes to the plan.
  */
 export async function planAction(_previous: PlanActionState, form: FormData): Promise<PlanActionState> {
-  const exam = getExamPage(String(form.get("exam") ?? ""));
+  const exam = getOpenExam(String(form.get("exam") ?? ""));
   if (!exam) redirect("/exams");
   const values = inputsFromForm((name) => {
     const value = form.get(name);

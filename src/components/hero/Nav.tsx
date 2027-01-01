@@ -1,3 +1,4 @@
+import { InlineScript } from "@/components/exam/InlineScript";
 import { SIGNED_IN_COOKIE } from "@/config/cookies";
 import { CartButton } from "../cart/CartButton";
 import { SignedInMark } from "./SignedInMark";
@@ -18,7 +19,7 @@ const PILL = "pill h-12 px-7 text-[22px] max-md:px-4 max-md:text-base max-[22.43
 export const Nav = ({ startHref }: { startHref: string }) => (
   <header data-nav data-group="nav" className="nav">
     <SignedInMark />
-    <script dangerouslySetInnerHTML={{ __html: markScript }} />
+    <InlineScript code={markScript} />
     <div className="nav-inner">
       <a href="#top" data-intro data-nav-item className="nav-wordmark">
         Readyline

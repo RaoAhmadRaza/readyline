@@ -9,6 +9,7 @@ import { AlertIcon, CheckIcon } from "@/components/contact/icons";
 import { ChevronUpIcon } from "@/components/mock-exam/icons";
 import { getSnapshot, noteFailure, ONLINE, serverError, subscribe } from "@/components/offline/connection";
 import { Spinner } from "@/components/question/icons";
+import { isExamOpen } from "@/data/exams/open";
 import { EmailFirst } from "./EmailFirst";
 import { ACCESS_LENGTH, checkoutPath, COMPANY_LIMITS, inWords, money, NO_COMPANY, NOTICE, PAYMENT_COMPANY, readCompany, REFUND_LINE, WHAT_YOU_GET } from "./logic";
 import type { Company, Country, Draft, OrderItem, Quote } from "./types";
@@ -51,7 +52,8 @@ export function Checkout(props: Props) {
   const isLoaded = useIsLoaded();
   const wanted = props.exams ?? cart.items.map(({ slug }) => slug);
   const chosen = props.catalog.filter(({ slug }) => wanted.includes(slug));
-  const items = chosen.filter(({ until }) => until === null);
+  const items = chosen.filter(({ slug, until }) => until === null && isExamOpen(slug));
+  const closed = chosen.filter(({ slug, until }) => until === null && !isExamOpen(slug));
   const owned = chosen.filter(({ until }) => until !== null);
   const isWaiting = props.exams === null && !isLoaded;
   return (
@@ -61,13 +63,21 @@ export function Checkout(props: Props) {
         {isWaiting ? (
           <div className="checkout-card checkout-waiting-cart" aria-busy="true" />
         ) : items.length > 0 ? (
-          <Order {...props} key={items.map(({ slug }) => slug).join()} items={items} owned={owned} />
+          <Order {...props} key={items.map(({ slug }) => slug).join()} items={items} owned={owned} closed={closed} />
         ) : owned.length > 0 ? (
           <section className="checkout-card checkout-message">
             <h2>{owned.length === 1 ? `You already have this until ${owned[0].until}.` : "You already have these."}</h2>
             {owned.length > 1 && owned.map(({ slug, name, until }) => <p key={slug}>{`${name}, until ${until}`}</p>)}
             <Link href="/home" prefetch={false} className="checkout-button">
               Go to home
+            </Link>
+          </section>
+        ) : closed.length > 0 ? (
+          <section className="checkout-card checkout-message">
+            <h2>{inWords(closed.map(({ name }) => name))}: coming soon.</h2>
+            <p>You can&apos;t buy it yet. Question 1 and the 10-question check are free.</p>
+            <Link href={`/exams/${closed[0].slug}`} prefetch={false} className="checkout-button">
+              Go to the exam page
             </Link>
           </section>
         ) : (
@@ -84,9 +94,9 @@ export function Checkout(props: Props) {
   );
 }
 
-type OrderProps = Omit<Props, "catalog" | "exams"> & { items: OrderItem[]; owned: Props["catalog"] };
+type OrderProps = Omit<Props, "catalog" | "exams"> & { items: OrderItem[]; owned: Props["catalog"]; closed: OrderItem[] };
 
-function Order({ items, owned, currency, countries, quote: firstQuote, hasQuoteFailed, isGuest, draft, isSample, ...props }: OrderProps) {
+function Order({ items, owned, closed, currency, countries, quote: firstQuote, hasQuoteFailed, isGuest, draft, isSample, ...props }: OrderProps) {
   const router = useRouter();
   const exams = items.map(({ slug }) => slug);
   const [country, setCountry] = useState(draft?.country ?? props.country);
@@ -208,6 +218,9 @@ function Order({ items, owned, currency, countries, quote: firstQuote, hasQuoteF
         {isGuest && <EmailFirst next={checkoutPath(exams, country)} isOffline={isOffline} inputRef={email} />}
         {owned.map(({ slug, name, until }) => (
           <p key={slug} className="checkout-notice">{`You already have ${name} until ${until}, so it isn't in this order.`}</p>
+        ))}
+        {closed.map(({ slug, name }) => (
+          <p key={slug} className="checkout-notice">{`${name} is coming soon, so it isn't in this order.`}</p>
         ))}
         <ul className="checkout-items">
           {items.map(({ slug, name, cents }) => (

@@ -430,46 +430,44 @@ describe("first set-up", { concurrency: 4 }, () => {
     assert.equal(await page.evaluate(() => document.activeElement.value), SLUG);
     assert.ok(await page.locator("#plan-date-error").isVisible());
     assert.equal(await page.locator(".plan-row .plan-error").count(), 7);
-    await page.keyboard.press("ArrowDown");
-    assert.ok(await page.getByRole("radio", { name: /Agentforce Sales Consultant/ }).isChecked(), "arrow keys choose");
+    await page.keyboard.press("Space");
+    assert.ok(await page.getByRole("radio", { name: /B2C Commerce Developer/ }).isChecked(), "the keyboard chooses");
     assert.equal(await page.getByText("Choose your exam.").count(), 0);
     await page.locator(".plan-reveal[data-open] .start-no-check").waitFor();
     await ctx.close();
   });
 
-  test("changing the exam keeps the answers, and a reload too", async () => {
+  test("choosing the exam keeps the answers, and a reload too", async () => {
     const { ctx, page } = await openStart();
     const cards = page.locator(".start-card");
     const size = await cards.first().boundingBox();
     await cards.first().click();
     assert.deepEqual(await cards.first().boundingBox(), size, "choosing doesn't change its size");
     await fillPlan(page);
-    await cards.nth(1).click();
     assert.equal(await page.getByLabel("When is your exam?").inputValue(), dateFromToday(34));
     await page.reload({ waitUntil: "networkidle" });
-    assert.ok(await page.getByRole("radio", { name: /Agentforce/ }).isChecked());
+    assert.ok(await page.getByRole("radio", { name: /B2C Commerce Developer/ }).isChecked());
     assert.equal(await page.getByLabel("When is your exam?").inputValue(), dateFromToday(34));
     await page.getByRole("button", { name: "Make my plan" }).click();
     await page.waitForURL(`${BASE}/home#plan`);
     assert.equal(await page.locator(".hs-page h1").innerText(), PLAN_SAVED);
-    assert.match(await page.locator("#plan .hs-button").getAttribute("href"), /^\/exams\/agentforce-sales-consultant\/practice/);
+    assert.match(await page.locator("#plan .hs-button").getAttribute("href"), /^\/exams\/b2c-commerce-developer\/practice/);
     assert.equal(await page.locator(".menu-toast").count(), 0, "no check, no welcome message");
     await ctx.close();
   });
 
-  test("answers given before the exam is chosen, or before a reload, stay when it changes", async () => {
+  test("answers given before the exam is chosen, or before a reload, stay", async () => {
     const { ctx, page } = await openStart();
     await fillPlan(page);
     await page.reload({ waitUntil: "networkidle" });
-    for (const name of [/B2C Commerce Developer/, /Agentforce/]) {
-      await page.locator(".start-card", { hasText: name }).click();
-      assert.equal(await page.getByLabel("When is your exam?").inputValue(), dateFromToday(34));
-      await page.reload({ waitUntil: "networkidle" });
-    }
+    assert.equal(await page.getByLabel("When is your exam?").inputValue(), dateFromToday(34));
+    await page.locator(".start-card").click();
+    await page.reload({ waitUntil: "networkidle" });
+    assert.equal(await page.getByLabel("When is your exam?").inputValue(), dateFromToday(34));
     await ctx.close();
   });
 
-  test("Back after making a plan: the button works again, and set-up offers only exams without a plan", async () => {
+  test("Back after making a plan: the button works again, and an exam that isn't open says so", async () => {
     const { ctx, page } = await openStart();
     await page.locator(".start-card").first().click();
     await fillPlan(page);
@@ -480,7 +478,8 @@ describe("first set-up", { concurrency: 4 }, () => {
     assert.equal(await page.locator(".plan-submit:visible").getAttribute("aria-busy"), null);
     assert.match(await page.locator(".plan-submit:visible").innerText(), /Make my plan/);
     await go(page, `/start?exam=${OTHER}`);
-    assert.deepEqual(await page.locator('input[name="exam"]').evaluateAll((radios) => radios.map((radio) => radio.value)), [OTHER]);
+    await page.getByText("The study plan and practice for Agentforce Sales Consultant aren't ready yet.").waitFor();
+    assert.equal(await page.locator('input[name="exam"]').count(), 0);
     await ctx.close();
   });
 

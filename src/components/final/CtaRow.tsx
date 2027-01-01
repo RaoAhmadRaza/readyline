@@ -1,5 +1,6 @@
 import { Fragment, useRef } from "react";
 import type { Exam } from "@/data/exams";
+import { isExamOpen } from "@/data/exams/open";
 import { formatPrice, products } from "@/data/products";
 import { addToCart, openCart, useCart } from "../cart/cartStore";
 import { flyToCart } from "../cart/flyToCart";
@@ -63,7 +64,7 @@ export const CtaRow = ({ exam }: { exam: Exam }) => (
       </div>
       <div data-rise className="final-cta-slot">
         <div data-magnetic="12">
-          <BuyButton exam={exam} />
+          {isExamOpen(exam.slug) ? <BuyButton exam={exam} /> : <p className="pill final-cta final-buy final-soon">Coming soon</p>}
         </div>
       </div>
     </div>

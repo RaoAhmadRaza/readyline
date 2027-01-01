@@ -2,6 +2,7 @@ import "@/components/hero/fan.css";
 import "@/components/shop/covers.css";
 import "@/components/exams/exams.css";
 import type { Metadata } from "next";
+import { InlineScript } from "@/components/exam/InlineScript";
 import { BarsGrow } from "@/components/exams/BarsGrow";
 import { ExamCardView } from "@/components/exams/ExamCardView";
 import { ExamsVoteCard } from "@/components/exams/ExamsVoteCard";
@@ -54,7 +55,7 @@ export default function ExamsPage() {
               <ExamCardView key={card.slug} card={card} />
             ))}
           </div>
-          <script dangerouslySetInnerHTML={{ __html: progressScript }} />
+          <InlineScript code={progressScript} />
           <BarsGrow target="exam-cards" />
 
           <ExamsVoteCard />

@@ -191,6 +191,11 @@
     font-size: 34px;
   }
 
+  .shop .shop-soon {
+    background: var(--color-pale-blue);
+    pointer-events: none;
+  }
+
   .shop-add-icon {
     position: relative;
     display: block;
