@@ -13,10 +13,11 @@ export type PlanInfo = {
   timeZone: string;
 };
 
+/** One exam of one receipt: each is bought, counted and refunded on its own. */
 export type RefundFacts = {
   receipt: string;
-  exams: string[];
-  totalCents: number;
+  exam: { slug: string; name: string };
+  cents: number;
   currency: string;
   paidOn: string;
   mocksStarted: number;
@@ -35,7 +36,9 @@ export type AccountFacts = {
   /** The last paid access of each exam, ended or not. */
   access: { exam: string; until: string }[];
   receipts: { id: string; date: string; totalCents: number; currency: string }[];
-  /** The purchases a refund could be about, newest first. */
+  /** An open exam that this learner can still buy. */
+  hasMoreExams: boolean;
+  /** The exams a refund could be about, newest purchase first. */
   refunds: RefundFacts[];
   /** The sample that is shown, on a development server only. */
   sample: string | null;
@@ -43,6 +46,7 @@ export type AccountFacts = {
 
 export type RefundView = {
   receipt: string;
+  exam: { slug: string; name: string };
   /** "open": possible. "closed": not any more, with the reason. "requested": asked for already. */
   state: "open" | "closed" | "requested";
   /** On the page. */
@@ -52,8 +56,8 @@ export type RefundView = {
   verdict: string;
   facts: string;
   money: string;
-  /** Named only when there is more than one purchase. */
-  exams: string | null;
+  /** Whether the row has to say which exam it is about. */
+  isNamed: boolean;
 };
 
 export type AccessView = { value: string; note: string };
@@ -68,6 +72,7 @@ export type AccountView = {
   isFree: boolean;
   access: AccessView[];
   receipts: { id: string; date: string; money: string }[];
+  hasMoreExams: boolean;
   refunds: RefundView[];
   sample: string | null;
 };

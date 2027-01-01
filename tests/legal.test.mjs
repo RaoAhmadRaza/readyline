@@ -41,7 +41,7 @@ function sources(dir = path.join(ROOT, "src")) {
 test("the terms summary's numbers are the product's: 12 months, 14 days, two mocks", () => {
   const summary = summaryOf("terms", TERMS_VALUES);
   assert.equal(PRICING.accessMonths, 12);
-  assert.match(summary, new RegExp(`One payment gives ${PRICING.accessMonths} months of access to one exam\\. Nothing renews\\.`));
+  assert.match(summary, new RegExp(`Each exam you buy gives ${PRICING.accessMonths} months of access to that exam\\. Nothing renews\\.`));
   assert.match(summary, new RegExp(`Refunds: ${REFUNDS.windowDays} days, if you started fewer than two mocks\\.`));
   assert.equal(REFUNDS.mockLimit, 2);
   assert.match(summary, /not affiliated with Salesforce/);

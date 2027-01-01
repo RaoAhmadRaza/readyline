@@ -7,13 +7,13 @@ const holder = globalThis as typeof globalThis & { __rlRefunds?: Map<string, Req
 const requests = (holder.__rlRefunds ??= new Map());
 
 /** The sample learners share one receipt number, so the account is part of the key; each sample has requests of its own. */
-const keyOf = (accountId: string, receipt: string, sample: string | null) => [accountId, receipt, sample ?? ""].join("|");
+const keyOf = (accountId: string, receipt: string, product: string, sample: string | null) => [accountId, receipt, product, sample ?? ""].join("|");
 
-export const isRefundRequested = (accountId: string, receipt: string, sample: string | null) => requests.has(keyOf(accountId, receipt, sample));
+export const isRefundRequested = (accountId: string, receipt: string, product: string, sample: string | null) => requests.has(keyOf(accountId, receipt, product, sample));
 
 /** Asking twice changes nothing. */
-export function keepRefundRequest(accountId: string, receipt: string, sample: string | null, reason: string) {
-  const key = keyOf(accountId, receipt, sample);
+export function keepRefundRequest(accountId: string, receipt: string, product: string, sample: string | null, reason: string) {
+  const key = keyOf(accountId, receipt, product, sample);
   if (!requests.has(key)) requests.set(key, { reason, at: Date.now() });
 }
 

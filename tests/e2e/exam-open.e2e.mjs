@@ -135,8 +135,7 @@ test("an owner sees their last day on the exam page, and nothing moves", async (
   const owned = await placeOf();
   assert.ok(await price.locator(".exam-cart-note").evaluate((note) => note.scrollHeight <= note.clientHeight + 1));
   await page.goto(`${BASE}/pricing`);
-  await page.locator(".pricing-owned").waitFor();
-  assert.match(await page.locator(".pricing-owned").innerText(), /^You have access until 4 Jan 2028/);
+  await page.getByText("Access until 4 Jan 2028").waitFor();
   await context.clearCookies();
   await page.goto(`${BASE}/exams/${B2C}`, { waitUntil: "networkidle" });
   await price.getByRole("button", { name: "Add to cart" }).waitFor();

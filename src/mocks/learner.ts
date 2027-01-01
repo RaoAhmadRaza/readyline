@@ -8,6 +8,7 @@ import { EXAM_COOKIE, EXAM_COOKIE_MAX_AGE_S, PATH_HEADER, SESSION_COOKIE } from 
 import { examPages, getExamPage } from "@/data/exams/pages";
 import { loginPath, nextPath } from "@/lib/nextPath";
 import { accountForSession, type Account } from "./auth";
+import { lastAccess } from "./checkout/orders";
 import { reviewsDue, SAMPLE_EMAIL } from "./home";
 
 export const examCookie = (slug: string) => ({ name: EXAM_COOKIE, value: slug, sameSite: "lax" as const, path: "/", maxAge: EXAM_COOKIE_MAX_AGE_S });
@@ -18,14 +19,14 @@ export type MenuLearner = {
   email: string;
   /** First letter of the email, upper case. */
   initial: string;
-  /** Exams with a plan or a check. A learner with neither gets every exam, so they can choose one. */
+  /** Exams with a plan, a check or access that was paid. A learner with none of them gets every exam, so they can choose one. */
   exams: { slug: string; shortName: string }[];
   activeExam: string;
   reviewsDue: number;
 };
 
 export function menuLearner(account: Pick<Account, "id" | "email" | "checks" | "plans">, chosenExam?: string): MenuLearner {
-  const own = examPages.filter(({ slug }) => Object.hasOwn(account.plans, slug) || Object.hasOwn(account.checks, slug));
+  const own = examPages.filter(({ slug }) => Object.hasOwn(account.plans, slug) || Object.hasOwn(account.checks, slug) || lastAccess(account, slug) !== null);
   const exams = (own.length > 0 ? own : examPages).map(({ slug, shortName }) => ({ slug, shortName }));
   const latest = Object.keys(account.plans).at(-1) ?? Object.keys(account.checks).at(-1);
   const active = [chosenExam, latest].find((slug) => exams.some((exam) => exam.slug === slug)) ?? exams[0].slug;

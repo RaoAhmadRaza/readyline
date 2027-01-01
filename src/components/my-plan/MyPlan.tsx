@@ -253,7 +253,9 @@ function Saved({ view, closedId }: { view: SavedView; closedId?: string }) {
       {/* PROPOSAL: the words are docs/screens/22-my-plan.md's. */}
       {view.state === "plan" && view.isFree && (
         <section aria-label="Full access" className="my-plan-card my-plan-access">
-          <p>With full access: every practice question and {QUESTION_BANK.mocks} mocks.</p>
+          <p>
+            With full access to {exam.name}: every practice question and {QUESTION_BANK.mocks} mocks.
+          </p>
           <GoLink href={checkoutPath([exam.slug])} className="pp-pill pp-pill-outline">
             See full access
           </GoLink>

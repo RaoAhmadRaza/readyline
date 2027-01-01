@@ -7,7 +7,7 @@ export type PlanId = "guest" | "free" | "full";
 export const plans = [
   { id: "guest", name: "Guest", note: "no sign-up" },
   { id: "free", name: "Free account", note: "email sign-in · no card" },
-  { id: "full", name: "Full access, one exam", note: "one payment · 12 months access · no renewal · tax shown before you pay" },
+  { id: "full", name: "Full access", note: "12 months for each exam · no renewal · tax shown before you pay" },
 ] as const satisfies readonly { id: PlanId; name: string; note: string }[];
 
 export const features: ({ label: string } & Record<PlanId, FeatureValue>)[] = [
@@ -30,7 +30,11 @@ export const keyLines: Record<PlanId, string[]> = {
 };
 
 export const priceFaq = [
-  { q: "Is there a subscription?", a: "No. One payment, 12 months, then it simply ends. Nothing renews." },
+  {
+    q: "Do I pay for each exam?",
+    a: "Yes. Each exam has its own price. Add the ones you want to your cart and pay their total once. You can add another exam later.",
+  },
+  { q: "Is there a subscription?", a: "No. You pay once for an exam and have it for 12 months. Then it simply ends. Nothing renews." },
   {
     q: "Why not lifetime access?",
     a: "Exams change. We'd rather promise 12 months of up-to-date questions than lifetime of stale ones.",
@@ -44,7 +48,7 @@ export const priceFaq = [
 export const PRICE_CONFIRMED = false;
 
 export const PRICING_SEO = {
-  title: "Pricing: one payment, 12 months, no renewal | Readyline",
+  title: "Pricing: pay once per exam, 12 months, no renewal | Readyline",
   description:
     "Start free. Pay once per exam for 12 months of full mocks, all practice questions and the ready verdict. No subscription, no renewal.",
 };

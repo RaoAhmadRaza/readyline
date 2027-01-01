@@ -8,14 +8,14 @@ import { formatPrice, products } from "@/data/products";
 import { FreeAction } from "./FreeAction";
 import { FullControls } from "./FullControls";
 import { ReceiptIcon, ShieldReturnIcon } from "./icons";
-import { onePrice } from "./logic";
+import { priceOfOne } from "./logic";
 import { PriceFaq } from "./PriceFaq";
 import { Value } from "./Value";
 
-const { price, currency } = onePrice(products);
+const PRICE = priceOfOne(products, formatPrice);
 const SHOW_TBC = !PRICE_CONFIRMED && process.env.NODE_ENV !== "production";
 if (!PRICE_CONFIRMED) {
-  console.warn(`[pricing] The price ${formatPrice(price, currency)} is not confirmed (PRICE_CONFIRMED in src/data/pricing.ts). Confirm it before launch.`);
+  console.warn(`[pricing] The price ${PRICE} is not confirmed (PRICE_CONFIRMED in src/data/pricing.ts). Confirm it before launch.`);
 }
 
 /** Four faint, still clouds in the top band. */
@@ -60,8 +60,8 @@ function PlanCard({ plan }: { plan: (typeof plans)[number] }) {
           {plan.name}
         </h2>
         <p className="pricing-price">
-          {isFull ? formatPrice(price, currency) : "$0"}
-          {isFull && <span className="pricing-once">once</span>}
+          {isFull ? PRICE : "$0"}
+          {isFull && <span className="pricing-once">per exam, once</span>}
           {isFull && SHOW_TBC && <span className="pricing-tbc">Price TBC</span>}
         </p>
         <p className="pricing-note">{plan.note}</p>
@@ -97,8 +97,8 @@ export function PricingPage() {
       <div className="pricing-col">
         <header className="pricing-top">
           <p className="pricing-eyebrow">Pricing</p>
-          <h1 className="pricing-title">One payment. Twelve months. No renewal.</h1>
-          <p className="pricing-sub">Start free. Pay only when you want the full mocks and the ready verdict.</p>
+          <h1 className="pricing-title">Pay once per exam. No renewal.</h1>
+          <p className="pricing-sub">Start free. Add one exam or several when you want the full mocks and the ready verdict.</p>
         </header>
 
         <div className="pricing-cards">
@@ -144,7 +144,7 @@ export function PricingPage() {
           <ShieldReturnIcon className="pricing-refund-icon" />
           <div>
             <h2 id="pricing-refund">Refund rule</h2>
-            <p>Full refund within 14 days if you started fewer than two mocks. Ask from your account or email us.</p>
+            <p>Full refund within 14 days if you started fewer than two mocks. It counts for each exam on its own. Ask from your account or email us.</p>
             <Link href="/refunds" className="pricing-link">
               Refund details <span aria-hidden="true">→</span>
             </Link>
@@ -153,7 +153,7 @@ export function PricingPage() {
 
         <div className="pricing-employer">
           <ReceiptIcon className="pricing-employer-icon" />
-          <p>Your employer paying? The receipt shows our company details and your exam. Team plans come later.</p>
+          <p>Your employer paying? The receipt shows our company details and your exams. Team plans come later.</p>
         </div>
 
         <section className="pricing-faq" aria-labelledby="pricing-faq">

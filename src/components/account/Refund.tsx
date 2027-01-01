@@ -33,7 +33,7 @@ function Ask({ of, refund, sending, onSent }: AskProps) {
     event.preventDefault();
     void run(
       async () => {
-        await sendJson("POST", "/api/account/refund", { ...of, receipt: refund.receipt, reason });
+        await sendJson("POST", "/api/account/refund", { ...of, receipt: refund.receipt, product: refund.exam.slug, reason });
         onSent();
         router.refresh();
       },
@@ -52,7 +52,7 @@ function Ask({ of, refund, sending, onSent }: AskProps) {
         What went wrong? <span>(optional)</span>
       </label>
       <textarea id="account-reason" className="app-dialog-field" rows={3} maxLength={REASON_LIMIT} value={reason} onChange={(event) => setReason(event.target.value)} />
-      <p className="app-dialog-soft account-money">{refund.money} goes back to the card you paid with. Full access ends when the refund is issued.</p>
+      <p className="app-dialog-soft account-money">{refund.money} goes back to the card you paid with. Full access to {refund.exam.name} ends when the refund is issued.</p>
       <SendTrouble isOffline={isOffline} hasFailed={hasFailed} offline="Connect to send your request." failed="Couldn't send your request. Try again." />
       <div className="app-dialog-choices">
         <button type="submit" className="app-dialog-button" data-mint="" aria-busy={isSending} aria-disabled={isOffline || undefined}>
@@ -63,7 +63,7 @@ function Ask({ of, refund, sending, onSent }: AskProps) {
   );
 }
 
-/** One purchase: whether a refund is possible, why not, and the dialog that asks for it. */
+/** One exam that was bought: whether a refund is possible, why not, and the dialog that asks for it. */
 export function Refund({ of, refund }: { of: PlanOf; refund: RefundView }) {
   const sending = useSending();
   const [isOpen, setIsOpen] = useState(false);
@@ -79,10 +79,10 @@ export function Refund({ of, refund }: { of: PlanOf; refund: RefundView }) {
     <>
       <Row
         name="Refund"
-        hint={isRequested ? REPLY : refund.exams}
+        hint={[refund.isNamed && `${refund.exam.name}.`, isRequested && REPLY].filter(Boolean).join(" ") || null}
         action={
           // The dialog stays open after sending, and its focus must have a button to go back to.
-          !isRequested || isOpen ? <RowButton isLong label={isOpenRefund ? "Request a refund" : "See details"} what={refund.exams ? `${about} for ${refund.exams}`.trim() : about} onClick={() => setIsOpen(true)} /> : null
+          !isRequested || isOpen ? <RowButton isLong label={isOpenRefund ? "Request a refund" : "See details"} what={refund.isNamed ? `${about} for ${refund.exam.name}`.trim() : about} onClick={() => setIsOpen(true)} /> : null
         }
       >
         {isRequested ? REQUEST_SENT : refund.line}

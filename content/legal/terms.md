@@ -8,7 +8,7 @@ summary: "The rules for using Readyline, in plain words first."
 
 - Readyline is independent and not affiliated with Salesforce.
 - We never promise you will pass.
-- One payment gives {accessMonths} months of access to one exam. Nothing renews.
+- Each exam you buy gives {accessMonths} months of access to that exam. Nothing renews.
 - Refunds: {refundDays} days, if you started fewer than {refundMocks} mocks.
 - Our questions are for your own study. Copying or sharing them is not allowed.
 
@@ -26,7 +26,7 @@ You can delete your account at any time. See [Ending an account](#ending).
 
 ## What you get and for how long {#access}
 
-Each purchase gives you everything listed for one exam on the [pricing page](/pricing), for {accessMonths} months from the day you pay. Then access ends. Nothing renews, and we never charge you again.
+Each exam has its own price. You can buy several at once. Each one gives you everything listed for an exam on the [pricing page](/pricing), for {accessMonths} months from the day you pay. Then access ends. Nothing renews, and we never charge you again.
 
 ::access-card::
 

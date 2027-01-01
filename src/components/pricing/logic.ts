@@ -9,23 +9,13 @@ export function valueKind(value: boolean | string): ValueKind {
   return value === "Preview" || value === "Samples" ? "pill" : "text";
 }
 
-/** The exam the picker starts on: the one the visitor last chose, if it is sold; otherwise the first product. */
-export const pickerDefault = (chosen: string | null | undefined, sold: readonly string[]) =>
-  chosen && sold.includes(chosen) ? chosen : sold[0];
+type Priced = { price: number; currency: string };
 
-export const priceInWords = (amount: number) => `${amount} ${amount === 1 ? "dollar" : "dollars"}`;
-
-/** The full-access button's accessible name. It starts with the visible label, so voice control ("click Add to cart") works. */
-export const cartLabel = (name: string, amount: number, isInCart: boolean) =>
-  isInCart ? `In your cart: ${name}. Open cart.` : `Add to cart: ${name} full access, ${priceInWords(amount)}`;
-
-/** The page states one price everywhere; it fails the build if the products stop agreeing. */
-export function onePrice(products: readonly { price: number; currency: string }[]) {
-  const [first] = products;
-  if (!first || products.some(({ price, currency }) => price !== first.price || currency !== first.currency)) {
-    throw new Error("Pricing: every exam must have the same price and currency (one price everywhere).");
-  }
-  return { price: first.price, currency: first.currency };
+/** "$24" when every exam costs the same, else "From $19". Each exam has its own price: the cart adds them up. */
+export function priceOfOne(products: readonly Priced[], format: (amount: number, currency: string) => string) {
+  const [cheapest] = products.toSorted((a, b) => a.price - b.price);
+  const isSame = products.every(({ price }) => price === cheapest.price);
+  return `${isSame ? "" : "From "}${format(cheapest.price, cheapest.currency)}`;
 }
 
 /** "2027-12-21" → "21 Dec 2027". */

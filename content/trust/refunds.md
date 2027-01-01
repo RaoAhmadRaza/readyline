@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-29
+updated: 2027-01-01
 eyebrow: "Refunds"
 title: "Refunds."
 summary: "Full refund within {windowDays} days if you started fewer than {mockLimit} mocks."
@@ -10,6 +10,8 @@ summary: "Full refund within {windowDays} days if you started fewer than {mockLi
 > Full refund within {windowDays} days of paying, if you started fewer than {mockLimit} full mocks.
 
 "Started a mock" means you pressed "Start the clock" on it.
+
+Bought more than one exam? The rule counts for each exam on its own, and you can ask for one of them back.
 
 ## How to ask {#ask}
 
@@ -25,7 +27,7 @@ We reply within {replyTime}. The money goes back to the card you paid with; your
 
 ## Your access {#access}
 
-Full access ends when the refund is issued.
+Full access to that exam ends when the refund is issued.
 
 ## Outside the rule {#outside}
 

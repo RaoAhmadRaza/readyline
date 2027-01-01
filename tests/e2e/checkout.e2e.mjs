@@ -114,7 +114,7 @@ describe("the whole path", () => {
     await toPayment(page);
     await page.getByRole("button", { name: "Pay", exact: true }).click();
     await heading(page, "You're in.").waitFor();
-    await page.getByRole("link", { name: "Go to home" }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "Set up my plan" }).getAttribute("href"), `/start?exam=${EXAM}`);
     assert.equal((await mock()).status(), 201);
     await page.goto(CHECKOUT);
     await page.getByRole("heading", { name: /^You already have this until \d+ \w+ \d{4}\.$/ }).waitFor();

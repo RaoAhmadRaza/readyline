@@ -95,7 +95,7 @@ describe("what the page says", () => {
 
   it("the other states", async () => {
     const { context, page } = await open("free");
-    await page.getByText("With full access: every practice question and 3 mocks.").waitFor();
+    await page.getByText("With full access to B2C Commerce Developer: every practice question and 3 mocks.").waitFor();
     assert.match(await page.getByRole("link", { name: "See full access" }).getAttribute("href"), /^\/checkout\?exam=b2c/);
     assert.equal(await page.locator(".my-plan").getByText(/^Mock \d$/).count(), 0);
     await go(page, "last-days");

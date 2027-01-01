@@ -1,5 +1,5 @@
 // The Account page's rules and words (screen 23). Pure, so tests load it.
-import { fullDate, inWords, money, REFUND_LINE } from "@/components/checkout/logic";
+import { fullDate, money, REFUND_LINE } from "@/components/checkout/logic";
 import { daysBetween, WEEKDAYS, type MinutesByDay } from "@/components/plan/logic";
 import { REFUNDS } from "@/config/refunds";
 import { addDays } from "@/lib/planBuilder";
@@ -28,14 +28,15 @@ const boughtAgo = (days: number) => (days === 0 ? "Bought today." : days === 1 ?
 
 /** The refund rule of src/config/refunds.ts for one purchase. The page, the dialog and the server all use this answer. */
 export function refundView(refund: RefundFacts, today: string, isOnly = true): RefundView {
-  const { receipt, paidOn, mocksStarted, isRequested, totalCents, currency, exams } = refund;
+  const { receipt, exam, paidOn, mocksStarted, isRequested, cents, currency } = refund;
   const days = daysBetween(paidOn, today);
   const lastDay = dayAndMonth(addDays(paidOn, REFUNDS.windowDays), today);
   const base = {
     receipt,
+    exam,
     facts: `${boughtAgo(days)} ${count(mocksStarted, "mock")} started.`,
-    money: money(totalCents, currency),
-    exams: isOnly ? null : inWords(exams),
+    money: money(cents, currency),
+    isNamed: !isOnly,
   };
   if (isRequested) return { ...base, state: "requested", line: REQUEST_SENT, note: REPLY, verdict: REQUEST_SENT };
   const why =
@@ -48,14 +49,14 @@ export function refundView(refund: RefundFacts, today: string, isOnly = true): R
   return { ...base, state: "open", line: `You can ask for a refund until ${lastDay}.`, note: null, verdict: "Yes, a refund is possible." };
 }
 
-/** The newest purchase always says where it stands. Older ones only while there is something to do or wait for. */
+/** The newest purchase of each exam always says where it stands. Older ones only while there is something to do or wait for. */
 function refundViews(refunds: RefundFacts[], today: string) {
   const views = refunds.map((refund) => refundView(refund, today, refunds.length === 1));
-  return views.filter(({ state }, i) => i === 0 || state !== "closed");
+  return views.filter(({ exam, state }, i) => views.findIndex((other) => other.exam.slug === exam.slug) === i || state !== "closed");
 }
 
 export function accountView(facts: AccountFacts): AccountView {
-  const { email, newEmail, exam, today, plan, settings, access, receipts, refunds, sample } = facts;
+  const { email, newEmail, exam, today, plan, settings, access, receipts, hasMoreExams, refunds, sample } = facts;
   return {
     email,
     newEmail,
@@ -76,6 +77,7 @@ export function accountView(facts: AccountFacts): AccountView {
         : { value: name, note: `Ends ${fullDate(until)}. It does not renew.` },
     ),
     receipts: receipts.map(({ id, date, totalCents, currency }) => ({ id, date: fullDate(date), money: money(totalCents, currency) })),
+    hasMoreExams,
     refunds: refundViews(refunds, today),
     sample,
   };

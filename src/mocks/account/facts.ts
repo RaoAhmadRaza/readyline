@@ -2,8 +2,11 @@
 import "server-only";
 import { refundView } from "@/components/account/logic";
 import type { AccountFacts, RefundFacts } from "@/components/account/types";
+import { paidFor } from "@/components/checkout/logic";
+import { isExamOpen } from "@/data/exams/open";
 import { examPages } from "@/data/exams/pages";
 import type { ExamPageData } from "@/data/exams/types";
+import { products } from "@/data/products";
 import { deleteAccount, waitingEmail, type Account } from "@/mocks/auth";
 import { lastAccess, receiptsOf } from "@/mocks/checkout/orders";
 import { forgetOutcomes } from "@/mocks/exam-day/answers";
@@ -83,20 +86,23 @@ export function accountFacts(account: Learner, exam: ExamPageData, sample: strin
   });
   const receipts = chosen?.isFree ? [] : receiptsOf(account);
   const isActive = (slug: string) => access.some((one) => one.slug === slug && one.until >= today);
-  const refunds = receipts
-    .filter(({ items }) => items.some(({ slug }) => isActive(slug)))
-    .map(({ id, date, items, totalCents, currency }): RefundFacts => {
-      const exams = examPages.filter(({ slug }) => items.some((item) => item.slug === slug));
-      return {
-        receipt: id,
-        exams: exams.map(({ shortName }) => shortName),
-        totalCents,
-        currency,
-        paidOn: date,
-        mocksStarted: sample ? mocksStarted : exams.reduce((sum, page) => sum + mocksSince(account, page, date), 0),
-        isRequested: chosen?.isRequested === true || isRefundRequested(account.id, id, sample),
-      };
-    });
+  const refunds = receipts.flatMap((receipt) =>
+    receipt.items.flatMap(({ slug }): RefundFacts[] => {
+      const page = examPages.find((one) => one.slug === slug);
+      if (!page || !isActive(slug)) return [];
+      return [
+        {
+          receipt: receipt.id,
+          exam: { slug, name: page.shortName },
+          cents: paidFor(receipt, slug),
+          currency: receipt.currency,
+          paidOn: receipt.date,
+          mocksStarted: sample ? mocksStarted : mocksSince(account, page, receipt.date),
+          isRequested: chosen?.isRequested === true || isRefundRequested(account.id, receipt.id, slug, sample),
+        },
+      ];
+    }),
+  );
   return {
     email: account.email,
     newEmail: waitingEmail(account.id) ?? chosen?.newEmail ?? null,
@@ -111,6 +117,7 @@ export function accountFacts(account: Learner, exam: ExamPageData, sample: strin
     settings: settingsOf(account.id),
     access: access.map(({ exam: name, until }) => ({ exam: name, until })),
     receipts: receipts.map(({ id, date, totalCents, currency }) => ({ id, date, totalCents, currency })),
+    hasMoreExams: products.some(({ slug }) => isExamOpen(slug) && !isActive(slug)),
     refunds,
     sample,
   };
@@ -119,12 +126,12 @@ export function accountFacts(account: Learner, exam: ExamPageData, sample: strin
 // ---- Asking for a refund, and deleting the account ----
 
 /** Checks the rule again: a second mock may have started since the page opened. */
-export function requestRefund(account: Learner, exam: ExamPageData, sample: string | null, receipt: string, reason: string): "requested" | "closed" | "unknown" {
+export function requestRefund(account: Learner, exam: ExamPageData, sample: string | null, { receipt, product }: { receipt: string; product: string }, reason: string): "requested" | "closed" | "unknown" {
   const { refunds, today } = accountFacts(account, exam, sample);
-  const refund = refunds.find((one) => one.receipt === receipt);
+  const refund = refunds.find((one) => one.receipt === receipt && one.exam.slug === product);
   if (!refund) return "unknown";
   const { state } = refundView(refund, today);
-  if (state === "open") keepRefundRequest(account.id, receipt, sample, reason);
+  if (state === "open") keepRefundRequest(account.id, receipt, product, sample, reason);
   return state === "closed" ? "closed" : "requested";
 }
 

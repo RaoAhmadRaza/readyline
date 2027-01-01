@@ -45,6 +45,9 @@ async function open(context) {
 
 const fullSlot = (page) => page.locator('[data-plan="full"] .pricing-action');
 const fullButton = (page) => fullSlot(page).locator("button");
+/** An exam that can be ticked. One that is owned or not open is plain text. */
+const exam = (page, name) => page.getByRole("checkbox", { name: new RegExp(name) });
+const still = (page, name) => page.locator(".pricing-exam[data-still]").filter({ hasText: name });
 /** Signed in, as far as the page can tell, with this answer from the server. */
 async function newOwner(access, options) {
   const context = await newContext(options);
@@ -72,19 +75,21 @@ test("feature rows line up across the three cards at 1024, 1280 and 1440; Full i
   }
 });
 
-test("Add to cart adds the chosen exam; the button then opens the cart", async () => {
+test("ticking an exam puts it in the cart with its own price, and the button shows the total", async () => {
   const context = await newContext();
   const page = await open(context);
-  const button = fullButton(page);
-  assert.equal(await button.getAttribute("aria-label"), `Add to cart: ${B2C} full access, 24 dollars`);
-  const width = (await button.boundingBox()).width;
-  await button.click();
-  assert.equal(await button.getAttribute("aria-label"), `In your cart: ${B2C}. Open cart.`);
-  await page.waitForTimeout(200);
-  assert.equal(await button.locator(".pricing-button-in").evaluate((el) => getComputedStyle(el).opacity), "1");
-  assert.equal((await button.boundingBox()).width, width);
-  assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.getItem("readyline:cart"))), ["b2c-commerce-developer"]);
-  await button.click();
+  const cart = () => page.evaluate(() => JSON.parse(localStorage.getItem("readyline:cart") ?? "[]"));
+  assert.equal(await fullSlot(page).innerText(), "Tick an exam to add it to your cart");
+  assert.equal(await exam(page, B2C).locator(".pricing-exam-price").innerText(), "$24");
+  await exam(page, B2C).click();
+  assert.equal(await exam(page, B2C).getAttribute("aria-checked"), "true");
+  assert.equal(await fullButton(page).innerText(), "View cart · $24");
+  assert.deepEqual(await cart(), ["b2c-commerce-developer"]);
+  await page.keyboard.press("Space");
+  assert.equal(await fullButton(page).count(), 0);
+  assert.deepEqual(await cart(), []);
+  await page.keyboard.press("Space");
+  await fullButton(page).click();
   await page.locator("dialog.cart-drawer[open]").waitFor();
   await context.close();
 });
@@ -92,9 +97,8 @@ test("Add to cart adds the chosen exam; the button then opens the cart", async (
 test("the cart's Checkout button has its mint style and opens the checkout", async () => {
   const context = await newContext();
   const page = await open(context);
-  const button = fullButton(page);
-  await button.click();
-  await button.click();
+  await exam(page, B2C).click();
+  await fullButton(page).click();
   const checkout = page.getByRole("link", { name: "Checkout", exact: true });
   await checkout.waitFor();
   const style = await checkout.evaluate((el) => {
@@ -107,17 +111,13 @@ test("the cart's Checkout button has its mint style and opens the checkout", asy
   await context.close();
 });
 
-test("switching the picker shows the right state for each exam", async () => {
+test("a saved cart is ticked, and an exam that isn't open can't be", async () => {
   const context = await newContext({ storage: { "readyline:cart": JSON.stringify(["b2c-commerce-developer"]) } });
   const page = await open(context);
-  const button = fullButton(page);
-  assert.equal(await button.getAttribute("aria-label"), `In your cart: ${B2C}. Open cart.`);
-  await page.getByRole("radio", { name: new RegExp(AFS) }).click();
-  assert.equal(await page.getByRole("radio", { name: new RegExp(AFS) }).getAttribute("aria-checked"), "true");
-  assert.equal(await button.count(), 0, "an exam that isn't open has no button");
-  assert.equal(await fullSlot(page).innerText(), "Coming soon");
-  await page.keyboard.press("ArrowUp");
-  assert.equal(await button.getAttribute("aria-label"), `In your cart: ${B2C}. Open cart.`);
+  assert.equal(await exam(page, B2C).getAttribute("aria-checked"), "true");
+  assert.equal(await fullButton(page).innerText(), "View cart · $24");
+  assert.equal(await exam(page, AFS).count(), 0);
+  assert.match(await still(page, AFS).innerText(), /Coming soon$/);
   assert.ok((await page.evaluate(() => window.__cls)) < MAX_CLS);
   await context.close();
 });
@@ -125,19 +125,17 @@ test("switching the picker shows the right state for each exam", async () => {
 test("signed in: access until a date for a bought exam, and the free account line, with no shift", async () => {
   const context = await newOwner({ "b2c-commerce-developer": "2027-12-21" });
   const page = await open(context);
-  const owned = page.locator(".pricing-owned");
-  assert.match(await owned.innerText(), /^You have access until 21 Dec 2027/);
-  assert.equal(await owned.getByRole("link", { name: `Go to ${B2C}` }).getAttribute("href"), "/home");
-  assert.equal((await owned.boundingBox()).height, 52);
+  await page.getByText("Access until 21 Dec 2027").waitFor();
+  assert.match(await still(page, B2C).innerText(), /Access until 21 Dec 2027$/);
+  assert.equal(await fullSlot(page).getByRole("link", { name: "Go to home" }).getAttribute("href"), "/home");
+  assert.equal((await fullSlot(page).getByRole("link").boundingBox()).height, 52);
   assert.equal(await page.getByText("You have a free account ✓").isVisible(), true);
   assert.equal(await page.getByRole("button", { name: "Create free account" }).count(), 0);
-  await page.getByRole("radio", { name: new RegExp(AFS) }).click();
-  assert.equal(await fullSlot(page).innerText(), "Coming soon");
   assert.ok((await page.evaluate(() => window.__cls)) < MAX_CLS);
   await context.close();
 });
 
-test("guests never ask who they are; a login that ended, or a server error, leaves the button", async () => {
+test("guests never ask who they are; a login that ended, or a server error, still lets you buy", async () => {
   const guest = await newContext();
   const asked = [];
   guest.on("request", (request) => request.url().endsWith("/api/me") && asked.push(request));
@@ -148,10 +146,10 @@ test("guests never ask who they are; a login that ended, or a server error, leav
   await page.reload();
   await page.waitForFunction(() => !document.cookie.includes("rl_signed_in=1"));
   assert.equal(asked.length, 1);
-  assert.match(await fullButton(page).getAttribute("aria-label"), /^Add to cart/);
+  assert.equal(await exam(page, B2C).count(), 1);
   await guest.close();
   const failing = await newOwner(null);
-  assert.match(await fullButton(await open(failing)).getAttribute("aria-label"), /^Add to cart/);
+  assert.equal(await exam(await open(failing), B2C).count(), 1);
   await failing.close();
 });
 
@@ -226,7 +224,7 @@ test("FAQ: first answer open, and FAQPage data with the same text", async () => 
   const context = await newContext();
   const page = await open(context);
   const triggers = page.locator(".pricing-faq-trigger");
-  assert.equal(await triggers.count(), 5);
+  assert.equal(await triggers.count(), 6);
   assert.equal(await triggers.first().getAttribute("aria-expanded"), "true");
   assert.equal(await triggers.nth(1).getAttribute("aria-expanded"), "false");
   const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
@@ -239,7 +237,7 @@ test("FAQ: first answer open, and FAQPage data with the same text", async () => 
     questions.map((q, i) => ["Question", q.trim(), "Answer", answers[i]]),
   );
   await triggers.nth(1).click();
-  await page.getByText("Exams change.").waitFor();
+  await page.getByText("No. You pay once for an exam").waitFor();
   await context.close();
 });
 
@@ -251,12 +249,12 @@ test("no dark patterns, no Product markup, indexable", async () => {
     assert.doesNotMatch(text, pattern);
   }
   assert.equal(await page.locator("main s, main del, main strike").count(), 0);
-  assert.equal(await page.locator('main input[type="checkbox"]:checked').count(), 0);
+  assert.equal(await page.locator('main [role="checkbox"][aria-checked="true"]').count(), 0, "nothing is ticked for you");
   const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
   assert.equal(scripts.length, 1);
   assert.doesNotMatch(scripts[0], /"Product"|"Offer"|aggregateRating/);
   assert.equal(await page.locator('meta[name="robots"]').count(), 0);
-  assert.equal(await page.title(), "Pricing: one payment, 12 months, no renewal | Readyline");
+  assert.equal(await page.title(), "Pricing: pay once per exam, 12 months, no renewal | Readyline");
   assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"), /\/pricing$/);
   assert.equal(await page.locator("h1").count(), 1);
   await context.close();
@@ -278,12 +276,17 @@ test("axe: no serious or critical violations, with the dialog open too", async (
   await context.close();
 });
 
-test("the access panel fits its slot at 768 px, also for an exam that isn't open", async () => {
-  const context = await newOwner({ "agentforce-sales-consultant": "2027-12-21" }, { viewport: { width: 768, height: 1000 } });
-  const page = await open(context);
-  await page.getByRole("radio", { name: new RegExp(AFS) }).click();
-  const owned = page.locator(".pricing-owned");
-  assert.match(await owned.innerText(), /Access until 21 Dec 2027/);
-  assert.ok(await owned.evaluate((el) => el.scrollHeight <= el.clientHeight + 1), "text overflows the panel");
-  await context.close();
+test("every exam row keeps its words inside at 768 px and on a phone", async () => {
+  for (const width of [768, 375, 320]) {
+    const context = await newOwner({ "b2c-commerce-developer": "2027-12-21" }, { viewport: { width, height: 1000 } });
+    const page = await open(context);
+    await page.getByText("Access until 21 Dec 2027").waitFor();
+    const rows = await page.$$eval(".pricing-exam", (all) => all.map((row) => row.scrollWidth <= row.clientWidth + 1));
+    assert.deepEqual(rows, [true, true], `${width}px`);
+    const inside = await page.$$eval(".pricing-card", (cards) =>
+      cards.every((card) => [...card.querySelectorAll("*")].every((el) => el.getBoundingClientRect().right <= card.getBoundingClientRect().right + 1)),
+    );
+    assert.equal(inside, true, `${width}px: something sticks out of its card`);
+    await context.close();
+  }
 });

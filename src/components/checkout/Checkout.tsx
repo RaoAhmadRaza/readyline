@@ -194,6 +194,7 @@ function Order({ items, owned, closed, currency, countries, quote: firstQuote, h
         <section className="checkout-card">
           <h2 className="checkout-heading">What you get</h2>
           <p className="checkout-exam">{inWords(items.map(({ name }) => name))}</p>
+          {items.length > 1 && <p className="checkout-soft">For each exam:</p>}
           <ul className="checkout-gets">
             {WHAT_YOU_GET.map((line) => (
               <li key={line}>

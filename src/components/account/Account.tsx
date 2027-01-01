@@ -27,7 +27,7 @@ const Card = ({ n, children }: { n: number; children: ReactNode }) => (
 );
 
 function Access({ view }: { view: AccountView }) {
-  const { exam, isFree, access, receipts, refunds, sample } = view;
+  const { exam, isFree, access, receipts, hasMoreExams, refunds, sample } = view;
   return (
     <>
       <dl>
@@ -52,12 +52,17 @@ function Access({ view }: { view: AccountView }) {
           </Row>
         ))}
         {refunds.map((refund) => (
-          <Refund key={refund.receipt} of={{ exam: exam.slug, sample }} refund={refund} />
+          <Refund key={refund.receipt + refund.exam.slug} of={{ exam: exam.slug, sample }} refund={refund} />
         ))}
       </dl>
       {isFree && (
         <Link href={checkoutPath([exam.slug])} prefetch={false} className="account-button" data-mint="">
           See full access
+        </Link>
+      )}
+      {!isFree && hasMoreExams && (
+        <Link href="/pricing" prefetch={false} className="account-button">
+          Add another exam
         </Link>
       )}
     </>

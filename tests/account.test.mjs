@@ -52,10 +52,11 @@ test("a refund that isn't possible says why", () => {
 
 test("asking for a refund checks the rule again, and asking twice changes nothing", () => {
   const account = paid("a3");
-  assert.equal(requestRefund(account, exam, "two-mocks", "RL-2027-0001", ""), "closed");
-  assert.equal(requestRefund(account, exam, null, "RL-2027-9999", ""), "unknown", "someone else's receipt");
-  assert.equal(requestRefund(account, exam, null, "RL-2027-0001", "Not for me"), "requested");
-  assert.equal(requestRefund(account, exam, null, "RL-2027-0001", ""), "requested");
+  assert.equal(requestRefund(account, exam, "two-mocks", { receipt: "RL-2027-0001", product: B2C }, ""), "closed");
+  assert.equal(requestRefund(account, exam, null, { receipt: "RL-2027-9999", product: B2C }, ""), "unknown", "someone else's receipt");
+  assert.equal(requestRefund(account, exam, null, { receipt: "RL-2027-0001", product: "agentforce-sales-consultant" }, ""), "unknown", "an exam that isn't on it");
+  assert.equal(requestRefund(account, exam, null, { receipt: "RL-2027-0001", product: B2C }, "Not for me"), "requested");
+  assert.equal(requestRefund(account, exam, null, { receipt: "RL-2027-0001", product: B2C }, ""), "requested");
   assert.equal(see(account).refunds[0].state, "requested");
   assert.equal(see(paid("a3-other")).refunds[0].state, "open", "one learner's request is only theirs");
 });
@@ -199,7 +200,7 @@ test("deleting takes the practice sets and saved questions, and nobody else's", 
 
 test("a refund request that is waiting outlives the account, with an address to reply to", () => {
   const account = paid("a8");
-  assert.equal(requestRefund(account, exam, null, "RL-2027-0001", "Not for me"), "requested");
+  assert.equal(requestRefund(account, exam, null, { receipt: "RL-2027-0001", product: B2C }, "Not for me"), "requested");
   deleteEverything(account);
   const kept = [...globalThis.__rlRefunds].filter(([key]) => key.startsWith(`${account.id}|`)).map(([, request]) => request);
   assert.equal(kept.length, 1);

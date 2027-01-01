@@ -4,12 +4,17 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import "./helpers/resolve-ts.mjs";
 
-const { accessUntil, checkoutPath, fullDate, inWords, money, NO_COMPANY, readCompany, REFUND_LINE, WHAT_YOU_GET } = await import("@/components/checkout/logic");
+const { accessUntil, checkoutPath, fullDate, inWords, money, NO_COMPANY, paidFor, readCompany, REFUND_LINE, WHAT_YOU_GET } = await import("@/components/checkout/logic");
 const { products } = await import("@/data/products");
 const { openExams } = await import("@/data/exams/open");
 const { nextPath } = await import("@/lib/nextPath");
 const orders = await import("@/mocks/checkout/orders");
 const { nextStep } = await import("@/mocks/checkout/nextStep");
+const { accountView } = await import("@/components/account/logic");
+const { getExamPage } = await import("@/data/exams/pages");
+const { accountFacts, requestRefund } = await import("@/mocks/account/facts");
+const { finishAttempt, startMock } = await import("@/mocks/mock-exam/store");
+const { menuLearner } = await import("@/mocks/learner");
 const { COUNTRIES, taxFor } = await import("@/mocks/checkout/tax");
 const { accessOf } = await import("@/mocks/mock-exam/list");
 
@@ -200,12 +205,44 @@ test("receipt numbers are never used twice", (t) => {
 
 test("after paying, the next step fits the plan", () => {
   const items = [{ slug: B2C }];
-  assert.deepEqual(nextStep(buyer("none"), { items }), { href: "/home", label: "Go to home" });
+  assert.deepEqual(nextStep(buyer("none"), { items }), { href: `/start?exam=${B2C}`, label: "Set up my plan" });
   assert.deepEqual(nextStep(buyer("s", "paid-s@example.com"), { items }), { href: `/exams/${B2C}/my-plan`, label: "See my updated plan" });
   const today = new Date().toISOString().slice(0, 10);
   const plan = (date) => ({ [B2C]: { inputs: { timeZone: "UTC", noDate: true }, plan: { examDate: "2099-02-01", days: [{ date, tasks: [{ type: "mock" }] }] } } });
   assert.deepEqual(nextStep({ ...buyer("t"), plans: plan(today) }, { items }), { href: `/exams/${B2C}/mocks`, label: "Start mock 1" });
   assert.equal(nextStep({ ...buyer("l"), plans: plan("2099-01-01") }, { items }).label, "See my updated plan");
+});
+
+// ---------------------------------------------------------------- Every exam is its own product
+
+test("what each exam cost, with its share of the tax, adds up to the total", () => {
+  const receipt = { items: [{ slug: B2C, cents: 2400 }, { slug: SALES, cents: 1900 }], totalCents: 4515 };
+  assert.deepEqual([paidFor(receipt, B2C), paidFor(receipt, SALES)], [2520, 1995]);
+  const odd = { items: [{ slug: B2C, cents: 1000 }, { slug: SALES, cents: 1000 }], totalCents: 2101 };
+  assert.equal(paidFor(odd, B2C) + paidFor(odd, SALES), 2101);
+});
+
+test("two exams in one order: both can be opened, and each has its own refund", (t) => {
+  clock(t, Date.now());
+  const account = { ...buyer("two"), checks: {} };
+  const exam = getExamPage(B2C);
+  const { receipt } = pay(t, account, { exams: [B2C, SALES], totalCents: 5040 });
+  assert.deepEqual(menuLearner(account).exams.map(({ slug }) => slug).toSorted(), [SALES, B2C], "no plan yet, but both were bought");
+  const refunds = () => accountView(accountFacts(account, exam, null)).refunds.map(({ exam: of, state, money: cost, isNamed }) => [of.slug, state, cost, isNamed]);
+  assert.deepEqual(refunds(), [[B2C, "open", "$25.20", true], [SALES, "open", "$25.20", true]]);
+  for (const number of [1, 2]) {
+    const { attempt } = startMock(account.id, B2C, number, number);
+    finishAttempt(attempt.id);
+  }
+  assert.deepEqual(refunds().map(([slug, state]) => [slug, state]), [[B2C, "closed"], [SALES, "open"]], "mocks of one exam never block the other");
+  assert.equal(requestRefund(account, exam, null, { receipt, product: B2C }, ""), "closed");
+  assert.equal(requestRefund(account, exam, null, { receipt, product: SALES }, ""), "requested");
+  assert.deepEqual(refunds().map(([slug, state]) => [slug, state]), [[B2C, "closed"], [SALES, "requested"]]);
+});
+
+test("after paying for a second exam, the next step is a plan for that one", () => {
+  const plans = { [B2C]: { inputs: { timeZone: "UTC", noDate: true }, plan: { examDate: "2099-02-01", days: [] } } };
+  assert.deepEqual(nextStep({ ...buyer("second"), plans }, { items: [{ slug: SALES }] }), { href: `/start?exam=${SALES}`, label: "Set up my plan" });
 });
 
 // ---------------------------------------------------------------- Production, and what must never be here
