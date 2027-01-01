@@ -22,7 +22,7 @@ export interface CheckSession {
   guestId: string;
   /** 10 question ids, fixed per version. */
   order: string[];
-  /** 0-based: the question the learner has reached. It moves on when they press Next, not when they check. */
+  /** 0-based: the question the learner has reached. It moves on when they press Next or come back later, not when they check. */
   current: number;
   answers: Record<string, CheckAnswer>;
   status: "in_progress" | "finished";

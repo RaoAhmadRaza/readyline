@@ -44,10 +44,17 @@ export const readPending = (session: CheckSession): PendingAnswer | null => pars
 
 type Summary = { status: CheckSession["status"]; answered: number; score?: number; topSection?: string };
 
-/** Whether the exam page still holds a check: "Start over" there clears it, which means begin a new one. */
-export function hasSummary(exam: string): boolean {
-  const data = read(summaryKey(exam)) as { check?: unknown } | null;
-  return typeof data?.check === "object" && data.check !== null;
+/**
+ * "Start over" on the exam page removes this device's copy and leaves the record of it: begin a new check. A damaged
+ * copy is still there, so it doesn't count: the server has those answers.
+ */
+export function isStartedOver(exam: string): boolean {
+  try {
+    const data = read(summaryKey(exam)) as { check?: { status?: unknown } } | null;
+    return localStorage.getItem(mirrorKey(exam)) === null && data?.check?.status === "in_progress";
+  } catch {
+    return false; // storage blocked
+  }
 }
 
 /** Keeps question 1's part of the record and replaces the check's. */

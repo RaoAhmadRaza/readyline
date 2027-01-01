@@ -54,10 +54,16 @@ export const answeredCount = (session: CheckSession) => session.order.filter((id
 /** Questions the learner moved on from are shown as they were checked, and can't change. */
 export const isReadOnly = (session: CheckSession, index: number) => index < session.current;
 
-/** Never past the question they've reached. Missing or unreadable (no ?q=) means "where they are". */
+/** The first question without an answer: where "Continue" goes. With all ten answered, the tenth, which offers the result. */
+function nextUnanswered(session: CheckSession): number {
+  const index = session.order.findIndex((id) => !session.answers[id]);
+  return index < 0 ? CHECK_LENGTH - 1 : index;
+}
+
+/** Never past the next unanswered question. Missing or unreadable (no ?q=) means that question. */
 export function clampView(session: CheckSession, requested: number): number {
-  if (!Number.isInteger(requested) || requested < 0 || requested > session.current) return session.current;
-  return requested;
+  const next = nextUnanswered(session);
+  return Number.isInteger(requested) && requested >= 0 && requested <= next ? requested : next;
 }
 
 /** Answered (moved on from) navy, current sky, upcoming pale blue. Never right or wrong. */
@@ -78,7 +84,9 @@ export function runnerReducer(state: RunnerState, action: RunnerAction): RunnerS
     case "ready": {
       // Another session (a retake, or the other tab started over): its questions differ.
       const questions = state.session?.id === action.session.id ? state.questions : {};
-      const next = { ...state, session: action.session, target: action.view, questions };
+      // Opening the question after the one they left counts as moving on from it.
+      const session = { ...action.session, current: Math.max(action.session.current, action.view) };
+      const next = { ...state, session, target: action.view, questions };
       return action.showStart ? { ...next, view: action.view, phase: "start" } : settle(next, action.view);
     }
     case "begin":
@@ -106,7 +114,7 @@ export function runnerReducer(state: RunnerState, action: RunnerAction): RunnerS
       const { session } = state;
       if (!session || action.to === state.view || action.to < 0 || action.to >= CHECK_LENGTH) return state;
       // Moving on from the question they reached needs it checked; going further than that is never allowed.
-      const isMovingOn = action.to === session.current + 1 && state.view === session.current;
+      const isMovingOn = action.to === session.current + 1;
       if (action.to > session.current && !(isMovingOn && answerAt(session, session.current))) return state;
       return {
         ...state,

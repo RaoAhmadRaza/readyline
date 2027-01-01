@@ -15,6 +15,8 @@ const { mockItems, SAMPLE } = await import("../src/mocks/mock-exam/bank.ts");
 const store = await import("../src/mocks/mock-exam/store.ts");
 const { lint } = await import("../src/mocks/check/questionLint.ts");
 const checkBank = await import("../src/mocks/check/bank.ts");
+const { checkQuestions } = await import("../src/data/checks/index.ts");
+const { examPages } = await import("../src/data/exams/pages.ts");
 const { publicQuestions } = await import("../src/mocks/questions.ts");
 const { guideAnswerKeys } = await import("../src/mocks/guideChecks.ts");
 const { PLAN } = await import("../src/config/plan.ts");
@@ -202,6 +204,16 @@ test("no question is shared with the free check, question 1 or the study guide",
   for (const other of others) {
     const pair = items.map((item) => asLint(item)).concat({ ...asLint({ ref: other.ref, text: other.text, options: [] }) });
     assert.deepEqual(lint(pair).filter((problem) => problem.startsWith("near-copies")), []);
+  }
+});
+
+test("no exam's question 1 comes back in its check or its mock", () => {
+  const plain = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  for (const { slug, question1 } of examPages) {
+    const bank = [...["A", "B"].flatMap((version) => checkBank.checkItems(slug, version)), ...checkQuestions(slug), ...mockItems(slug)];
+    assert.ok(bank.length >= 20, slug);
+    assert.deepEqual(bank.filter(({ ref }) => ref === question1.ref).map(({ ref }) => ref), [], slug);
+    assert.deepEqual(bank.filter(({ text }) => plain(text) === plain(question1.text)).map(({ ref }) => ref), [], slug);
   }
 });
 

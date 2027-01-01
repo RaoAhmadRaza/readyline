@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   INITIAL_RUNNER,
   clampView,
+  isReadOnly,
   parseMirror,
   pauseWatch,
   readWatch,
@@ -74,6 +75,29 @@ test("going back keeps the question reached, and the earlier one is read-only", 
   assert.equal(clampView(state.session, Number.NaN), 3);
   assert.equal(clampView(state.session, Number(null) - 1), 3, "no ?q= at all");
   assert.equal(clampView(state.session, 0), 0);
+});
+
+test("leaving after checking, without Next: coming back opens the next unanswered question, a refresh the same one", () => {
+  const open = session({ answers: { q0: answer() } });
+  assert.equal(clampView(open, 1), 1, "the banner's ?q=2");
+  assert.equal(clampView(open, Number(null) - 1), 1, "no ?q= at all");
+  assert.equal(clampView(open, 5), 1, "never further");
+  assert.equal(clampView(open, 0), 0, "a refresh while reading the explanation");
+
+  const loaded = [0, 1].map((index) => ({ type: "loaded", index, question: question(`q${index}`) }));
+  const back = run(INITIAL_RUNNER, { type: "ready", session: open, view: 1, showStart: false }, ...loaded);
+  assert.equal(back.phase, "answering");
+  assert.equal(back.session.current, 1, "question 1 now counts as moved on from");
+  const first = run(back, { type: "go", to: 0 }, { type: "arrive" });
+  assert.equal(first.phase, "checked");
+  assert.equal(isReadOnly(first.session, 0), true);
+  const same = run(INITIAL_RUNNER, { type: "ready", session: open, view: 0, showStart: false }, ...loaded);
+  assert.equal(same.phase, "checked");
+  assert.equal(isReadOnly(same.session, 0), false);
+
+  const all = session({ current: 8, answers: Object.fromEntries(ORDER.map((id) => [id, answer()])) });
+  assert.equal(clampView(all, 9), 9, "all ten answered: the tenth, with See my result");
+  assert.equal(clampView(all, Number.NaN), 9);
 });
 
 test("a failed or offline check goes back to answering; finishing needs all 10", () => {
