@@ -39,6 +39,7 @@ export const STORAGE: StorageEntry[] = [
   { key: "rl:plan-draft:{exam}", where: "localStorage", purpose: "necessary", why: "Plan answers you haven't finished", lifetime: progress },
   { key: "rl:practice-choices:{exam}", where: "localStorage", purpose: "functional", why: "Your practice section, size and mode choices", lifetime: UNTIL_CLEARED },
   { key: "rl:plan-ticks:{exam}", where: "localStorage", purpose: "necessary", why: "Ticks on your plan waiting to be sent", lifetime: "Until sent" },
+  { key: "rl:look", where: "localStorage", purpose: "functional", why: "Your text size and movement choices, so the study guide opens with them", lifetime: UNTIL_CLEARED },
   { key: "rl:guide-checks:{exam}", where: "localStorage", purpose: "functional", why: "Which guide quick checks you got right", lifetime: UNTIL_CLEARED },
   { key: "rl:guide-answers:{exam}", where: "localStorage", purpose: "functional", why: "Your answers to guide quick checks", lifetime: UNTIL_CLEARED },
   { key: "rl:contact-sends", where: "localStorage", purpose: "necessary", why: "Limits contact messages from this device", lifetime: "1 hour" },
