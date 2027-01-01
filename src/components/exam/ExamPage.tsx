@@ -15,6 +15,7 @@ import { ContinueBanner } from "./ContinueBanner";
 import { StateSync } from "./StateSync";
 import { stateScript, toScriptJson, type ExamDeviceState } from "./deviceState";
 import { ExamFaq } from "./ExamFaq";
+import { InlineScript } from "./InlineScript";
 import { examMono } from "./fonts";
 import { examJsonLd } from "./jsonLd";
 import { NoJsQuestion } from "./NoJsQuestion";
@@ -33,7 +34,7 @@ export function ExamPage({ exam, answered }: Props) {
   return (
     // The first script sets data-rl-state here before anything below is parsed, so React must not reset it.
     <div className={`exam ${examMono.variable}`} data-rl-state="none" suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: stateScript(exam.slug) }} />
+      <InlineScript code={stateScript(exam.slug)} />
       <Nav startHref={`/exams/${exam.slug}/check`} />
       <main>
         <Retired exam={exam} />

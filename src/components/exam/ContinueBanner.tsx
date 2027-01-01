@@ -1,6 +1,7 @@
 import { InfoIcon } from "@/components/question/icons";
 import { bannerScript } from "./deviceState";
 import { DismissBanner } from "./DismissBanner";
+import { InlineScript } from "./InlineScript";
 import { StartedAgo } from "./StartedAgo";
 import { StartOver } from "./StartOver";
 
@@ -130,7 +131,7 @@ export function ContinueBanner({ slug }: { slug: string }) {
           </section>
         </div>
       </div>
-      <script dangerouslySetInnerHTML={{ __html: bannerScript() }} />
+      <InlineScript code={bannerScript()} />
     </>
   );
 }
