@@ -63,7 +63,7 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-slate);
-    scroll-margin-top: 1.5rem;
+    scroll-margin-top: calc(var(--site-header) + 1.5rem);
     border-radius: 0.375rem;
   }
 

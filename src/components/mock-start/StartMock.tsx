@@ -52,7 +52,8 @@ export function StartMock({ exam, n, dialog }: StartMockProps) {
         body: JSON.stringify({ exam, number: n }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (response.status === 404) return window.location.reload(); // the login may have ended
+      // The login may have ended: then the page leads to it. Anything else is a failure to tell.
+      if (response.status === 404 && (await fetch("/api/me", { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) })).status === 401) return window.location.reload();
       if (response.status === 409 || response.status === 403) {
         isSending.current = false;
         setIsOpen(false);

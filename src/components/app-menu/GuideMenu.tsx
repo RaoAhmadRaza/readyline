@@ -2,18 +2,18 @@
 
 import "./menu.css";
 import dynamic from "next/dynamic";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { clearSignedInHint, isSignedInHint } from "@/lib/signedInHint";
+import { useEffect, useState } from "react";
+import { showLook, type LookSettings } from "@/components/look/lookSettings";
+import { clearSignedInHint, useSignedInHint } from "@/lib/signedInHint";
 import type { MenuLearner } from "@/mocks/learner";
 import { lastLearner } from "./lastLearner";
 
 // Guests never download the menu.
 const AppMenu = dynamic(() => import("./AppMenu").then((module) => module.AppMenu), { ssr: false });
-const noSubscribe = () => () => {};
 
 /** The menu on the study guide, whose pages are public and prebuilt: guests get nothing, learners the sky bar at first paint. */
 export function GuideMenu() {
-  const hasHint = useSyncExternalStore(noSubscribe, isSignedInHint, () => false);
+  const hasHint = useSignedInHint();
   const [learner, setLearner] = useState<MenuLearner | null | "none">(null);
 
   useEffect(() => {
@@ -28,7 +28,9 @@ export function GuideMenu() {
           return;
         }
         if (!response.ok) throw new Error(`/api/me answered ${response.status}`);
-        setLearner(((await response.json()) as { learner: MenuLearner }).learner);
+        const me = (await response.json()) as { learner: MenuLearner; look: LookSettings };
+        setLearner(me.learner);
+        showLook(me.look);
       })
       .catch((error: unknown) => {
         if (!request.signal.aborted) console.error("[menu] couldn't load the menu", error);

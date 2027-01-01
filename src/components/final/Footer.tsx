@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { Grain } from "../hero/Grain";
 import { Sky } from "../sky/Sky";
 import { BackToTop } from "./BackToTop";
+import { Year } from "./Year";
 
 const LINKS = [
   { href: "/method", label: "Method" },
@@ -10,6 +11,8 @@ const LINKS = [
   { href: "/updates", label: "Updates" },
   { href: "/refunds", label: "Refunds" },
   { href: "/contact", label: "Contact" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ];
 
 export const Footer = () => (
@@ -33,7 +36,9 @@ export const Footer = () => (
       <p className="footer-note">Independent. Not affiliated with Salesforce.</p>
     </div>
     <div className="footer-end">
-      <p>© 2026 Readyline</p>
+      <p>
+        © <Year /> Readyline
+      </p>
       <BackToTop />
     </div>
     <Grain />

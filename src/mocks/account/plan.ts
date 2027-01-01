@@ -5,15 +5,17 @@ import type { ExamPageData } from "@/data/exams/types";
 import { addDays, weekdayOf, type Plan, type PlanMode } from "@/lib/planBuilder";
 import { planChanges, type PlanChange } from "@/lib/planChanges";
 import { PLAN_CONFIG } from "@/lib/planConfig";
-import { readyToRebuild, taskId, type MockDone, type PlanProgress } from "@/lib/planProgress";
+import { mocksAhead } from "@/lib/planMocks";
+import { readyToRebuild, taskId, trackPlan, type MockDone, type PlanProgress } from "@/lib/planProgress";
 import { saveAccountPlan, type Account } from "@/mocks/auth";
 import { SAMPLE_INPUTS, sampleCheck } from "@/mocks/exam-day/facts";
 import { sampleMocks, sampleTasks } from "@/mocks/home";
 import { isSampleLearner, mockHistory, SAMPLE_LEARNER } from "@/mocks/mock-exam/history";
 import { keepProgress, progressOf } from "@/mocks/my-plan/progress";
 import { newPlan, type PlanRecord } from "@/mocks/planStore";
+import { planReviews } from "@/mocks/reviews/store";
 
-type Learner = Pick<Account, "id" | "email" | "plans">;
+type Learner = Pick<Account, "id" | "email" | "checks" | "plans">;
 /** What a sample shows instead of the sample learner's own day. */
 export type PlanSample = {
   name: string;
@@ -53,7 +55,7 @@ function samplePlan(account: Learner, exam: ExamPageData, sample: PlanSample | n
   if (sample?.plan !== "first") {
     // What the earlier days held isn't said: the questions and the topic of 14 January are still new to them.
     const past = first.plan.days.filter(({ date }) => date < SAMPLE_LEARNER.today).map((day) => ({ ...day, tasks: day.tasks.map(({ type, n, minutes }) => ({ type, n, minutes })) }));
-    const minutes = past.reduce((sum, { tasks }) => sum + tasks.reduce((own, task) => own + task.minutes, 0), 0);
+    const minutes = past.reduce((sum, day) => sum + day.minutes, 0);
     const tasks = sampleTasks(exam);
     const read = tasks.flatMap(({ href }) => (href ? [href] : []));
     const inputs = sample?.plan === "no-date" ? { ...SAMPLE_INPUTS, examDate: null, noDate: true } : SAMPLE_INPUTS;
@@ -104,10 +106,12 @@ export function changePlan(account: Learner, exam: ExamPageData, sample: PlanSam
   if (hasErrors(errors)) return { errors };
   const mode: PlanMode | undefined = "mode" in days ? days.mode : "minutes" in days ? record.plan.mode : undefined;
   const isWorkDay = inputs.minutes[weekdayOf(today)] !== 0 && (inputs.examDate === null || today < addDays(inputs.examDate, -PLAN_CONFIG.reviewOnlyDays));
-  const { done, progress: carried } = readyToRebuild(record.plan, progress, mocks, today, isWorkDay);
-  const next = newPlan(exam, account.id, inputs, record.check, today, { mode, mocksTaken: mocksStarted, done });
-  // A plan from before the first mock counts them all.
-  const before = { ...record.plan, mocks: record.plan.mocks.filter(({ n }) => n > mocksStarted) };
+  const { done, progress: carried } = readyToRebuild(record.plan, progress, mocks, today, isWorkDay, mocksStarted);
+  const waiting = sample ? undefined : planReviews(account, exam).waiting;
+  const next = newPlan(exam, account.id, inputs, record.check, today, { mode, mocksTaken: mocksStarted, done, waiting });
+  // The mocks that are left, on the days where My plan shows them now.
+  const { days: followed } = trackPlan({ plan: record.plan, progress, mocks, started: mocksStarted, today, isFree: false, config: PLAN_CONFIG });
+  const before = { ...record.plan, mocks: mocksAhead(followed, mocksStarted) };
   if (!isPreview) {
     keep(account, exam, sample, next);
     keepProgress(ownerOf(account, exam, sample), next.plan, carried);

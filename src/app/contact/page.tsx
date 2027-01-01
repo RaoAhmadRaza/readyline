@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CONTACT_SEO, ContactPage } from "@/components/contact/ContactPage";
+import { SiteShell } from "@/components/site-shell/SiteShell";
 import { SITE_URL } from "@/data/examCards";
 
 export const metadata: Metadata = {
@@ -11,5 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <ContactPage />;
+  return (
+    <SiteShell>
+      <ContactPage />
+    </SiteShell>
+  );
 }

@@ -294,9 +294,7 @@ test("the example is right, matches the result page, and doesn't answer Question
   assert.equal(exampleResult(B2C).right, sampleMocks(B2C)[1].right);
   for (const exam of examPages) {
     exampleResult(exam); // every exam has numbers
-    const { id, draft, options } = exam.question1;
-    // A draft has no answer key yet. Once it has one, this checks it.
-    if (draft && !answerKeys[id]) continue;
+    const { id, options } = exam.question1;
     assert.ok(!answerKeys[id].key.correctOptionIds.includes(options[EXAMPLE_PICK].id), exam.slug);
   }
 });

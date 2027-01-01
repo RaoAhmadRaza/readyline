@@ -16,11 +16,16 @@ export type PlanConfig = {
   /** Below this share of `minutesNeeded`, the time check shows. */
   shortThreshold: number;
   drillMinutesPerQuestion: number;
+  /** The largest practice set there is (screen 18): a longer task could never be finished in one. */
+  maxDrillQuestions: number;
+  /** A reading task takes its topic's own reading time and this much for its quick check… */
+  quickCheckMinutes: number;
+  /** …but never more than this. */
   readMinutes: number;
   reviewMinutesPerQuestion: number;
-  /** A missed question comes back this many days later. */
+  /** A missed question comes back this many days after the miss, then after each review. */
   reviewOffsets: number[];
-  /** Days with at least this many minutes hold two tasks; shorter days one (reviews count as a task). */
+  /** Days with at least this many minutes hold work in two sections; shorter days in one (reviews count as one). */
   twoTaskMinutes: number;
   /** "Focus" mode drills only this many of the riskiest sections; the rest get one Read. */
   focusSections: number;
@@ -36,6 +41,8 @@ export const PLAN_CONFIG: PlanConfig = {
   minutesNeeded: { "b2c-commerce-developer": 1800, "agentforce-sales-consultant": 1500 },
   shortThreshold: 0.85,
   drillMinutesPerQuestion: 1.5,
+  maxDrillQuestions: 30,
+  quickCheckMinutes: 5,
   readMinutes: 20,
   reviewMinutesPerQuestion: 1.5,
   reviewOffsets: [1, 3, 7],

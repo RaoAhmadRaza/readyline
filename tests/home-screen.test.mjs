@@ -9,7 +9,7 @@ const home = await import("@/components/home-screen/logic");
 const { homeFacts, reviewsDue, SAMPLE_EMAIL, SAMPLE_STATES } = await import("@/mocks/home");
 const { getExamPage } = await import("@/data/exams/pages");
 const { accountCheck, newPlan } = await import("@/mocks/planStore");
-const { checkQuestions } = await import("@/data/checks");
+const { checkItems } = await import("@/mocks/check/bank");
 const { STORAGE } = await import("@/config/storage");
 const orders = await import("@/mocks/checkout/orders");
 const { finishAttempt, startMock } = await import("@/mocks/mock-exam/store");
@@ -209,12 +209,12 @@ test("after buying access, Home follows the same plan as My plan, with its mocks
   assert.deepEqual([ended.access, ended.plan.nextMock], ["ended", null], "a year later");
 });
 
-/** A finished check with the first question wrong. */
-const ANSWERS = Object.fromEntries(checkQuestions(B2C.slug).slice(0, 10).map(({ id }, i) => [id, { correct: i > 0, dontKnow: false, at: Date.UTC(2026, 11, 21, 9) }]));
+/** A finished check, as the site serves it, with the first question wrong. */
+const ANSWERS = Object.fromEntries(checkItems(B2C.slug, "A").slice(0, 10).map(({ id }, i) => [id, { correct: i > 0, dontKnow: false, at: "2026-12-21T09:00:00.000Z" }]));
 
 test("reviews that are due show today, before the first practice set, and match the menu", () => {
   const record = newPlan(B2C, "g", { examDate: "2027-01-24", noDate: false, minutes: MINUTES, timeZone: "UTC" }, accountCheck(B2C, ANSWERS), "2026-12-21");
-  const own = account("someone@example.com", { checks: { [B2C.slug]: ANSWERS }, plans: { [B2C.slug]: record } });
+  const own = account("someone@example.com", { id: "a3", checks: { [B2C.slug]: ANSWERS }, plans: { [B2C.slug]: record } });
   const facts = homeFacts(own, B2C, { today: "2026-12-22" });
   assert.deepEqual(facts.tasks.filter(({ type }) => type === "reviews").map(({ dueCount }) => dueCount), [1]);
   assert.equal(stateOf(facts), "today");
@@ -256,9 +256,21 @@ test("a sample state is for the sample learner only", () => {
 
 test("the menu's review count is today's reviews", () => {
   assert.equal(reviewsDue(account(), B2C), 6);
-  assert.equal(reviewsDue(account("other@example.com"), B2C), 0);
+  assert.equal(reviewsDue(account("other@example.com", { id: "a2" }), B2C), 0);
 });
 
 test("what this page keeps is on the privacy page's list", () => {
   for (const key of ["rl_home_closed", "rl:home-done"]) assert.ok(STORAGE.some((entry) => entry.key === key), key);
+});
+
+test("where the strength comes from, and the address of a result", () => {
+  assert.deepEqual([[[1], false], [[2, 3], false], [[1], true], [[2, 3], true], [[], true]].map(([from, hasPractice]) => home.sourceLine(from, hasPractice)), [
+    "From mock 1.",
+    "From mocks 2 and 3.",
+    "From mock 1 and your practice.",
+    "From mocks 2, 3 and your practice.",
+    "From your practice.",
+  ]);
+  assert.equal(home.resultHref(B2C, sample("day").mocks.at(-1)), `/exams/${B2C.slug}/mocks/sample-1/result`);
+  assert.equal(home.setHref(B2C, sample("unfinished").unfinishedSet.id), `/exams/${B2C.slug}/practice/sample`);
 });

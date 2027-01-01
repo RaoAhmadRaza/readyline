@@ -212,7 +212,7 @@
 
   .guide-card[data-status="coming-soon"] {
     border-style: dashed;
-    opacity: 0.8;
+    opacity: 0.85; /* fainter, and the slate text falls under 4.5:1 */
   }
 
   @media (hover: hover) and (pointer: fine) {

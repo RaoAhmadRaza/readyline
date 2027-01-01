@@ -54,16 +54,16 @@ const b2cA: BankItem[] = [
     source: DRAFT_SOURCE("Storefront Toolkit"), guide: guide(B2C, "work-with-a-b2c-site", "Previewing a site"),
   },
   {
-    id: "chk_b2c_0142", ref: "#B2C-0142", ...APP,
-    text: "A developer adds a new controller route. Where do they set the cartridge path so the route is found?",
+    id: "chk_b2c_0336", ref: "#B2C-0336", ...APP, draft: true,
+    text: "Two cartridges on a site's path each hold a `price.js` script. Which call loads the copy from the leftmost one?",
     options: [
-      { id: "o1", text: "dw.json", isCode: true, reason: "Holds upload settings for your code, not the site's cartridge path." },
-      { id: "o2", text: "Business Manager site settings", reason: "Set per site under Administration › Sites › Manage Sites › Settings.", correct: true },
-      { id: "o3", text: "package.json", isCode: true, reason: "Build and dependency config only. It never decides which cartridges load." },
-      { id: "o4", text: "An ISML template", reason: "Templates render pages. They don't decide which cartridges load." },
+      { id: "a", text: "require('~/cartridge/scripts/price')", isCode: true, reason: "`~` is the cartridge this code is in, wherever it sits on the path." },
+      { id: "b", text: "require('*/cartridge/scripts/price')", isCode: true, reason: "`*` searches the cartridge path from left to right and takes the first match.", correct: true },
+      { id: "c", text: "require('./price')", isCode: true, reason: "`./` looks only in the current file's own folder." },
+      { id: "d", text: "require('app_storefront_base/cartridge/scripts/price')", isCode: true, reason: "A cartridge's name loads that cartridge's copy, even when another one is further left." },
     ],
-    easyToMixUp: "Cartridge path is set per site in Business Manager, not in `dw.json`, which only holds upload credentials.",
-    source: { title: "Cartridge path settings", url: "#", checkedAt: "12 Dec 2026" },
+    easyToMixUp: "`*` searches the whole cartridge path. `~` stays in the current cartridge.",
+    source: DRAFT_SOURCE("Loading modules"),
     guide: guide(B2C, "setup#cartridge-paths", "Cartridge paths"),
   },
   {
@@ -518,7 +518,7 @@ const afsB: BankItem[] = [
  * The seed is one that spreads the right answers evenly over the ids' alphabetical order. If new questions make
  * tests/check-option-ids.test.mjs fail, pick another number.
  */
-const ID_SEED = 188;
+const ID_SEED = 189;
 const optionId = (questionId: string, text: string) => `opt_${createHash("sha256").update(`${ID_SEED}:${questionId}:${text}`).digest("hex").slice(0, 12)}`;
 const withSafeIds = (items: BankItem[]) =>
   items.map((item) => ({ ...item, options: item.options.map((option) => ({ ...option, id: optionId(item.id, option.text) })) }));

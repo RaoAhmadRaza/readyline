@@ -6,10 +6,11 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { CartIcon } from "@/components/cart/CartIcon";
 import { addToCart, openCart, useCart } from "@/components/cart/cartStore";
 import { exams } from "@/data/exams";
+import { isExamOpen } from "@/data/exams/open";
 import { products } from "@/data/products";
 import { selectExam, useSelectedExam } from "@/lib/examStore";
-import { useMockSession } from "@/mocks/session";
 import { cartLabel, formatDay, pickerDefault } from "./logic";
+import { useAccess } from "./useAccess";
 
 const SOLD = products.map(({ slug }) => slug);
 
@@ -24,16 +25,15 @@ function bumpBadge() {
 
 /**
  * The Full access card's picker row and button row (two cells of the card's subgrid). The picker drives the cart;
- * the button reads the cart and the session after hydration, in a slot of fixed height, so nothing moves.
+ * the button reads the cart and the learner's access after hydration, in a slot of fixed height, so nothing moves.
  */
 export function FullControls() {
   const chosen = useSelectedExam();
   const slug = pickerDefault(chosen.slug, SOLD);
   const product = products.find((item) => item.slug === slug)!;
   const { has } = useCart();
-  const session = useMockSession();
   const isInCart = has(slug);
-  const accessUntil = session.access[slug];
+  const accessUntil = useAccess()[slug];
 
   const choose = (value: unknown) => {
     const exam = exams.find((item) => item.slug === value);
@@ -68,6 +68,8 @@ export function FullControls() {
             </span>
             <Link href="/home">Go to {product.name}</Link>
           </div>
+        ) : !isExamOpen(slug) ? (
+          <p className="pricing-signed-in">Coming soon</p>
         ) : (
           <button
             type="button"

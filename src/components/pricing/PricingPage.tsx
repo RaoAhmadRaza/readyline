@@ -1,7 +1,6 @@
 import "@/components/hero/hero.css"; // the cart's Checkout button
 import "./pricing.css";
 import Link from "next/link";
-import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CloudShape } from "@/components/hero/Clouds";
 import { monoBold } from "@/components/reading/font";
 import { features, keyLines, plans, priceFaq, PRICE_CONFIRMED, type PlanId } from "@/data/pricing";
@@ -164,7 +163,6 @@ export function PricingPage() {
 
         <p className="pricing-notice">Independent. Not affiliated with Salesforce. Exam fees are paid to Salesforce, not to us.</p>
       </div>
-      <CartDrawer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toScriptJson(faqJsonLd) }} />
     </main>
   );

@@ -20,7 +20,7 @@ export type SectionRow = {
   name: string;
   /** Percent of the exam. */
   weight: number;
-  /** From the latest full mocks; null before the first. `isEarly`: too few answers to trust the percentage. */
+  /** From the latest full mocks and finished practice; null before either. `isEarly`: too few answers to trust the percentage. */
   strength: { pct: number; isWeak: boolean; isEarly: boolean } | null;
   /** Questions not seen yet, of `total` in the bank. */
   unseen: number;

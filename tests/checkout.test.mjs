@@ -6,6 +6,7 @@ import "./helpers/resolve-ts.mjs";
 
 const { accessUntil, checkoutPath, fullDate, inWords, money, NO_COMPANY, readCompany, REFUND_LINE, WHAT_YOU_GET } = await import("@/components/checkout/logic");
 const { products } = await import("@/data/products");
+const { openExams } = await import("@/data/exams/open");
 const { nextPath } = await import("@/lib/nextPath");
 const orders = await import("@/mocks/checkout/orders");
 const { nextStep } = await import("@/mocks/checkout/nextStep");
@@ -15,6 +16,8 @@ const { accessOf } = await import("@/mocks/mock-exam/list");
 const ROOT = new URL("../", import.meta.url);
 const B2C = "b2c-commerce-developer";
 const SALES = "agentforce-sales-consultant";
+// The rules for an order of two exams. tests/exam-open.test.mjs checks that one that isn't open is refused.
+openExams.add(SALES);
 const NOW = Date.parse("2027-02-10T12:00:00Z");
 const buyer = (id, email = `${id}@example.com`) => ({ id, email, plans: {} });
 const input = (rest = {}) => ({ exams: [B2C], country: "AE", company: null, totalCents: 2520, isSample: false, ...rest });
@@ -200,7 +203,7 @@ test("after paying, the next step fits the plan", () => {
   assert.deepEqual(nextStep(buyer("none"), { items }), { href: "/home", label: "Go to home" });
   assert.deepEqual(nextStep(buyer("s", "paid-s@example.com"), { items }), { href: `/exams/${B2C}/my-plan`, label: "See my updated plan" });
   const today = new Date().toISOString().slice(0, 10);
-  const plan = (date) => ({ [B2C]: { inputs: { timeZone: "UTC", noDate: true }, plan: { days: [{ date, tasks: [{ type: "mock" }] }] } } });
+  const plan = (date) => ({ [B2C]: { inputs: { timeZone: "UTC", noDate: true }, plan: { examDate: "2099-02-01", days: [{ date, tasks: [{ type: "mock" }] }] } } });
   assert.deepEqual(nextStep({ ...buyer("t"), plans: plan(today) }, { items }), { href: `/exams/${B2C}/mocks`, label: "Start mock 1" });
   assert.equal(nextStep({ ...buyer("l"), plans: plan("2099-01-01") }, { items }).label, "See my updated plan");
 });

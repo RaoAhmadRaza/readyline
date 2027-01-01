@@ -3,7 +3,7 @@ export const add = (cart: readonly string[], slug: string) => (cart.includes(slu
 
 export const remove = (cart: readonly string[], slug: string) => cart.filter((item) => item !== slug);
 
-/** Reads a saved cart. Products that are no longer sold, repeats and broken data are dropped. */
+/** Reads a saved cart. Products that are not sold (any more), repeats and broken data are dropped. */
 export const parseCart = (raw: string | null, known: readonly string[]): string[] => {
   try {
     const saved: unknown = JSON.parse(raw ?? "[]");

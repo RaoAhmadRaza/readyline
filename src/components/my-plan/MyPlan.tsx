@@ -273,7 +273,7 @@ export function MyPlan({ view, closedId, className }: { view: MyPlanView; /** Th
     <main className={`pp my-plan ${className}`}>
       <div className="my-plan-in">
         {view.state === "no-plan" ? (
-          <Card title="Two questions and you have a plan.">
+          <Card title="Three short questions and you have a plan.">
             <GoLink href={`/start?exam=${view.exam.slug}`} className="pp-pill pp-pill-mint">
               Make my plan
             </GoLink>

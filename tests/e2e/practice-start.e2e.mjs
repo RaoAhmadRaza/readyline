@@ -177,7 +177,7 @@ describe("choosing practice", { concurrency: 2 }, () => {
     await context.close();
   });
 
-  it("a free account: its count, full access, then the limit with reviews and the guide", async () => {
+  it("a free account: its count, full access, then the limit with the guide, and reviews only when some are due", async () => {
     const context = await newLearner();
     const page = await open(context);
     await page.getByText("10 of 10 free questions left today.").waitFor();
@@ -196,14 +196,22 @@ describe("choosing practice", { concurrency: 2 }, () => {
     }
 
     await page.reload();
-    await page.getByText("That's your 10 for today. Reviews and the guide are still open.").waitFor();
+    await page.getByText("That's your 10 for today. The guide is still open.").waitFor();
     assert.equal(await startButton(page).count(), 0);
+    assert.equal(await page.locator("a.practice-start-primary").innerText(), "Open the guide");
     assert.equal(await page.getByRole("link", { name: "Open the guide" }).getAttribute("href"), `${EXAM}/guide`);
-    assert.equal(await page.getByRole("link", { name: "Start reviews" }).last().getAttribute("href"), `${EXAM}/reviews`);
+    assert.equal(await page.getByRole("link", { name: "Start reviews" }).count(), 0, "the misses of today come back tomorrow");
     const refused = await context.request.post(`${BASE}/api/practice`, { data: { exam: "b2c-commerce-developer", section: "all", size: 10, mode: "practice" } });
     assert.equal(refused.status(), 403);
     await noAxeViolations(page, "limit reached");
     await context.close();
+
+    const sample = await ahmed();
+    const due = await open(sample, "?sample=limit");
+    await due.getByText("That's your 10 for today. Reviews and the guide are still open.").waitFor();
+    assert.equal(await due.locator("a.practice-start-primary").innerText(), "Start reviews");
+    assert.equal(await due.locator("a.practice-start-primary").getAttribute("href"), `${EXAM}/reviews`);
+    await sample.close();
   });
 
   it("signed out, no set starts", async () => {

@@ -164,6 +164,88 @@ test("Leave goes to the exam page with a toast, and the exam page's record shows
   await context.close();
 });
 
+test("Leave without Next, then Continue: the next unanswered question, and after the tenth the result", async () => {
+  const context = await newContext();
+  const page = await openCheck(context);
+  const leave = async () => {
+    await page.getByRole("link", { name: "Leave the check" }).click();
+    await page.waitForURL((url) => url.pathname === `/exams/${B2C}`);
+  };
+  const resume = async () => {
+    await page.reload(); // as someone coming back later
+    await page.getByRole("link", { name: "Continue", exact: true }).click();
+    await page.locator(".check-stage .qc-option-hit").first().waitFor();
+  };
+  const phase = () => page.locator(".check-stage .qc-card").getAttribute("data-phase");
+
+  await answerShown(page);
+  await page.reload();
+  await page.locator(".check-stage .qc-verdict").waitFor();
+  assert.equal(await position(page), 1, "a refresh stays on the explanation");
+  await leave();
+  await resume();
+  assert.equal(await position(page), 2);
+  assert.equal(await phase(), "answering");
+  assert.deepEqual((await segments(page)).slice(0, 3), ["answered", "current", "upcoming"]);
+
+  await answerShown(page);
+  await page.goto(CHECK);
+  await page.locator(`.check-stage [data-phase="answering"]`).waitFor();
+  assert.equal(await position(page), 3, "opening the check itself does the same");
+  await page.goto(`${CHECK}?q=1`);
+  await page.getByText("You've answered this one. Answers can't be changed.").waitFor();
+
+  await page.goto(CHECK);
+  await page.locator(`.check-stage [data-phase="answering"]`).waitFor();
+  for (let i = 3; i <= 10; i++) {
+    await answerShown(page);
+    if (i < 10) await goNext(page);
+  }
+  await leave();
+  await resume();
+  assert.equal(await position(page), 10);
+  await page.getByRole("button", { name: "See my result →" }).click();
+  await page.waitForURL(/\/check\/result\?session=/);
+  await context.close();
+});
+
+test("Start over begins at question 1, even before the server has heard that the old check is dropped", async () => {
+  const context = await newContext();
+  await context.route("**/api/check/*/abandon", async (route) => {
+    await new Promise((done) => setTimeout(done, 3_000));
+    await route.continue().catch(() => {});
+  });
+  const page = await openCheck(context);
+  const old = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).id, `rl:check:${B2C}`);
+  const leave = async () => {
+    await page.getByRole("link", { name: "Leave the check" }).click();
+    await page.waitForURL((url) => url.pathname === `/exams/${B2C}`);
+  };
+  for (let i = 1; i <= 2; i++) {
+    await answerShown(page);
+    await goNext(page);
+  }
+  await leave();
+  await page.reload();
+  await page.getByRole("link", { name: "Continue", exact: true }).click();
+  await page.locator(`.check-stage [data-phase="answering"]`).waitFor();
+  assert.equal(await position(page), 3);
+  await leave(); // Next keeps this page, with ?q=3
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Tap again to start over" }).click();
+  await page.waitForURL(/\/check\?q=\d+$/);
+  await page.waitForFunction(([key, id]) => ![id, undefined].includes(JSON.parse(localStorage.getItem(key))?.id), [`rl:check:${B2C}`, old]);
+  const onScreen = page.locator(".check-page:visible");
+  await onScreen.locator(`[data-phase="answering"]`).waitFor();
+  assert.equal(await position(page), 1);
+  assert.equal(await onScreen.locator(".check-count").textContent(), "Question 1 of 10");
+  await page.waitForTimeout(3_500); // the late message arrives, and changes nothing
+  await page.reload();
+  await page.locator(`.check-stage [data-phase="answering"]`).waitFor();
+  assert.equal(await position(page), 1);
+  await context.close();
+});
+
 test("two tabs: the second shows the notice, and 'Use this tab instead' swaps", async () => {
   const context = await newContext();
   const first = await openCheck(context);

@@ -2,7 +2,10 @@
 import "server-only";
 import { todayIn, daysBetween } from "@/components/plan/logic";
 import type { ExamPageData } from "@/data/exams/types";
-import { addDays } from "@/lib/planBuilder";
+import { addDays, type Plan } from "@/lib/planBuilder";
+import { PLAN_CONFIG } from "@/lib/planConfig";
+import { mocksAhead } from "@/lib/planMocks";
+import { trackPlan } from "@/lib/planProgress";
 import type { MockResult } from "@/lib/strength";
 import type { Account } from "@/mocks/auth";
 import { SAMPLE_EMAIL, sampleMocks } from "@/mocks/sampleMocks";
@@ -16,6 +19,7 @@ export type MockHistory = {
   /** ISO dates in the learner's time zone. */
   today: string;
   examDate: string | null;
+  /** One day for each mock that is left and has one, as on My plan. */
   plannedDates: string[];
   /** Oldest first. */
   finished: FinishedMock[];
@@ -43,19 +47,19 @@ export const SAMPLE_LEARNER = {
 export const isSampleLearner = ({ email }: Pick<Learner, "email">, exam: string) =>
   hasSample() && exam === SAMPLE.exam && (email === SAMPLE_EMAIL || email.startsWith("paid-"));
 
-type Calendar = Pick<MockHistory, "examDate" | "plannedDates"> & { dayOf: (time?: number) => string };
+type Calendar = Pick<MockHistory, "examDate"> & { /** The sample learner's days are fixed. */ plannedDates?: string[]; plan: Plan | null; dayOf: (time?: number) => string };
 
 function calendarOf(account: Learner, exam: string): Calendar {
   if (isSampleLearner(account, exam)) {
     const { timeZone, today, examDate, plannedDates } = SAMPLE_LEARNER;
     const shift = daysBetween(todayIn(timeZone), today);
-    return { examDate, plannedDates, dayOf: (time) => addDays(todayIn(timeZone, time), shift) };
+    return { examDate, plannedDates, plan: null, dayOf: (time) => addDays(todayIn(timeZone, time), shift) };
   }
   const record = Object.hasOwn(account.plans, exam) ? account.plans[exam] : null;
   const timeZone = record?.inputs?.timeZone ?? "UTC";
   return {
     examDate: record?.inputs && !record.inputs.noDate ? record.inputs.examDate : null,
-    plannedDates: record?.plan?.days.filter(({ tasks }) => tasks.some(({ type }) => type === "mock")).map(({ date }) => date) ?? [],
+    plan: record?.plan ?? null,
     dayOf: (time) => todayIn(timeZone, time),
   };
 }
@@ -79,16 +83,21 @@ function sampleFirst(account: Learner, exam: ExamPageData, own: MockAttempt[], d
 }
 
 export function mockHistory(account: Learner, exam: ExamPageData): MockHistory {
-  const { dayOf, examDate, plannedDates } = calendarOf(account, exam.slug);
+  const { dayOf, examDate, plannedDates, plan } = calendarOf(account, exam.slug);
   const attempts = attemptsOf(account.id);
   const own = attempts.filter((attempt) => attempt.exam === exam.slug);
   const first = sampleFirst(account, exam, own, dayOf);
+  const today = dayOf();
+  const finished = [...first, ...own.flatMap((attempt) => toFinished(attempt, dayOf))].toSorted((a, b) => a.n - b.n);
+  const started = first.length + own.length;
+  // Ticks don't move a mock, so they are left out.
+  const followed = plan && trackPlan({ plan, progress: { past: [], done: {} }, mocks: finished, started, today, isFree: false, config: PLAN_CONFIG });
   return {
-    today: dayOf(),
+    today,
     examDate,
-    plannedDates,
-    finished: [...first, ...own.flatMap((attempt) => toFinished(attempt, dayOf))].toSorted((a, b) => a.n - b.n),
+    plannedDates: plannedDates ?? (followed ? mocksAhead(followed.days, started).map(({ date }) => date) : []),
+    finished,
     open: attempts.find(({ result }) => !result) ?? null,
-    started: first.length + own.length,
+    started,
   };
 }

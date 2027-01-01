@@ -1,3 +1,4 @@
+import { isExamOpen } from "@/data/exams/open";
 import type { ExamPageData } from "@/data/exams/types";
 import { nextStep } from "./deviceState";
 import { GrowOnView } from "./GrowOnView";
@@ -6,10 +7,10 @@ type Block = { exam: ExamPageData };
 
 const NewTab = () => <span className="sr-only"> (opens in a new tab)</span>;
 
-const STEPS = [
+const stepsFor = ({ slug }: ExamPageData) => [
   { title: "10 questions", body: "One or more from every exam section, weighted like the real exam." },
   { title: "Points at risk", body: "Your sections ranked by how many exam marks each is costing you." },
-  { title: "A dated plan", body: "Tell us your exam date and free evenings. Get a day-by-day plan." },
+  { title: "A dated plan", body: isExamOpen(slug) ? "Tell us your exam date and free evenings. Get a day-by-day plan." : "Coming soon for this exam." },
 ];
 
 /** Block 4. */
@@ -19,7 +20,7 @@ export const CheckSteps = ({ exam }: Block) => (
       What the 10-question check gives you
     </h2>
     <ol className="exam-steps">
-      {STEPS.map(({ title, body }, i) => (
+      {stepsFor(exam).map(({ title, body }, i) => (
         <li key={title} className="exam-card exam-step">
           <span aria-hidden="true" className="exam-lcd">
             <span className="exam-lcd-ghost">8</span>

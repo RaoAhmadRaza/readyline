@@ -2,7 +2,7 @@
 import { pageHref, practiceHref, taskView } from "@/components/home-screen/logic";
 import { PRACTICE } from "@/config/practice";
 import { REVIEWS } from "@/config/reviews";
-import { percentOf, type SectionScore } from "@/lib/strength";
+import { isEarlyScore, percentOf, type SectionScore } from "@/lib/strength";
 import type { AnswerState, DoneFacts, DoneRow } from "./types";
 
 export type MovedView = { section: string; before: number | null; after: number; words: string };
@@ -53,7 +53,7 @@ function titleOf({ isOver, isReview, answered, total, rows }: DoneFacts) {
   return topic ? `${score} You keep missing ${inSentence(topic.title)}.` : `${score} No single topic is holding you back.`;
 }
 
-const isEnough = ({ of }: SectionScore) => of >= PRACTICE.minAnswersForStrength;
+const isEnough = (score: SectionScore) => !isEarlyScore(score);
 
 function movedOf({ section, before, after }: NonNullable<DoneFacts["strength"]>): MovedView {
   const from = isEnough(before) ? percentOf(before) : null;

@@ -94,7 +94,17 @@ test("method prints its numbers from config and the linter, and invents no peopl
   assert.deepEqual(await page.$$eval(".tp-steps li", (lis) => lis.map((li) => li.textContent)), ["Draft", "Expert check", "Second check", "Published", "Recheck due", "Retired"]);
   assert.equal(await page.locator(".tp-steps-line").getAttribute("aria-hidden"), "true");
   assert.equal(await page.locator(".tp-checks .sr-only").count(), RULES.length);
-  assert.equal(await page.locator('a[href="/updates"]').count(), 1);
+  assert.equal(await page.locator('main a[href="/updates"]').count(), 1);
+  await page.context().close();
+});
+
+test("every public page has the site header and footer, once", async () => {
+  const page = await open("method");
+  const guide = "/exams/b2c-commerce-developer/guide";
+  for (const path of ["/exams", "/pricing", "/method", "/corrections", "/updates", "/refunds", "/contact", "/privacy", "/terms", guide, `${guide}/setup`]) {
+    await page.goto(new URL(path, page.url()).href);
+    assert.deepEqual(await page.evaluate(() => [".nav", ".footer"].map((name) => [...document.querySelectorAll(name)].filter((el) => el.checkVisibility()).length)), [1, 1], path);
+  }
   await page.context().close();
 });
 
@@ -112,7 +122,8 @@ test("contents follow the scroll and mark the current section", async () => {
 test("arriving at an anchor jumps there, focuses it and highlights it for 2 s; none with reduced motion", async () => {
   const page = await open("method#ready");
   assert.equal(await page.evaluate(() => document.activeElement?.id), "ready");
-  assert.ok(Math.abs(await page.locator("#ready").evaluate((el) => el.getBoundingClientRect().top)) < 40);
+  const [top, header] = await page.evaluate(() => [document.getElementById("ready").getBoundingClientRect().top, document.querySelector(".nav").getBoundingClientRect().bottom]);
+  assert.ok(top >= header && top < header + 40, `the heading is at ${top}, right under the site header`);
   assert.equal(await page.locator("#ready").evaluate((el) => getComputedStyle(el).animationName), "tp-arrive");
   assert.equal(await page.locator("#ready").evaluate((el) => getComputedStyle(el).animationDuration), "2s");
   await page.context().close();
@@ -230,7 +241,7 @@ test("refunds prints the rule from config; the legal note is dev-only", async ()
   assert.ok(body.includes("Account → Receipts → Request refund"));
   assert.ok(body.includes('"Started a mock" means you pressed "Start the clock" on it.'));
   assert.ok(!body.includes("Wording to be checked"));
-  assert.deepEqual(await page.$$eval("h2", (h2s) => h2s.map((h) => h.textContent)), ["The rule", "How to ask", "How long it takes", "Your access", "Outside the rule"]);
+  assert.deepEqual(await page.$$eval("main h2", (h2s) => h2s.map((h) => h.textContent)), ["The rule", "How to ask", "How long it takes", "Your access", "Outside the rule"]);
   await page.context().close();
 });
 

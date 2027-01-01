@@ -2,7 +2,7 @@ import { SmallSwitch } from "@/components/ready-switch/SmallSwitch";
 import type { ReadyAnswer, ReadyRule } from "@/lib/ready";
 import { GoLink } from "./GoLink";
 import { DoneIcon } from "./icons";
-import { pageHref, type HomeExam } from "./logic";
+import { pageHref, resultHref, type HomeExam, type HomeFacts } from "./logic";
 
 const Rules = ({ rules }: { rules: ReadyRule[] }) => (
   <dl className="hs-rules">
@@ -23,20 +23,20 @@ const Rules = ({ rules }: { rules: ReadyRule[] }) => (
   </dl>
 );
 
-type ReadyCardProps = { answer: ReadyAnswer | null; exam: HomeExam };
+type ReadyCardProps = { answer: ReadyAnswer | null; exam: HomeExam; latest: HomeFacts["mocks"][number] | undefined };
 
-export function ReadyCard({ answer, exam }: ReadyCardProps) {
+export function ReadyCard({ answer, exam, latest }: ReadyCardProps) {
   return (
     <section className="hs-card" aria-labelledby="hs-ready">
       <h2 id="hs-ready" className="hs-heading">
         Am I ready?
       </h2>
-      {answer ? (
+      {answer && latest ? (
         <>
           <SmallSwitch isReady={answer.isReady} />
           <p className="hs-verdict">{answer.sentence}</p>
           <Rules rules={answer.rules} />
-          <GoLink href={pageHref(exam, "mocks")} className="hs-link">
+          <GoLink href={resultHref(exam, latest)} className="hs-link">
             See your result
           </GoLink>
         </>

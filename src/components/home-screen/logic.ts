@@ -1,5 +1,5 @@
 // Which state the home screen is in, and its words. Pure, so the tests check them without a browser.
-import type { MockResult } from "@/lib/strength";
+import type { MockResult, SectionScores } from "@/lib/strength";
 import type { Task } from "@/lib/planBuilder";
 import type { ExamPageData } from "@/data/exams/types";
 
@@ -18,9 +18,12 @@ export type HomeFacts = {
   /** Null when the plan has no tomorrow. */
   tomorrowMinutes: number | null;
   /** Finished mocks, oldest first. */
-  mocks: MockResult[];
+  mocks: (MockResult & { attempt: string })[];
+  /** Finished practice. */
+  practice: SectionScores;
   runningMock: { id: string; n: number; endsAt: number; now: number } | null;
-  unfinishedSet: { id: string; section: string; at: number; size: number } | null;
+  /** `name`: its section, or what it is made of. */
+  unfinishedSet: { id: string; name: string; at: number; size: number } | null;
   moved: { from: string[]; to: string } | null;
   /** Marks at risk from the free check. */
   check: { section: string; atRisk: number }[] | null;
@@ -108,6 +111,9 @@ export function practiceHref(exam: HomeExam, section?: string, size?: number) {
   const query = new URLSearchParams({ ...(found ? { section: sectionSlug(found) } : {}), ...(size ? { size: String(size) } : {}) });
   return `/exams/${exam.slug}/practice${query.size > 0 ? `?${query}` : ""}`;
 }
+/** A practice set's own page. */
+export const setHref = (exam: HomeExam, id: string) => `/exams/${exam.slug}/practice/${id}`;
+export const resultHref = (exam: HomeExam, { attempt }: HomeFacts["mocks"][number]) => `/exams/${exam.slug}/mocks/${attempt}/result`;
 export const pageHref = (exam: HomeExam, page: "reviews" | "mocks" | "exam-day" | "my-plan") => `/exams/${exam.slug}/${page}`;
 
 export type TaskView = { id: string; type: Task["type"]; isDone: boolean; name: string; detail: string; minutes: number; button: string; href: string };
@@ -129,6 +135,9 @@ export function taskView(task: HomeTask, exam: HomeExam): TaskView {
 
 export const aboutMarks = (marks: number) => `about ${plural(marks, "mark")}`;
 
-/** "From mocks 2 and 3." */
-export const mocksLine = (from: readonly number[]) => (from.length === 1 ? `From mock ${from[0]}.` : `From mocks ${from.join(" and ")}.`);
+/** "From mocks 2 and 3.", "From mock 1 and your practice." */
+export function sourceLine(from: readonly number[], hasPractice: boolean) {
+  const mocks = from.length > 0 && `mock${from.length > 1 ? "s" : ""} ${from.join(hasPractice ? ", " : " and ")}`;
+  return `From ${[mocks, hasPractice && "your practice"].filter(Boolean).join(" and ")}.`;
+}
 

@@ -33,7 +33,7 @@ Sections after mock 1, in this order: Application development 81%, Data manageme
 | No answers yet | Bars are empty with "Not measured yet"; order follows exam weight |
 | Few answers in a section | "Early estimate" beside the percentage |
 | Free account | "4 of 10 free questions left today" and a line "All practice questions come with full access" linking to pricing. The start button still works |
-| Free limit reached | "That's your 10 for today. Reviews and the guide are still open." with buttons to both |
+| Free limit reached | "That's your 10 for today. Reviews and the guide are still open." with buttons to both. Without a review due: "The guide is still open." and only that button |
 | Whole section seen | "You've seen all 22. Practise them again, or clear your mistakes." |
 | Offline | Unfinished sets still open; new ones say "Connect to start a new set." |
 

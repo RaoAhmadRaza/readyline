@@ -63,7 +63,7 @@ describe("what the page says", () => {
     const today = await page.locator(".pp-day[data-today]").innerText();
     for (const text of ["Thu 14", "Today", "6 questions", "20 Setup questions", "Cartridge paths"]) assert.ok(today.includes(text), text);
     await page.locator("summary").first().click();
-    await page.getByText("Reviews only", { exact: true }).first().waitFor();
+    await page.getByText(/^Reviews · \d+ questions?$/).first().waitFor();
     await page.locator("summary").last().click();
     await page.getByText("Moved to Saturday").waitFor();
     await page.getByText("Mock 1 · 46 of 60").waitFor();
@@ -72,11 +72,11 @@ describe("what the page says", () => {
 
   it("each task opens the right place", async () => {
     const { context, page } = await open();
-    const hrefs = await page.locator(".my-plan-words").evaluateAll((links) => links.slice(0, 5).map((link) => link.getAttribute("href")));
+    const hrefs = await page.locator(".my-plan-words").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
     assert.match(hrefs[0], /\/reviews$/);
     assert.match(hrefs[1], /practice.*setup.*20/);
     assert.match(hrefs[2], /\/guide\/.*#cartridge-paths$/);
-    assert.match(hrefs[4], /\/mocks$/);
+    assert.equal(hrefs.filter((href) => /\/mocks$/.test(href)).length, 2);
     await page.locator(".my-plan-words").nth(2).click();
     await page.waitForURL(/#cartridge-paths$/);
     await context.close();
@@ -274,7 +274,7 @@ describe("every size, keyboard and screen readers", () => {
     assert.ok(await isFocused(box(page, "Cartridge paths")), "the focus stays on the box");
     await page.locator("summary").first().focus();
     await page.keyboard.press("Enter");
-    await page.getByText("Reviews only", { exact: true }).first().waitFor();
+    await page.getByText(/^Reviews · \d+ questions?$/).first().waitFor();
     await button(page, "Change exam date").focus();
     await page.keyboard.press("Enter");
     await dialog(page).waitFor();
@@ -301,7 +301,7 @@ describe("every size, keyboard and screen readers", () => {
 
   it("stays still with reduced motion", async () => {
     const { context, page } = await open("missed", { reducedMotion: "reduce" });
-    await box(page, "Jobs and scheduled scripts").click();
+    await page.getByRole("checkbox").first().click();
     await button(page, "Close this message").click();
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
     await context.close();

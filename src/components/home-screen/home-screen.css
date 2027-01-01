@@ -486,6 +486,17 @@
     line-height: 1.35;
   }
 
+  /* On the narrowest phones a long name and its tag don't fit side by side. */
+  @container (max-width: 290px) {
+    .hs-weak {
+      grid-template-areas:
+        "name name name pct"
+        "tag tag tag tag"
+        "bar bar bar bar"
+        "marks marks link link";
+    }
+  }
+
   .hs-weak-open {
     border-color: var(--hs-border);
   }
@@ -515,9 +526,21 @@
     white-space: nowrap;
   }
 
-  .hs-tag {
+  .hs-tags {
+    display: flex;
+    flex-wrap: wrap;
     grid-area: tag;
-    justify-self: start;
+    align-items: center;
+    gap: 2px 8px;
+  }
+
+  .hs-early {
+    color: var(--color-slate);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .hs-tag {
     padding: 1px 9px;
     border: 1.25px solid var(--color-navy);
     border-radius: 999px;
@@ -606,7 +629,7 @@
     }
 
     /* No tag under the name: centre it. */
-    .hs-weak-open:not(.hs-weak-check) .hs-weak-name {
+    .hs-weak-open:not(.hs-weak-check, :has(.hs-tags)) .hs-weak-name {
       grid-row: 1 / -1;
     }
   }

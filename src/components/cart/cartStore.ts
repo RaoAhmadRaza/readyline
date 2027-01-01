@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
+import { isExamOpen } from "@/data/exams/open";
 import { products } from "@/data/products";
 import { add, parseCart, remove } from "./cart.logic";
 
 const KEY = "readyline:cart";
-const SLUGS = products.map(({ slug }) => slug);
+const SLUGS = products.map(({ slug }) => slug).filter(isExamOpen);
 
 type CartState = {
   slugs: string[];

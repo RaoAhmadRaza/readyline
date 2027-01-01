@@ -1,13 +1,17 @@
 // The sample review list: which questions a learner still gets wrong, and the sessions that move them on. Server only.
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { daysBetween } from "@/components/plan/logic";
-import { afterAnswer, dueMistakes, reviewMinutes } from "@/components/reviews/logic";
+import { sectionSlug, type HomeExam } from "@/components/home-screen/logic";
+import { daysBetween, todayIn } from "@/components/plan/logic";
+import { afterAnswer, dueMistakes } from "@/components/reviews/logic";
 import type { Mistake } from "@/components/reviews/types";
 import { REVIEWS } from "@/config/reviews";
+import { checkQuestions } from "@/data/checks";
 import { addDays } from "@/lib/planBuilder";
+import type { ReviewList as PlanReviews } from "@/lib/planReviews";
+import type { Account } from "@/mocks/auth";
 import { bankItem, toAnswerKey, toPublic } from "@/mocks/check/bank";
-import { dayFor, type Learner } from "@/mocks/mock-exam/history";
+import { dayFor, isSampleLearner, SAMPLE_LEARNER, type Learner } from "@/mocks/mock-exam/history";
 import { practiceItems, type PracticeItem } from "@/mocks/practice/bank";
 import { addSet, resultFor, savedOf, setsOf, type PracticeSet } from "@/mocks/practice/store";
 import { SAMPLES, sampleMistakes, sampleSaved, type SampleName } from "./sample";
@@ -70,8 +74,8 @@ function answersOf(accountId: string, exam: string) {
     .toSorted((a, b) => a.at - b.at);
 }
 
-/** The list as it stands after every answer this learner gave. `today`: their date now, which the sample learner's list fixes. */
-export function listNow(account: Learner, exam: string, start: ReviewList, today: string): ReviewList & { practisedOn: Map<string, string> } {
+/** The list as it stands after every answer this learner gave, `before` a day if given. `today`: their date now, which the sample learner's list fixes. */
+export function listNow(account: Learner, exam: string, start: ReviewList, today: string, before?: string): ReviewList & { practisedOn: Map<string, string> } {
   const left = new Map(start.mistakes.map((mistake) => [mistake.id, mistake]));
   const practisedOn = new Map<string, string>();
   const shift = daysBetween(dayFor(account, exam), today);
@@ -81,6 +85,7 @@ export function listNow(account: Learner, exam: string, start: ReviewList, today
     const { question, key } = set.items[n - 1];
     const id = session ? session.ids[n - 1] : question.id;
     const on = session ? session.on : addDays(dayFor(account, exam, at), shift);
+    if (before && on >= before) continue;
     const isRight = resultFor(set, n).correct;
     const mistake = left.get(id);
     if (!session) {
@@ -101,12 +106,46 @@ export function listNow(account: Learner, exam: string, start: ReviewList, today
   return { mistakes: [...left.values()], cleared, practisedOn };
 }
 
-/** Today's reviews of the sample learner, for the home screen's plan and the menu. */
-export function sampleReviews(account: Learner, exam: string, sectionNames: Record<string, string>, today: string) {
-  const sample = openSample(account.id, exam, sectionNames);
-  const left = dueMistakes(listNow(account, exam, sample, today).mistakes, today).length;
-  const count = left || dueMistakes(sample.mistakes, today).length;
-  return { count, minutes: reviewMinutes(count), isDone: left === 0 };
+/** A learner as their review list needs them. */
+type Owner = Pick<Account, "id" | "email" | "checks" | "plans">;
+type Exam = Pick<HomeExam, "slug" | "sections">;
+
+export const namesOf = ({ sections }: Pick<Exam, "sections">) => Object.fromEntries(sections.map((section) => [sectionSlug(section), section.name]));
+export const timeZoneOf = (account: Owner, exam: string) => (Object.hasOwn(account.plans, exam) ? account.plans[exam].inputs?.timeZone : undefined) ?? "UTC";
+export const checkAnswersOf = ({ checks }: Owner, exam: string) => (Object.hasOwn(checks, exam) ? checks[exam] : {});
+
+/** Where a learner's own list starts: what they missed in the free check. listNow() adds their practice. */
+function fromCheck(account: Owner, exam: Exam): ReviewList {
+  const timeZone = timeZoneOf(account, exam.slug);
+  const sectionOf = new Map(checkQuestions(exam.slug).map(({ id, section }) => [id, section]));
+  const mistakes = Object.entries(checkAnswersOf(account, exam.slug)).flatMap(([id, { correct, at }]): Mistake[] => {
+    const item = itemOf(id);
+    const section = sectionOf.get(id);
+    if (correct || !item || !section) return [];
+    return [firstMiss({ id, text: item.question.text, topic: item.key.guide.title, section }, todayIn(timeZone, Date.parse(at)))];
+  });
+  return { mistakes, cleared: 0 };
+}
+
+/** A learner's own list today. `morning`: the same list when the day began. */
+export function standing(account: Owner, exam: Exam, asked?: string) {
+  if (isSampleLearner(account, exam.slug)) openSample(account.id, exam.slug, namesOf(exam));
+  const sample = sampleOf(account.id, exam.slug);
+  const today = asked ?? (sample ? SAMPLE_LEARNER.today : dayFor(account, exam.slug));
+  const start = sample ?? fromCheck(account, exam);
+  return { today, ...listNow(account, exam.slug, start, today), morning: listNow(account, exam.slug, start, today, today).mistakes };
+}
+
+/** Reviews still due today, on every page. */
+export function dueCount(account: Owner, exam: Exam) {
+  const { mistakes, today } = standing(account, exam);
+  return dueMistakes(mistakes, today).length;
+}
+
+/** What the plan's days need of the list. */
+export function planReviews(account: Owner, exam: Exam, today?: string): PlanReviews {
+  const list = standing(account, exam, today);
+  return { waiting: list.mistakes.map(({ last, step }) => ({ last, step })), dueThisMorning: dueMistakes(list.morning, list.today).length };
 }
 
 /** A practice set (19) made of these mistakes. `isReview`: each question says how long it waited. */

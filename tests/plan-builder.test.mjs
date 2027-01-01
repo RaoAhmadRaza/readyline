@@ -2,17 +2,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { b2cCommerceDeveloper as exam } from "../src/data/exams/b2c-commerce-developer.ts";
-import { addDays, buildPlan } from "../src/lib/planBuilder.ts";
+import { addDays, buildPlan, reviewsByDate } from "../src/lib/planBuilder.ts";
 import { PLAN_CONFIG } from "../src/lib/planConfig.ts";
 import { QUESTION_BANK } from "../src/config/questionBank.ts";
+import { SIZES } from "../src/components/practice-start/types.ts";
 
 const APP = "Application development";
 const DATA = "Data management using Business Manager";
 const SITE = "Work with a B2C site";
 // The check from the result build: App dev 13, Setup 7, Data 5, Site 0; 4 missed on 21 Dec.
-const topic = (id) => ({ id, title: id });
+const topic = (id) => ({ id, title: id, minutes: 1 });
 const TOPICS = {
-  [APP]: [{ id: "controllers-and-routes", title: "Controllers and routes" }, ...["isml", "models", "hooks", "custom-objects", "jobs", "services", "forms"].map(topic)],
+  [APP]: [{ id: "controllers-and-routes", title: "Controllers and routes", minutes: 1 }, ...["isml", "models", "hooks", "custom-objects", "jobs", "services", "forms"].map(topic)],
   [DATA]: ["catalogs", "imports", "search", "promotions"].map(topic),
   [SITE]: ["preferences", "toolkit", "logs"].map(topic),
   Setup: ["versions", "uploads", "roles"].map(topic),
@@ -53,18 +54,19 @@ test("the reference fixture: 34 days, 6 h 45 a week, the image's reviews, mocks 
   assert.equal(plan.weeklyMinutes, 405);
   assert.equal(plan.topSection, APP);
   assert.equal(plan.isTarget, false);
-  assert.deepEqual(day(plan, "2026-12-21").tasks[0], {
+  assert.deepEqual(day(plan, "2026-12-21").tasks, [{
     type: "read",
     section: APP,
     topic: "Controllers and routes",
     href: `${exam.sections[0].guideHref}#controllers-and-routes`,
-    minutes: 45,
-  });
+    minutes: 6,
+  }, { type: "drill", section: APP, questions: 25, minutes: 39 }]);
   assert.ok(day(plan, "2026-12-21").isToday);
   assert.ok(day(plan, "2026-12-23").rest);
-  for (const date of ["2026-12-22", "2026-12-24"]) {
+  // The second review is 3 days after the first.
+  for (const date of ["2026-12-22", "2026-12-25"]) {
     assert.deepEqual(day(plan, date).tasks[0], { type: "reviews", dueCount: 4, minutes: 6 });
-    assert.equal(day(plan, date).tasks.length, 2);
+    assert.ok(day(plan, date).tasks.length > 1);
   }
   assert.deepEqual(plan.mocks, [
     { n: 1, date: "2027-01-10" },
@@ -94,13 +96,14 @@ test("weak sections first: the riskiest section gets the most time and every sec
   assert.ok(bySection.get("Setup") > bySection.get(SITE));
 });
 
-test("drills ask minutes ÷ 1.5 questions, rounded to 5, and days hold one or two tasks", () => {
+test("drills ask minutes ÷ 1.5 questions, rounded to 5, and days hold work in one or two sections", () => {
   const plan = build();
   for (const task of plan.days.flatMap(({ tasks }) => tasks).filter(({ type }) => type === "drill")) {
     assert.equal(task.questions % 5, 0);
+    assert.ok(task.questions <= SIZES.at(-1), "a set that screen 18 can start");
     assert.ok(Math.abs(task.questions - task.minutes / 1.5) <= 2.5, `${task.questions} q for ${task.minutes} min`);
   }
-  for (const d of plan.days) assert.ok(d.tasks.length <= 2, d.date);
+  for (const d of plan.days) assert.ok(d.tasks.filter(({ type }) => type !== "read").length <= 2, d.date);
 });
 
 test("rest days are never scheduled", () => {
@@ -114,10 +117,10 @@ test("rest days are never scheduled", () => {
 });
 
 test("a review due on a rest day moves to the next study day", () => {
-  // Missed on Tue 22 Dec: day 1 is Wed 23 (rest), so it moves to Thu 24; day 3 is Fri 25; day 7 is Tue 29.
+  // Missed on Tue 22 Dec: day 1 is Wed 23 (rest), so it moves to Thu 24; 3 days later is Sun 27, and 7 days later Sun 3 Jan.
   const plan = build({ missed: [{ questionId: "q1", checkedAt: "2026-12-22T10:00:00Z" }] });
   const reviewDates = plan.days.filter((d) => d.tasks.some(({ type }) => type === "reviews") && d.tasks[0].dueCount).map(({ date }) => date);
-  assert.deepEqual(reviewDates, ["2026-12-24", "2026-12-25", "2026-12-29"]);
+  assert.deepEqual(reviewDates, ["2026-12-24", "2026-12-27", "2027-01-03"]);
   assert.ok(!day(plan, "2026-12-23").tasks.length);
 });
 
@@ -240,4 +243,20 @@ test("the week strip's spoken names follow the brief word for word", async () =>
   assert.equal(dayLabel(tue, "x"), "Tuesday 22 December, 45 minutes: reviews, 4 due; drill, Application development, 15 questions.");
   assert.equal(gatedTaskLabel(drill), "Drill, Application development, 15 questions. Needs a free account.");
   assert.equal(rangeLabel([read, rest, { ...rest, date: "2026-12-27" }]), "21–27 Dec");
+});
+
+test("a guide topic takes its reading time and a quick check; practice in its section fills the rest", () => {
+  const long = { [APP]: [{ id: "long", title: "long", minutes: 90 }] };
+  const plans = [build(), build({ topics: long }), build({ minutes: { ...WEEK, mon: 15 } })];
+  const [usual, slow, short] = plans.map((plan) => day(plan, "2026-12-21").tasks);
+  assert.deepEqual(usual.map(({ type, section, minutes }) => [type, section, minutes]), [["read", APP, 1 + PLAN_CONFIG.quickCheckMinutes], ["drill", APP, 39]]);
+  assert.equal(slow[0].minutes, PLAN_CONFIG.readMinutes, "never more than this");
+  assert.deepEqual(short.map(({ type, minutes }) => [type, minutes]), [["read", 6], ["drill", 9]]);
+  for (const d of plans.flatMap(({ days }) => days)) assert.ok(d.isExam || d.tasks.reduce((sum, { minutes }) => sum + minutes, 0) <= d.minutes, d.date);
+});
+
+test("reviews follow the 1, 3, 7 rule from the last review, also for a list that is under way", () => {
+  const at = (waiting, from = "2027-01-02") => Object.fromEntries(reviewsByDate(waiting, { from, end: "2027-01-24", gaps: PLAN_CONFIG.reviewOffsets, isStudyDay: (date) => date !== "2027-01-05" }));
+  assert.deepEqual(at([{ last: "2027-01-01", step: 0 }]), { "2027-01-02": 1, "2027-01-06": 1, "2027-01-13": 1 }, "Tue 5 is a rest day");
+  assert.deepEqual(at([{ last: "2027-01-01", step: 1 }, { last: "2026-12-01", step: 2 }]), { "2027-01-02": 1, "2027-01-04": 1, "2027-01-11": 1 });
 });

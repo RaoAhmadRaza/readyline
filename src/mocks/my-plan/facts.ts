@@ -10,9 +10,10 @@ import { savedPlan } from "@/mocks/account/plan";
 import type { Account } from "@/mocks/auth";
 import { lastAccess } from "@/mocks/checkout/orders";
 import { examOutcome } from "@/mocks/exam-day/answers";
+import { planReviews } from "@/mocks/reviews/store";
 import { findTask, tickTask, versionOf } from "./progress";
 
-type Learner = Pick<Account, "id" | "email" | "plans">;
+type Learner = Pick<Account, "id" | "email" | "checks" | "plans">;
 
 /** `sample` comes from accountSample(): both pages show the same samples. */
 export function myPlanFacts(account: Learner, exam: ExamPageData, sample: string | null): MyPlanFacts {
@@ -23,7 +24,8 @@ export function myPlanFacts(account: Learner, exam: ExamPageData, sample: string
   if (!record) return { ...base, timeZone: "UTC", hasExamAnswer: false, plan: null };
 
   const { plan, inputs } = record;
-  const tracked = trackPlan({ plan, progress, mocks, today, isFree, config: PLAN_CONFIG });
+  const reviews = sample ? undefined : planReviews(account, exam);
+  const tracked = trackPlan({ plan, progress, mocks, started: mocksStarted, reviews, today, isFree, config: PLAN_CONFIG });
   const minutes = Object.fromEntries(Object.entries(inputs.minutes).map(([day, value]) => [day, value ?? 0])) as Record<Weekday, number>;
   return {
     ...base,

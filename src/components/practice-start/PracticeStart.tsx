@@ -162,11 +162,15 @@ export function PracticeStart({ facts, query }: { facts: StartFacts; query: Star
             {isLimit && (
               <div className="practice-start-side">
                 <div className="practice-start-options">
-                  <p className="practice-start-limit">That&apos;s your {QUESTION_BANK.freePerDay} for today. Reviews and the guide are still open.</p>
-                  <Link className="practice-start-primary" href={reviewsHref}>
-                    Start reviews
-                  </Link>
-                  <Link className="practice-start-outline" href={exam.guideHref}>
+                  <p className="practice-start-limit">
+                    That&apos;s your {QUESTION_BANK.freePerDay} for today. {reviews ? "Reviews and the guide are" : "The guide is"} still open.
+                  </p>
+                  {reviews && (
+                    <Link className="practice-start-primary" href={reviewsHref}>
+                      Start reviews
+                    </Link>
+                  )}
+                  <Link className={reviews ? "practice-start-outline" : "practice-start-primary"} href={exam.guideHref}>
                     Open the guide
                   </Link>
                   <p className="practice-start-note">

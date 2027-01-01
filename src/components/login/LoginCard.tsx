@@ -3,7 +3,7 @@
 import "@/components/question/question.css";
 import "./login.css";
 import Link from "next/link";
-import { useActionState, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useActionState, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useAnnouncer } from "@/components/plan/hooks";
 import { clearSignedInHint, isSignedInHint } from "@/lib/signedInHint";
 import { useReloadOnReturn } from "@/lib/useReloadOnReturn";
@@ -13,6 +13,7 @@ import { LinkSent } from "./LinkSent";
 import { NOTHING_YET } from "./linkRules";
 import { SavedWork } from "./SavedWork";
 import { useEmailLink } from "./useEmailLink";
+import { useIsOffline } from "./useIsOffline";
 
 /** The old content fades out, then the new one comes in: 200 ms together. */
 const FADE_OUT_MS = 80;
@@ -22,15 +23,6 @@ const DESKTOP = "(min-width: 700px) and (hover: hover)";
 
 const isReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const watchConnection = (listener: () => void) => {
-  window.addEventListener("online", listener);
-  window.addEventListener("offline", listener);
-  return () => {
-    window.removeEventListener("online", listener);
-    window.removeEventListener("offline", listener);
-  };
-};
-
 /** One form for logging in and signing up. It never says whether an email has an account. */
 export function LoginCard({ next, exams }: { next: string | null; exams: string[] }) {
   const [posted, formAction] = useActionState(loginAction, NOTHING_YET);
@@ -38,7 +30,7 @@ export function LoginCard({ next, exams }: { next: string | null; exams: string[
   const cardRef = useRef<HTMLDivElement>(null);
   const link = useEmailLink({ intent: "log-in", next }, inputRef, posted);
   const { phase, seconds, sentTitle } = link;
-  const isOffline = useSyncExternalStore(watchConnection, () => !navigator.onLine, () => false);
+  const isOffline = useIsOffline();
   const { message, announce } = useAnnouncer();
 
   // The server drew this page, so nobody is signed in: drop a leftover hint before watching for a new one.
@@ -123,18 +115,21 @@ export function LoginCard({ next, exams }: { next: string | null; exams: string[
             </p>
           </>
         ) : (
-          <LinkSent
-            email={link.email}
-            seconds={seconds}
-            error={link.error}
-            isSending={link.isSending}
-            isOffline={isOffline}
-            next={next}
-            titleRef={sentTitle}
-            action={formAction}
-            onAgain={() => whenOnline(link.resend)}
-            onDifferent={link.editEmail}
-          />
+          <>
+            <h1 className="sr-only">Log in</h1>
+            <LinkSent
+              email={link.email}
+              seconds={seconds}
+              error={link.error}
+              isSending={link.isSending}
+              isOffline={isOffline}
+              next={next}
+              titleRef={sentTitle}
+              action={formAction}
+              onAgain={() => whenOnline(link.resend)}
+              onDifferent={link.editEmail}
+            />
+          </>
         )}
       </div>
     </div>

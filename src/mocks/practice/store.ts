@@ -2,8 +2,9 @@
 import "server-only";
 import type { PracticeAnswer, PracticeQuestion, PracticeSession, PracticeStyle, Progress } from "@/components/practice/types";
 import type { CheckResult } from "@/components/question/types";
+import { QUESTION_BANK } from "@/config/questionBank";
 import { REVIEWS } from "@/config/reviews";
-import type { SectionScore } from "@/lib/strength";
+import { addScores, type SectionScore } from "@/lib/strength";
 import { score } from "@/mocks/verdict";
 import { practiceItems, type PracticeItem } from "./bank";
 
@@ -275,6 +276,35 @@ export function saveProgress(set: PracticeSet, accountId: string, { current, fla
 
 /** Practice style, and every question is checked: nothing is left to give away. */
 export const isAllChecked = (set: PracticeSet) => set.style === "practice" && set.items.every((_, i) => set.given[i + 1]);
+
+export const isOver = (set: PracticeSet) => set.isFinished || isAllChecked(set);
+
+/** New questions a free account has left today. */
+export const freeLeftOf = (accountId: string, exam: string) =>
+  Math.max(0, QUESTION_BANK.freePerDay - setsOf(accountId).reduce((sum, set) => sum + (set.exam === exam && set.startedOn === todayUtc() ? Object.keys(set.given).length : 0), 0));
+
+/** The set the learner can go on with. Reviews wait on their own page. */
+export const unfinishedSet = (accountId: string, exam: string) => setsOf(accountId).findLast((set) => set.exam === exam && !isOver(set) && !set.reviewDays) ?? null;
+
+/** The section a question counts for. The samples can't be picked by section, so a set of one section goes by its name. */
+export const sectionAt = (set: PracticeSet, n: number) => (set.isMixed || set.isCounted ? set.items[n - 1].question.section : undefined) ?? set.name;
+
+/** The learner's own practice, from screen 18 or from their mistakes: no samples, and no reviews. */
+const ownPractice = (accountId: string, exam: string) => setsOf(accountId).filter((set) => set.exam === exam && (set.startedOn || (set.isCounted && !set.reviewDays)));
+
+export const hasPractised = (accountId: string, exam: string) => ownPractice(accountId, exam).some(({ given }) => Object.keys(given).length > 0);
+
+/** Right answers in each section over all finished practice, `except` one set. */
+export function practisedIn(accountId: string, exam: string, except?: PracticeSet): Record<string, SectionScore> {
+  const scores: Record<string, SectionScore> = {};
+  for (const set of ownPractice(accountId, exam).filter((one) => one !== except && isOver(one))) {
+    set.items.forEach((_, i) => {
+      const section = sectionAt(set, i + 1);
+      scores[section] = addScores({ right: Number(resultFor(set, i + 1).correct), of: 1 }, scores[section]);
+    });
+  }
+  return scores;
+}
 
 /** False while a practice question is still open. In exam style a blank is allowed, and wrong. */
 export function finishSet(set: PracticeSet) {

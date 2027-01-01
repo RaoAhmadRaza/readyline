@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { isExamOpen } from "@/data/exams/open";
 import { formatPrice, type Product } from "@/data/products";
 import { openCart, useCart } from "../cart/cartStore";
 import { TipSlot } from "../home/TipSlot";
@@ -39,7 +40,13 @@ export function ProductCard({ product }: { product: Product }) {
               {access} access
             </p>
           </div>
-          <AddToCartButton product={product} card={card} />
+          {isExamOpen(slug) ? (
+            <AddToCartButton product={product} card={card} />
+          ) : (
+            <p data-button-pop className="pill shop-add shop-soon">
+              Coming soon
+            </p>
+          )}
           <div data-link className="shop-under-button">
             {isIn ? (
               <button type="button" className="shop-link" onClick={openCart}>

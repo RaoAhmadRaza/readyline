@@ -1,9 +1,8 @@
 // What "Choose practice" (screen 18) shows and allows. Pure: the page, the sample server and `node --test` share it.
 import { sectionSlug } from "@/components/home-screen/logic";
-import { PRACTICE } from "@/config/practice";
 import { QUESTION_BANK } from "@/config/questionBank";
 import type { ExamSection } from "@/data/exams/types";
-import { isUnderMinimum, latestMocks, percentOf, sumSection, type MockResult } from "@/lib/strength";
+import { isEarlyScore, isUnderMinimum, percentOf, sectionScore, type MockResult, type SectionScores } from "@/lib/strength";
 import { SIZES, type PracticeChoice, type PracticeSize, type SectionRow, type Topic } from "./types";
 
 const FREE = QUESTION_BANK.freePerDay;
@@ -14,7 +13,9 @@ export const bankSize = (weight: number) => Math.round((QUESTION_BANK.practice *
 type RowsInput = {
   sections: readonly ExamSection[];
   mocks: readonly MockResult[];
-  /** Marks at risk from the free check: it orders the rows until there is a mock. */
+  /** Finished practice. */
+  practice: SectionScores;
+  /** Marks at risk from the free check: they order the sections without a mock or practice. */
   check: readonly { section: string; atRisk: number }[] | null;
   /** Questions already seen, by section name. */
   seen: Record<string, number>;
@@ -23,15 +24,14 @@ type RowsInput = {
 };
 
 /** The most marks at risk first. With nothing measured, the exam's own weights. */
-export function sectionRows({ sections, mocks, check, seen, topics }: RowsInput): SectionRow[] {
-  const latest = latestMocks(mocks);
+export function sectionRows({ sections, mocks, practice, check, seen, topics }: RowsInput): SectionRow[] {
   return sections
     .map((section) => {
       const { name, weight, approx } = section;
       const slug = sectionSlug(section);
-      const score = sumSection(latest, name);
+      const score = sectionScore(mocks, practice, name);
       const total = bankSize(weight);
-      const strength = score.of > 0 ? { pct: percentOf(score), isWeak: isUnderMinimum(score), isEarly: score.of < PRACTICE.minAnswersForStrength } : null;
+      const strength = score.of > 0 ? { pct: percentOf(score), isWeak: isUnderMinimum(score), isEarly: isEarlyScore(score) } : null;
       const atRisk = score.of > 0 ? (approx * (score.of - score.right)) / score.of : (check?.find((row) => row.section === name)?.atRisk ?? 0);
       return { atRisk, row: { slug, name, weight, strength, unseen: Math.max(0, total - (seen[name] ?? 0)), total, topics: topics[slug] ?? [] } };
     })
@@ -86,6 +86,7 @@ export function initialChoice(rows: readonly SectionRow[], freeLeft: number | nu
   const topic = has(section, wanted) ? wanted : null;
 
   const { total } = countsFor(rows, section);
-  const size = SIZES.find((n) => n === Number(query.size ?? stored.size)) ?? SIZES[0];
+  // The plan also asks for 15 or 25: the next size holds them, so finishing the set ticks the task.
+  const size = SIZES.find((n) => n >= Number(query.size ?? stored.size)) ?? SIZES[0];
   return { section, topic, size: blockedReason(size, total, freeLeft) ? SIZES[0] : size, mode: stored.mode === "exam" ? "exam" : "practice" };
 }

@@ -19,6 +19,9 @@
 - A task opens the right place, with the section and size already chosen. It ticks itself when finished. The learner can also tick a reading task by hand.
 - Missed work slides to the next days with free time. The exam date never moves by itself.
 - When the work no longer fits, the time check from the preview shows: move the date, or take the best plan that fits.
+- A mock counts on the day it was taken. The mocks that are left take the last of the plan's mock days, so one taken early never moves the next one. Home, the mock list and exam day show the same dates: `mocksAhead()` in `src/lib/planMocks.ts`.
+- Reviews come from the learner's own list (21), for today and the days ahead. Later returns follow the 1, 3, 7 rule from the last review. Dates move off rest days.
+- A reading task takes the topic's reading time plus a fixed time for its quick check (`src/lib/planConfig.ts`). Practice in the same section fills the rest.
 - The plan never asks for more new questions than the bank has. When a section runs out, it uses reading, mistakes and reviews.
 
 ## States
@@ -30,7 +33,7 @@
 | Free account | Only what a free learner can do: 10 questions a day, reading and reviews. Below the plan, one separate card: "With full access: every practice question and 3 mocks." **Proposal** |
 | Exam in two days or less | Reviews only: "Nothing new now." |
 | Exam date has passed | "How did it go?" linking to exam day and after (29) |
-| No plan yet | "Two questions and you have a plan." linking to plan setup |
+| No plan yet | "Three short questions and you have a plan." linking to plan setup |
 | Offline | Plan is readable. Ticks are kept and sent later |
 
 ## Sample data

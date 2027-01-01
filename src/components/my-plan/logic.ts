@@ -6,6 +6,7 @@ import { rangeLabel } from "@/components/plan-preview/format";
 import { addDays, shortDate, weekLabel, type Plan } from "@/lib/planBuilder";
 import { QUESTION_BANK } from "@/config/questionBank";
 import { PLAN_CONFIG } from "@/lib/planConfig";
+import { mocksAhead } from "@/lib/planMocks";
 import type { PastDay, TrackedDay, TrackedTask } from "@/lib/planProgress";
 import type { MyPlanFacts } from "./types";
 
@@ -76,7 +77,7 @@ function laterWeeks({ examDate, isTarget, tracked: { days } }: SavedPlan, exam: 
 
 /** Fewer mocks have a day than are left. Nobody plans another one in the last two days. */
 function mockShortfall({ mocksLeft, tracked: { days } }: SavedPlan): Plan["mockShortfall"] {
-  const scheduled = days.flatMap(({ tasks }) => tasks).filter(({ type, doneOn }) => type === "mock" && !doneOn).length;
+  const scheduled = mocksAhead(days, PLAN_CONFIG.mocks - mocksLeft).length;
   return scheduled < mocksLeft ? { needed: mocksLeft, scheduled, reason: "" } : undefined;
 }
 

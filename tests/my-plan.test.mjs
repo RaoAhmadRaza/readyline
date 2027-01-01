@@ -36,7 +36,7 @@ test("the sample learner sees the numbers of SIGNED-IN.md, the same as Home", ()
   assert.equal(view.notice, null);
   assert.deepEqual(view.week.map(({ date }) => date), Array.from({ length: 7 }, (_, i) => addDays(TODAY, i)));
   assert.deepEqual(view.tasks[TODAY].map(words), ["Reviews: 6 questions, 9 min", "Practise: 20 Setup questions, 30 min", "Read: Cartridge paths, 6 min"]);
-  assert.deepEqual([view.tasks["2027-01-16"][0].name, view.tasks["2027-01-17"][0].name], ["Mock 2", "Mock 3"]);
+  assert.deepEqual(["2027-01-16", "2027-01-17"].map((date) => view.tasks[date].find(({ type }) => type === "mock").name), ["Mock 2", "Mock 3"]);
   assert.deepEqual(view.later.map(({ range, label }) => `${range}: ${label}`), ["21–24 Jan: Light review · Fri, 22 Jan and Sat, 23 Jan reviews only · Exam on Sun, 24 Jan".replaceAll(", ", " ")]);
 
   const home = homeFacts(account, exam);

@@ -49,6 +49,12 @@ function FirstCard({ exam, card }: { exam: ExamPageData; card: CardView }) {
       );
     case "free":
       return <Example exam={exam} href={card.href} />;
+    case "notReady":
+      return (
+        <section className="mock-start-white mock-start-message">
+          <h2 className="mock-start-heading">{card.title}</h2>
+        </section>
+      );
     case "none":
       return (
         <section className="mock-start-white mock-start-message">

@@ -2,6 +2,7 @@
 //   PLAYWRIGHT_ROOT=<folder with playwright in node_modules> BASE_URL=http://localhost:3000 \
 //     node --test tests/e2e/pricing.e2e.mjs
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 
@@ -42,7 +43,15 @@ async function open(context) {
   return page;
 }
 
-const fullButton = (page) => page.locator('[data-plan="full"] .pricing-action button');
+const fullSlot = (page) => page.locator('[data-plan="full"] .pricing-action');
+const fullButton = (page) => fullSlot(page).locator("button");
+/** Signed in, as far as the page can tell, with this answer from the server. */
+async function newOwner(access, options) {
+  const context = await newContext(options);
+  await context.addCookies([{ name: "rl_signed_in", value: "1", url: BASE }]);
+  await context.route("**/api/me", (route) => (access ? route.fulfill({ json: { learner: {}, access } }) : route.fulfill({ status: 500, json: {} })));
+  return context;
+}
 
 test("feature rows line up across the three cards at 1024, 1280 and 1440; Full is raised 16 px", async () => {
   for (const width of [1024, 1280, 1440]) {
@@ -105,7 +114,8 @@ test("switching the picker shows the right state for each exam", async () => {
   assert.equal(await button.getAttribute("aria-label"), `In your cart: ${B2C}. Open cart.`);
   await page.getByRole("radio", { name: new RegExp(AFS) }).click();
   assert.equal(await page.getByRole("radio", { name: new RegExp(AFS) }).getAttribute("aria-checked"), "true");
-  assert.equal(await button.getAttribute("aria-label"), `Add to cart: ${AFS} full access, 24 dollars`);
+  assert.equal(await button.count(), 0, "an exam that isn't open has no button");
+  assert.equal(await fullSlot(page).innerText(), "Coming soon");
   await page.keyboard.press("ArrowUp");
   assert.equal(await button.getAttribute("aria-label"), `In your cart: ${B2C}. Open cart.`);
   assert.ok((await page.evaluate(() => window.__cls)) < MAX_CLS);
@@ -113,8 +123,7 @@ test("switching the picker shows the right state for each exam", async () => {
 });
 
 test("signed in: access until a date for a bought exam, and the free account line, with no shift", async () => {
-  const session = JSON.stringify({ signedIn: true, access: { "b2c-commerce-developer": "2027-12-21" } });
-  const context = await newContext({ storage: { "rl:mock-session": session } });
+  const context = await newOwner({ "b2c-commerce-developer": "2027-12-21" });
   const page = await open(context);
   const owned = page.locator(".pricing-owned");
   assert.match(await owned.innerText(), /^You have access until 21 Dec 2027/);
@@ -123,8 +132,60 @@ test("signed in: access until a date for a bought exam, and the free account lin
   assert.equal(await page.getByText("You have a free account ✓").isVisible(), true);
   assert.equal(await page.getByRole("button", { name: "Create free account" }).count(), 0);
   await page.getByRole("radio", { name: new RegExp(AFS) }).click();
-  assert.equal(await fullButton(page).getAttribute("aria-label"), `Add to cart: ${AFS} full access, 24 dollars`);
+  assert.equal(await fullSlot(page).innerText(), "Coming soon");
   assert.ok((await page.evaluate(() => window.__cls)) < MAX_CLS);
+  await context.close();
+});
+
+test("guests never ask who they are; a login that ended, or a server error, leaves the button", async () => {
+  const guest = await newContext();
+  const asked = [];
+  guest.on("request", (request) => request.url().endsWith("/api/me") && asked.push(request));
+  const page = await open(guest);
+  assert.equal(asked.length, 0);
+  // A leftover hint without a login: the server says 401, and the hint goes.
+  await guest.addCookies([{ name: "rl_signed_in", value: "1", url: BASE }]);
+  await page.reload();
+  await page.waitForFunction(() => !document.cookie.includes("rl_signed_in=1"));
+  assert.equal(asked.length, 1);
+  assert.match(await fullButton(page).getAttribute("aria-label"), /^Add to cart/);
+  await guest.close();
+  const failing = await newOwner(null);
+  assert.match(await fullButton(await open(failing)).getAttribute("aria-label"), /^Add to cart/);
+  await failing.close();
+});
+
+test("the email dialog sends a real link, and a wrong address or a failure says so", async () => {
+  const context = await newContext();
+  const page = await open(context);
+  await page.getByRole("button", { name: "Create free account" }).click();
+  const send = page.getByRole("button", { name: "Email me a sign-in link" });
+  await send.click();
+  await page.getByText("That email doesn’t look right.").waitFor();
+  await page.getByLabel("Email").fill(`pricing-${randomUUID()}@example.com`);
+  await page.route("**/api/auth/email-link", (route) => route.fulfill({ status: 502, json: { error: "send_failed" } }));
+  await send.click();
+  await page.getByText("We couldn’t send the email. Try again in a minute.").waitFor();
+  await page.unroute("**/api/auth/email-link");
+  let devLink; // on a development server only
+  await page.route("**/api/auth/email-link", async (route) => {
+    const response = await route.fetch();
+    assert.equal(response.status(), 202);
+    ({ devLink } = await response.json());
+    await route.fulfill({ response });
+  });
+  await send.click();
+  await page.getByRole("dialog", { name: "Check your email." }).waitFor();
+  await page.getByText(/^We sent a link to p\*\*\*@example\.com\. It works once, for 1 hour\.$/).waitFor();
+  assert.equal(await page.getByRole("button", { name: /^Send again in \d+ s$/ }).getAttribute("aria-disabled"), "true");
+  await page.getByRole("button", { name: "Use a different email" }).click();
+  await page.getByLabel("Email").waitFor();
+  if (devLink) {
+    await page.goto(devLink);
+    await page.waitForURL("**/start");
+    await page.goto(PRICING);
+    await page.getByText("You have a free account ✓").waitFor();
+  }
   await context.close();
 });
 
@@ -217,23 +278,12 @@ test("axe: no serious or critical violations, with the dialog open too", async (
   await context.close();
 });
 
-test("the access panel fits its slot at 768 px, and a broken stored date is ignored", async () => {
-  const session = (date) => JSON.stringify({ signedIn: true, access: { "agentforce-sales-consultant": date } });
-  const context = await newContext({ viewport: { width: 768, height: 1000 }, storage: { "rl:mock-session": session("2027-12-21") } });
+test("the access panel fits its slot at 768 px, also for an exam that isn't open", async () => {
+  const context = await newOwner({ "agentforce-sales-consultant": "2027-12-21" }, { viewport: { width: 768, height: 1000 } });
   const page = await open(context);
   await page.getByRole("radio", { name: new RegExp(AFS) }).click();
   const owned = page.locator(".pricing-owned");
   assert.match(await owned.innerText(), /Access until 21 Dec 2027/);
   assert.ok(await owned.evaluate((el) => el.scrollHeight <= el.clientHeight + 1), "text overflows the panel");
   await context.close();
-
-  const broken = await newContext({ storage: { "rl:mock-session": session("2027-99-99") } });
-  const errors = [];
-  const brokenPage = await broken.newPage();
-  brokenPage.on("pageerror", (error) => errors.push(String(error)));
-  await brokenPage.goto(PRICING, { waitUntil: "load" });
-  await brokenPage.getByRole("radio", { name: new RegExp(AFS) }).click();
-  assert.equal(await brokenPage.locator(".pricing-owned").count(), 0);
-  assert.deepEqual(errors, []);
-  await broken.close();
 });
